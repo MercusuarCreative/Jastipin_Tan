@@ -12,6 +12,21 @@
 .container{max-width:1180px;margin:0 auto;padding:24px 16px 48px}
 @media(min-width:1024px){.container{padding:36px 24px 56px}}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;box-shadow:0 6px 24px rgba(74,50,43,.06)}
+.hero{
+  background:linear-gradient(135deg,var(--text) 0%,#63433A 65%,var(--brand) 160%);
+  color:#FDF5F3;border-radius:22px;padding:24px 22px;margin-bottom:22px;
+  display:flex;flex-direction:column;gap:14px;
+}
+@media(min-width:900px){.hero{flex-direction:row;align-items:center;justify-content:space-between;padding:30px 32px}}
+.hero-tag{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.16);font-size:.74rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;width:fit-content}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px}
+.hero-btn{display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border-radius:999px;background:#fff;color:#4A322B;font-weight:700;font-size:.86rem;border:none;cursor:pointer}
+.hero-btn-ghost{background:rgba(255,255,255,.14);color:#FDF5F3;border:1px solid rgba(255,255,255,.3)}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.section-title{font-size:1.12rem;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px}
+.pill-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
+.chip{padding:6px 13px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:.8rem;font-weight:600;color:var(--muted);white-space:nowrap}
+.chip.active{background:var(--text);color:var(--bg);border-color:var(--text)}
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
 .field label{font-size:.8rem;color:var(--muted);font-weight:600}
 .input{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:12px;background:var(--bg);color:var(--text)}
@@ -21,6 +36,8 @@
 .grid{display:grid;grid-template-columns:1fr;gap:14px}
 @media(min-width:1024px){.grid{grid-template-columns:repeat(3,1fr);gap:20px}}
 .cover{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:rgba(232,122,144,.16);margin-bottom:12px}
+.guide-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:16px}
+@media(min-width:900px){.guide-grid{grid-template-columns:repeat(3,1fr)}}
 
 .auth-wrap{max-width:440px;margin:42px auto 48px;padding:0 16px}
 .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(232,122,144,.16);padding:5px;border-radius:14px;margin-bottom:18px}
@@ -54,12 +71,51 @@ th{background:var(--bg);color:var(--muted);font-weight:600}
 <body>
 <script>renderStatusBar({mode:'app',activeTab:'home'});</script>
 <main class="container">
+  <section class="hero">
+    <div>
+      <div class="hero-tag"><i data-lucide="sparkles" size="13"></i>Etalase Jastip</div>
+      <h1 style="font-size:1.5rem;font-weight:800;margin-top:8px">Titip Barang Pilihan Lebih Praktis</h1>
+      <p style="font-size:.9rem;opacity:.92;margin-top:4px;max-width:560px">Pantau jadwal PO aktif, kategori titipan, dan promo toko sebelum checkout.</p>
+    </div>
+    <div class="hero-actions">
+      <button type="button" class="hero-btn" onclick="scrollToSection('eventSection')"><i data-lucide="calendar" size="15"></i>Lihat Event</button>
+      <a href="/login" class="hero-btn hero-btn-ghost">Masuk / Daftar</a>
+    </div>
+  </section>
+
+  <div class="pill-row">
+    <span class="chip active">Semua Event</span>
+    <span class="chip">Skincare &amp; Beauty</span>
+    <span class="chip">Camilan &amp; Oleh-oleh</span>
+    <span class="chip">Fashion</span>
+    <span class="chip">PO Terdekat</span>
+  </div>
+
   <section id="kontenSection" style="margin-bottom:24px"></section>
+
   <section id="eventSection">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
-      <h2 style="font-size:1.2rem;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px"><i data-lucide="calendar" size="18"></i>Event Berlangsung</h2>
+    <div class="section-head">
+      <h2 class="section-title"><i data-lucide="calendar" size="18"></i>Event Berlangsung</h2>
     </div>
     <div id="eventList" class="grid"><div class="card" style="color:var(--muted)">Memuat...</div></div>
+  </section>
+
+  <section class="guide-grid" aria-label="Panduan singkat">
+    <div class="card">
+      <span class="badge">1. Pilih Event</span>
+      <h3 style="font-size:.98rem;margin-top:8px">Cek Batch &amp; Deadline</h3>
+      <p style="font-size:.85rem;color:var(--muted);margin-top:4px">Pastikan kuota dan tanggal tutup PO sesuai kebutuhan.</p>
+    </div>
+    <div class="card">
+      <span class="badge">2. Simpan &amp; Keranjang</span>
+      <h3 style="font-size:.98rem;margin-top:8px">Catat Wishlist Barang</h3>
+      <p style="font-size:.85rem;color:var(--muted);margin-top:4px">Simpan incaran dulu lalu pindahkan ke keranjang saat siap titip.</p>
+    </div>
+    <div class="card">
+      <span class="badge">3. Konfirmasi Admin</span>
+      <h3 style="font-size:.98rem;margin-top:8px">DP &amp; Pengiriman</h3>
+      <p style="font-size:.85rem;color:var(--muted);margin-top:4px">Pantau status pesanan sampai barang tiba di alamatmu.</p>
+    </div>
   </section>
 </main>
 <script>

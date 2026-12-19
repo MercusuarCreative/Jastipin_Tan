@@ -12,6 +12,21 @@
 .container{max-width:1180px;margin:0 auto;padding:24px 16px 48px}
 @media(min-width:1024px){.container{padding:36px 24px 56px}}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;box-shadow:0 6px 24px rgba(74,50,43,.06)}
+.hero{
+  background:linear-gradient(135deg,var(--text) 0%,#63433A 65%,var(--brand) 160%);
+  color:#FDF5F3;border-radius:22px;padding:24px 22px;margin-bottom:22px;
+  display:flex;flex-direction:column;gap:14px;
+}
+@media(min-width:900px){.hero{flex-direction:row;align-items:center;justify-content:space-between;padding:30px 32px}}
+.hero-tag{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.16);font-size:.74rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;width:fit-content}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px}
+.hero-btn{display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border-radius:999px;background:#fff;color:#4A322B;font-weight:700;font-size:.86rem;border:none;cursor:pointer}
+.hero-btn-ghost{background:rgba(255,255,255,.14);color:#FDF5F3;border:1px solid rgba(255,255,255,.3)}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.section-title{font-size:1.12rem;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px}
+.pill-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
+.chip{padding:6px 13px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:.8rem;font-weight:600;color:var(--muted);white-space:nowrap}
+.chip.active{background:var(--text);color:var(--bg);border-color:var(--text)}
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
 .field label{font-size:.8rem;color:var(--muted);font-weight:600}
 .input{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:12px;background:var(--bg);color:var(--text)}
@@ -21,6 +36,8 @@
 .grid{display:grid;grid-template-columns:1fr;gap:14px}
 @media(min-width:1024px){.grid{grid-template-columns:repeat(3,1fr);gap:20px}}
 .cover{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:rgba(232,122,144,.16);margin-bottom:12px}
+.guide-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:16px}
+@media(min-width:900px){.guide-grid{grid-template-columns:repeat(3,1fr)}}
 
 .auth-wrap{max-width:440px;margin:42px auto 48px;padding:0 16px}
 .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(232,122,144,.16);padding:5px;border-radius:14px;margin-bottom:18px}
@@ -89,6 +106,7 @@ th{background:var(--bg);color:var(--muted);font-weight:600}
       <p style="font-size:.86rem;color:var(--muted);margin-bottom:16px">Daftar member baru di <span data-store-name>Jastipin_Tan</span>.</p>
       <div id="alertReg" class="msg"></div>
       <form id="fReg" onsubmit="doReg(event)">
+        <div class="field"><label>ID Anggota (Default)</label><input type="text" id="rId" class="input" readonly></div>
         <div class="field"><label>Nama Lengkap</label><input type="text" id="rNama" class="input" required></div>
         <div class="field"><label>Username</label><input type="text" id="rUser" class="input" required></div>
         <div class="field"><label>No. HP / WhatsApp</label><input type="tel" id="rHp" class="input" required></div>
@@ -109,11 +127,18 @@ th{background:var(--bg);color:var(--muted);font-weight:600}
 </main>
 <script>
 lucide.createIcons();
-loadStoreProfile();
-if((localStorage.getItem('jastipin_theme_v1')||'light')==='dark'){
-  document.querySelectorAll('[data-theme-icon]').forEach(el=>el.setAttribute('data-lucide','sun'));
-  lucide.createIcons();
-}
+(async function init(){
+  const toko=await loadStoreProfile();
+  rId.value=buildDefaultAnggotaId(toko&&toko.nama_toko);
+  if((localStorage.getItem('jastipin_theme_v1')||'light')==='dark'){
+    document.querySelectorAll('[data-theme-icon]').forEach(el=>el.setAttribute('data-lucide','sun'));
+    lucide.createIcons();
+  }
+  const params=new URLSearchParams(location.search);
+  if(params.get('mode')==='register')setAuthMode('register',false);
+  const saved=readSavedLoginCreds();
+  if(saved){lUser.value=saved.email||'';lPass.value=saved.password||'';lRemember.checked=true;}
+})();
 function setAuthMode(mode,updateUrl=true){
   const isReg=mode==='register';
   tabLogin.classList.toggle('active',!isReg);
@@ -122,12 +147,6 @@ function setAuthMode(mode,updateUrl=true){
   regBox.classList.toggle('hidden',!isReg);
   if(updateUrl&&history.replaceState)history.replaceState(null,'',isReg?'/login?mode=register':'/login');
 }
-(function init(){
-  const params=new URLSearchParams(location.search);
-  if(params.get('mode')==='register')setAuthMode('register',false);
-  const saved=readSavedLoginCreds();
-  if(saved){lUser.value=saved.email||'';lPass.value=saved.password||'';lRemember.checked=true;}
-})();
 function showMsg(id,t,err=true){const b=document.getElementById(id);b.textContent=t;b.className='msg show '+(err?'msg-err':'msg-ok');}
 async function doLogin(e){
   e.preventDefault();
@@ -150,12 +169,13 @@ async function doLogin(e){
     email:data.email,
     role:data.role||'member'
   });
-  location.href=window.RBAC.isInternal(data.role)?'/admin':'/';
+  location.href=window.RBAC.isAdminRole(data.role)?'/admin':'/';
 }
 async function doReg(e){
   e.preventDefault();
+  const defaultId=buildDefaultAnggotaId(window.__storeName);
   const payload={
-    id_anggota:'MBR-'+Date.now(),
+    id_anggota:defaultId,
     nama_anggota:rNama.value.trim(),
     username:rUser.value.trim(),
     hp:rHp.value.trim(),
@@ -169,8 +189,9 @@ async function doReg(e){
   };
   const{error}=await window.sb.from('anggota').insert(payload);
   if(error)return showMsg('alertReg',error.message);
-  showMsg('alertReg','Akun berhasil dibuat. Silakan masuk.',false);
+  showMsg('alertReg','Akun berhasil dibuat ('+defaultId+'). Silakan masuk.',false);
   e.target.reset();
+  rId.value=defaultId;
 }
 </script>
 </body>

@@ -12,6 +12,21 @@
 .container{max-width:1180px;margin:0 auto;padding:24px 16px 48px}
 @media(min-width:1024px){.container{padding:36px 24px 56px}}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;box-shadow:0 6px 24px rgba(74,50,43,.06)}
+.hero{
+  background:linear-gradient(135deg,var(--text) 0%,#63433A 65%,var(--brand) 160%);
+  color:#FDF5F3;border-radius:22px;padding:24px 22px;margin-bottom:22px;
+  display:flex;flex-direction:column;gap:14px;
+}
+@media(min-width:900px){.hero{flex-direction:row;align-items:center;justify-content:space-between;padding:30px 32px}}
+.hero-tag{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.16);font-size:.74rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;width:fit-content}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px}
+.hero-btn{display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border-radius:999px;background:#fff;color:#4A322B;font-weight:700;font-size:.86rem;border:none;cursor:pointer}
+.hero-btn-ghost{background:rgba(255,255,255,.14);color:#FDF5F3;border:1px solid rgba(255,255,255,.3)}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.section-title{font-size:1.12rem;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px}
+.pill-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
+.chip{padding:6px 13px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:.8rem;font-weight:600;color:var(--muted);white-space:nowrap}
+.chip.active{background:var(--text);color:var(--bg);border-color:var(--text)}
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
 .field label{font-size:.8rem;color:var(--muted);font-weight:600}
 .input{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:12px;background:var(--bg);color:var(--text)}
@@ -21,6 +36,8 @@
 .grid{display:grid;grid-template-columns:1fr;gap:14px}
 @media(min-width:1024px){.grid{grid-template-columns:repeat(3,1fr);gap:20px}}
 .cover{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:rgba(232,122,144,.16);margin-bottom:12px}
+.guide-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:16px}
+@media(min-width:900px){.guide-grid{grid-template-columns:repeat(3,1fr)}}
 
 .auth-wrap{max-width:440px;margin:42px auto 48px;padding:0 16px}
 .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(232,122,144,.16);padding:5px;border-radius:14px;margin-bottom:18px}
@@ -95,7 +112,7 @@ function tab(n){
   lucide.createIcons();
   await loadStoreProfile();
   const member=getMemberSession();
-  if(!member||!window.RBAC.isInternal(member.role)){location.href='/login';return;}
+  if(!member||!window.RBAC.isAdminRole(member.role)){location.href='/login';return;}
   me=member;
   loadEvent();
 })();
@@ -111,8 +128,8 @@ async function loadEvent(){
 }
 async function toggleEv(id,st){await window.sb.from('event').update({status:st,updated_by:me.id_anggota}).eq('id_event',id);loadEvent();}
 async function loadMember(){
-  const{data}=await window.sb.from('anggota').select('nama_anggota,hp,email,role,status_akun').order('created_at',{ascending:false});
-  listMember.innerHTML=data?.length?`<table><thead><tr><th>Nama</th><th>HP</th><th>Role</th><th>Status</th></tr></thead><tbody>${data.map(m=>`<tr><td>${m.nama_anggota||'-'}</td><td>${m.hp||'-'}</td><td><span class="badge">${m.role}</span></td><td><span class="badge badge-${m.status_akun==='aktif'?'aktif':'nonaktif'}">${m.status_akun}</span></td></tr>`).join('')}</tbody></table>`:'Kosong.';
+  const{data}=await window.sb.from('anggota').select('id_anggota,nama_anggota,hp,email,role,status_akun').order('created_at',{ascending:false});
+  listMember.innerHTML=data?.length?`<table><thead><tr><th>ID</th><th>Nama</th><th>HP</th><th>Role</th><th>Status</th></tr></thead><tbody>${data.map(m=>`<tr><td>${m.id_anggota}</td><td>${m.nama_anggota||'-'}</td><td>${m.hp||'-'}</td><td><span class="badge">${m.role}</span></td><td><span class="badge badge-${m.status_akun==='aktif'?'aktif':'nonaktif'}">${m.status_akun}</span></td></tr>`).join('')}</tbody></table>`:'Kosong.';
 }
 async function loadRole(){
   const{data}=await window.sb.from('role').select('*').order('id_role');

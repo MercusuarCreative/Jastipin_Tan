@@ -50,7 +50,7 @@
     button,input,select,textarea{font-family:inherit;font-size:.925rem}
     .hidden{display:none!important}
 
-    /* Top bar: di HP tidak ada pill mengambang; di desktop pill full-frame */
+    /* Top bar: di HP rata/full-frame tanpa pill mengambang; di desktop pill full-frame */
     .jt-statusbar{position:sticky;top:0;z-index:40;width:100%;padding:0}
     .jt-statusbar-inner{
       width:100%;height:56px;padding:0 14px;
@@ -99,10 +99,11 @@
     .jt-bottom-nav{
       position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:45;
       max-width:460px;margin:0 auto;
-      display:grid;grid-template-columns:repeat(4,1fr);gap:4px;
+      display:grid;grid-template-columns:repeat(3,1fr);gap:4px;
       background:var(--surface);border:1px solid var(--border);border-radius:999px;
       box-shadow:0 14px 36px rgba(74,50,43,.16);padding:6px 10px;
     }
+    .jt-bottom-nav.has-admin{grid-template-columns:repeat(4,1fr)}
     .jt-bottom-nav.admin-tabs{grid-template-columns:repeat(4,1fr)}
     @media(min-width:1024px){.jt-bottom-nav{display:none}}
     .jt-tab-btn{
@@ -140,7 +141,6 @@
   `;
   document.head.appendChild(style);
 
-  // Terapkan darkmode tersimpan sejak awal
   function applySavedTheme(){
     const saved=localStorage.getItem(THEME_KEY)||'light';
     document.documentElement.setAttribute('data-theme',saved);
@@ -162,9 +162,15 @@
     window.sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   }
 
+  // Role internal yang boleh melihat menu Admin: hanya 0, 1, 2 (dan alias labelnya jika ada)
+  const ADMIN_ROLES=['0','1','2',0,1,2,'super_admin','owner','admin'];
   window.RBAC=window.RBAC||{
-    INTERNAL:['super_admin','owner','admin'],
-    isInternal(role){return this.INTERNAL.includes(role);}
+    isAdminRole(role){
+      if(role===null||role===undefined)return false;
+      const val=String(role).trim().toLowerCase();
+      return ['0','1','2','super_admin','owner','admin'].includes(val);
+    },
+    isInternal(role){return this.isAdminRole(role);}
   };
 
   function isCircularAvatarUrl(url){
@@ -178,6 +184,7 @@
     if(toko.warna_utama)root.setProperty('--brand',toko.warna_utama);
     if(toko.nama_toko){
       document.title=toko.nama_toko;
+      window.__storeName=toko.nama_toko;
       document.querySelectorAll('[data-store-name]').forEach(el=>el.textContent=toko.nama_toko);
     }
     const rawLogo=toko.logo_url || (!isCircularAvatarUrl(toko.avatar_url)?toko.avatar_url:'') || DEFAULT_LOGO;
@@ -193,6 +200,14 @@
     const{data}=await window.sb.from('profile_toko').select('*').limit(1).maybeSingle();
     window.applyStoreTheme(data);
     return data;
+  };
+
+  window.buildDefaultAnggotaId=function(storeName){
+    const base=(storeName||window.__storeName||'Jastipin_Tan')
+      .trim()
+      .replace(/[^A-Za-z0-9]+/g,'_')
+      .replace(/^_+|_+$/g,'') || 'Jastipin_Tan';
+    return base+'-0000';
   };
 
   window.togglePasswordField=function(inputId,btn){
@@ -246,6 +261,7 @@
 
   window.openAccountMenu=function(){
     const member=window.getMemberSession();
+    const canAdmin=member && window.RBAC.isAdminRole(member.role);
     const existing=document.getElementById('jtAccountSheet');
     if(existing)existing.remove();
     const sheet=document.createElement('div');
@@ -262,7 +278,7 @@
           <button class="btn" onclick="document.getElementById('jtAccountSheet').remove()">Tutup</button>
         </div>
         ${member?`
-          ${window.RBAC.isInternal(member.role)?`<a class="account-item" href="/admin"><span>Panel Admin</span><i data-lucide="shield" size="16"></i></a>`:''}
+          ${canAdmin?`<a class="account-item" href="/admin"><span>Panel Admin</span><i data-lucide="shield" size="16"></i></a>`:''}
           <button class="account-item" onclick="toggleTheme()"><span>Ganti Darkmode</span><i data-lucide="moon" size="16"></i></button>
           <button class="account-item" onclick="logoutMember()" style="color:var(--danger)"><span>Keluar</span><i data-lucide="log-out" size="16"></i></button>
         `:`
@@ -284,6 +300,7 @@
     const activeTab=opts.activeTab||'home';
     const standalone=isStandaloneApp();
     const member=window.getMemberSession();
+    const canAdmin=!!(member && window.RBAC.isAdminRole(member.role));
     const themeIcon=(localStorage.getItem(THEME_KEY)||'light')==='dark'?'sun':'moon';
     const wishCount=window.getWishlistCount();
     const cartCount=window.getCartCount();
@@ -304,30 +321,32 @@
       <nav class="jt-nav-links">
         <a href="/" class="jt-nav-link ${activeTab==='home'?'active':''}">Beranda</a>
         <a href="/#eventSection" class="jt-nav-link">Event</a>
+        ${canAdmin?`<a href="/admin" class="jt-nav-link ${activeTab==='admin'?'active':''}">Admin</a>`:''}
       </nav>
     `;
 
+    // Icon darkmode di sebelah icon wishlist
     const shopIconsHtml = `
       <button type="button" class="icon-btn" title="Wishlist" aria-label="Wishlist" onclick="scrollToSection('eventSection')">
         <i data-lucide="heart" size="16"></i>
         ${wishCount?`<span class="icon-badge">${wishCount}</span>`:''}
       </button>
+      <button type="button" class="icon-btn" title="Darkmode" aria-label="Darkmode" onclick="toggleTheme()">
+        <i data-theme-icon data-lucide="${themeIcon}" size="16"></i>
+      </button>
       <button type="button" class="icon-btn" title="Keranjang" aria-label="Keranjang" onclick="scrollToSection('eventSection')">
         <i data-lucide="shopping-bag" size="16"></i>
         ${cartCount?`<span class="icon-badge">${cartCount}</span>`:''}
-      </button>
-      <button type="button" class="icon-btn" title="Darkmode" aria-label="Darkmode" onclick="toggleTheme()">
-        <i data-theme-icon data-lucide="${themeIcon}" size="16"></i>
       </button>
     `;
 
     let rightHtml='';
     if(standalone){
-      rightHtml=`${shopIconsHtml}${member&&window.RBAC.isInternal(member.role)?`<a href="/admin" class="btn">Admin</a>`:''}`;
+      rightHtml=`${shopIconsHtml}${canAdmin?`<a href="/admin" class="btn">Admin</a>`:''}`;
     }else if(member){
       rightHtml=`
         ${shopIconsHtml}
-        ${window.RBAC.isInternal(member.role)?`<a href="/admin" class="btn">Admin</a>`:''}
+        ${canAdmin?`<a href="/admin" class="btn">Admin</a>`:''}
         <button type="button" class="portal-btn" onclick="openAccountMenu()"><i data-lucide="user-check" size="15"></i><span>${member.nama_anggota||member.username}</span></button>
       `;
     }else{
@@ -351,21 +370,32 @@
 
     if(mode==='app' || mode==='admin'){
       document.body.classList.add('has-bottom-nav');
-      const items = mode==='admin' ? [
-        {id:'event',label:'Event',icon:'calendar',action:"tab('event')"},
-        {id:'member',label:'Member',icon:'users',action:"tab('member')"},
-        {id:'role',label:'Role',icon:'key-round',action:"tab('role')"},
-        {id:'home',label:'Home',icon:'home',action:"location.href='/'"}
-      ] : [
-        {id:'home',label:'Home',icon:'home',action:"location.href='/'"},
-        {id:'wishlist',label:'Wishlist',icon:'heart',action:"scrollToSection('eventSection')"},
-        {id:'keranjang',label:'Keranjang',icon:'shopping-bag',action:"scrollToSection('eventSection')"},
-        {id:'akun',label:member?(member.nama_anggota||'Akun'):'Akun',icon:'user',action:"openAccountMenu()"}
-      ];
+      let items;
+      if(mode==='admin'){
+        items=[
+          {id:'event',label:'Event',icon:'calendar',action:"tab('event')"},
+          {id:'member',label:'Member',icon:'users',action:"tab('member')"},
+          {id:'role',label:'Role',icon:'key-round',action:"tab('role')"},
+          {id:'home',label:'Home',icon:'home',action:"location.href='/'"}
+        ];
+      }else if(member && canAdmin){
+        items=[
+          {id:'home',label:'Home',icon:'home',action:"location.href='/'"},
+          {id:'event',label:'Event',icon:'calendar',action:"scrollToSection('eventSection')"},
+          {id:'admin',label:'Admin',icon:'shield',action:"location.href='/admin'"},
+          {id:'akun',label:member.nama_anggota||'Akun',icon:'user',action:"openAccountMenu()"}
+        ];
+      }else{
+        items=[
+          {id:'home',label:'Home',icon:'home',action:"location.href='/'"},
+          {id:'event',label:'Event',icon:'calendar',action:"scrollToSection('eventSection')"},
+          {id:'akun',label:member?(member.nama_anggota||'Akun'):'Akun',icon:'user',action:member?"openAccountMenu()":"location.href='/login'"}
+        ];
+      }
 
       const nav=document.createElement('nav');
       nav.id='jtBottomNav';
-      nav.className='jt-bottom-nav'+(mode==='admin'?' admin-tabs':'');
+      nav.className='jt-bottom-nav'+(mode==='admin'?' admin-tabs':(member&&canAdmin?' has-admin':''));
       nav.innerHTML=items.map(it=>`
         <button type="button" data-bottom-tab="${it.id}" class="jt-tab-btn ${activeTab===it.id?'active':''}" onclick="${it.action}">
           <i data-lucide="${it.icon}" size="17"></i>
