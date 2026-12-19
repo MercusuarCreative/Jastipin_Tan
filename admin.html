@@ -52,10 +52,6 @@ button,input,select,textarea{font-family:inherit;font-size:.925rem}
   font-size:.88rem;font-weight:600;cursor:pointer;transition:.18s ease;
 }
 .portal-btn:hover{background:var(--brand);color:#fff}
-.app-header{
-  position:sticky;top:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);
-  border-bottom:1px solid var(--border);padding:11px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;
-}
 .container{max-width:1180px;margin:0 auto;padding:24px 16px 48px}
 @media(min-width:1024px){.container{padding:36px 24px 56px}}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;box-shadow:0 6px 24px rgba(74,50,43,.05)}
@@ -93,7 +89,6 @@ th{background:#FDF5F3;color:var(--muted);font-weight:600}
 .msg.show{display:block}.msg-err{background:#fef2f2;color:var(--danger);border:1px solid #fecaca}.msg-ok{background:#f0fdf4;color:var(--ok);border:1px solid #bbf7d0}
 .hidden{display:none!important}
 
-/* PWA Install Modal / Banner */
 .install-sheet{
   position:fixed;inset:0;z-index:80;background:rgba(74,50,43,.45);backdrop-filter:blur(4px);
   display:flex;align-items:center;justify-content:center;padding:18px;
@@ -224,13 +219,6 @@ async function logout(){await window.sb.auth.signOut();location.href='/login';}
 </div>
 </head>
 <body>
-<header class="app-header hp-only">
-  <span class="brand-pill"><img data-store-logo src="/logo-jastipin-tan.png" alt="Logo" class="brand-logo" style="width:32px;height:32px"><span>Admin</span></span>
-  <div style="display:flex;align-items:center;gap:6px">
-    <button type="button" data-install-btn class="btn btn-sm" onclick="triggerInstallApp()"><i data-lucide="download" size="14"></i>Install</button>
-    <button class="btn btn-sm" onclick="logout()"><i data-lucide="log-out" size="14"></i>Keluar</button>
-  </div>
-</header>
 <div class="admin-shell">
   <aside class="admin-sidebar">
     <div class="brand-pill" style="padding:4px 6px 18px"><img data-store-logo src="/logo-jastipin-tan.png" alt="Logo" class="brand-logo"><span data-store-name>Jastipin_Tan</span></div>

@@ -1,4 +1,4 @@
-const CACHE_NAME='jastipin-tan-v5';
+const CACHE_NAME='jastipin-tan-v6';
 const ASSETS=['/','/login','/register','/admin','/manifest.json','/logo-jastipin-tan.png'];
 
 self.addEventListener('install',e=>{
