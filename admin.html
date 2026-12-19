@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<link rel="manifest" href="/manifest.json">
+<title>Admin - Jastipin Tan</title>
+<style>
+:root{--bg:#f8fafc;--surface:#fff;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;--primary:#111827;--danger:#dc2626;--ok:#16a34a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font-family:inherit;font-size:.925rem}
+.pc-only{display:none}.hp-only{display:block}
+@media(min-width:1024px){.pc-only{display:flex}.hp-only{display:none}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:500;cursor:pointer}
+.btn-primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+.btn-sm{padding:6px 10px;font-size:.825rem}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.field label{font-size:.82rem;color:var(--muted);font-weight:500}
+.input{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--text)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.74rem;font-weight:600;background:#f1f5f9}
+.badge-aktif{background:#dcfce7;color:#166534}.badge-nonaktif{background:#fee2e2;color:#991b1b}
+.topbar{height:60px;padding:0 24px;background:#fff;border-bottom:1px solid var(--border);align-items:center;justify-content:space-between}
+.brand{display:inline-flex;align-items:center;gap:8px;font-weight:700}
+.nav-links{display:flex;align-items:center;gap:14px}
+.nav-link{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:.9rem}
+.nav-link.active,.nav-link:hover{color:var(--text);font-weight:600}
+.app-header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--border);padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:#fff;border-top:1px solid var(--border);display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+.bottom-nav a,.bottom-nav button{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.72rem;color:var(--muted);cursor:pointer}
+.bottom-nav .active{color:var(--primary);font-weight:600}
+.container{max-width:1120px;margin:0 auto;padding:20px 16px 84px}
+@media(min-width:1024px){.container{padding:28px 24px 40px}}
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:1024px){.grid{grid-template-columns:repeat(3,1fr);gap:18px}}
+.cover{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:#e2e8f0;margin-bottom:10px}
+.admin-shell{display:block;padding-bottom:76px}
+.admin-sidebar{display:none}
+.admin-main{padding:16px}
+@media(min-width:1024px){
+  .admin-shell{display:grid;grid-template-columns:230px 1fr;min-height:100vh;padding-bottom:0}
+  .admin-sidebar{display:flex;flex-direction:column;gap:6px;background:#fff;border-right:1px solid var(--border);padding:20px 14px}
+  .admin-main{padding:28px}
+}
+.side-btn{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;border:none;background:none;color:var(--muted);text-align:left;cursor:pointer;font-weight:500}
+.side-btn.active,.side-btn:hover{background:#f1f5f9;color:var(--text)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+th{background:#f8fafc;color:var(--muted)}
+.msg{padding:10px 12px;border-radius:8px;font-size:.85rem;margin-bottom:12px;display:none}
+.msg.show{display:block}.msg-err{background:#fef2f2;color:var(--danger);border:1px solid #fecaca}.msg-ok{background:#f0fdf4;color:var(--ok);border:1px solid #bbf7d0}
+.hidden{display:none!important}
+</style>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://lsvxjmndfvnnwnkwbvxh.supabase.co';
+const SUPABASE_KEY='sb_publishable_6owl1V9bFlggci78fo2r-A_msQZaDML';
+window.sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}
+async function getSessionProfile(){
+  const{data:{session}}=await window.sb.auth.getSession();
+  if(!session)return{session:null,profile:null};
+  const{data:profile}=await window.sb.from('anggota').select('id_anggota,nama_anggota,email,role,status_akun').eq('auth_user_id',session.user.id).maybeSingle();
+  return{session,profile};
+}
+function isInternalRole(role){return['super_admin','owner','admin'].includes(role);}
+async function logout(){await window.sb.auth.signOut();location.href='/login';}
+</script>
+</head>
+<body>
+<header class="app-header hp-only">
+  <span class="brand"><i data-lucide="shield" size="18"></i>Admin</span>
+  <button class="btn btn-sm" onclick="logout()"><i data-lucide="log-out" size="14"></i>Keluar</button>
+</header>
+<div class="admin-shell">
+  <aside class="admin-sidebar">
+    <div class="brand" style="padding:4px 8px 16px"><i data-lucide="shopping-bag" size="20"></i>Jastipin Tan</div>
+    <button class="side-btn active" data-tab="event" onclick="tab('event')"><i data-lucide="calendar" size="17"></i>Event Home</button>
+    <button class="side-btn" data-tab="member" onclick="tab('member')"><i data-lucide="users" size="17"></i>Data Member</button>
+    <button class="side-btn" data-tab="role" id="sRole" onclick="tab('role')"><i data-lucide="key-round" size="17"></i>Role</button>
+    <a href="/" class="side-btn" style="margin-top:auto"><i data-lucide="home" size="17"></i>Lihat Home</a>
+    <button class="side-btn" onclick="logout()"><i data-lucide="log-out" size="17"></i>Keluar</button>
+  </aside>
+  <main class="admin-main">
+    <section id="tab-event">
+      <h2 style="font-size:1.15rem;margin-bottom:12px">Event Home</h2>
+      <form class="card" style="margin-bottom:16px" onsubmit="saveEvent(event)">
+        <div class="field"><label>Nama Event</label><input type="text" id="evNama" class="input" required></div>
+        <div class="field"><label>Deskripsi</label><textarea id="evDesk" class="input" rows="2"></textarea></div>
+        <div class="field"><label>URL Cover</label><input type="url" id="evCover" class="input"></div>
+        <div class="field"><label>Status</label><select id="evStatus" class="input"><option value="aktif">Aktif</option><option value="draft">Draft</option><option value="selesai">Selesai</option></select></div>
+        <button class="btn btn-primary btn-sm"><i data-lucide="plus" size="15"></i>Simpan</button>
+      </form>
+      <div id="listEvent" class="card table-wrap">Memuat...</div>
+    </section>
+    <section id="tab-member" class="hidden">
+      <h2 style="font-size:1.15rem;margin-bottom:12px">Data Member</h2>
+      <div id="listMember" class="card table-wrap">Memuat...</div>
+    </section>
+    <section id="tab-role" class="hidden">
+      <h2 style="font-size:1.15rem;margin-bottom:12px">Daftar Role</h2>
+      <div id="listRole" class="card table-wrap">Memuat...</div>
+    </section>
+  </main>
+</div>
+<nav class="bottom-nav hp-only">
+  <button class="active" data-tab="event" onclick="tab('event')"><i data-lucide="calendar" size="20"></i><span>Event</span></button>
+  <button data-tab="member" onclick="tab('member')"><i data-lucide="users" size="20"></i><span>Member</span></button>
+  <button data-tab="role" id="hRole" onclick="tab('role')"><i data-lucide="key-round" size="20"></i><span>Role</span></button>
+  <a href="/"><i data-lucide="home" size="20"></i><span>Home</span></a>
+</nav>
+<script>
+let me=null;
+function tab(n){
+  ['event','member','role'].forEach(t=>document.getElementById('tab-'+t).classList.toggle('hidden',t!==n));
+  document.querySelectorAll('[data-tab]').forEach(el=>el.classList.toggle('active',el.dataset.tab===n));
+  if(n==='event')loadEvent();if(n==='member')loadMember();if(n==='role')loadRole();
+}
+(async function(){
+  lucide.createIcons();
+  const{profile}=await getSessionProfile();
+  if(!profile||!isInternalRole(profile.role)){location.href='/login';return;}
+  me=profile;
+  if(!['super_admin','owner'].includes(profile.role)){sRole.classList.add('hidden');hRole.classList.add('hidden');}
+  loadEvent();
+})();
+async function saveEvent(e){
+  e.preventDefault();
+  const{error}=await window.sb.from('event').insert({id_event:'EVT-'+Date.now(),nama_event:evNama.value.trim(),deskripsi:evDesk.value.trim(),cover_url:evCover.value.trim()||null,status:evStatus.value,created_by:me.id_anggota});
+  if(error)return alert(error.message);
+  e.target.reset();loadEvent();
+}
+async function loadEvent(){
+  const{data}=await window.sb.from('event').select('*').order('created_at',{ascending:false});
+  listEvent.innerHTML=data?.length?`<table><thead><tr><th>Nama</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${data.map(x=>`<tr><td>${x.nama_event}</td><td><span class="badge badge-${x.status==='aktif'?'aktif':'nonaktif'}">${x.status}</span></td><td><button class="btn btn-sm" onclick="toggleEv('${x.id_event}','${x.status==='aktif'?'selesai':'aktif'}')">${x.status==='aktif'?'Tutup':'Aktifkan'}</button></td></tr>`).join('')}</tbody></table>`:'Kosong.';
+}
+async function toggleEv(id,st){await window.sb.from('event').update({status:st,updated_by:me.id_anggota}).eq('id_event',id);loadEvent();}
+async function loadMember(){
+  const{data}=await window.sb.from('anggota').select('nama_anggota,hp,email,role,status_akun').order('created_at',{ascending:false});
+  listMember.innerHTML=data?.length?`<table><thead><tr><th>Nama</th><th>HP</th><th>Role</th><th>Status</th></tr></thead><tbody>${data.map(m=>`<tr><td>${m.nama_anggota||'-'}</td><td>${m.hp||'-'}</td><td><span class="badge">${m.role}</span></td><td><span class="badge badge-${m.status_akun==='aktif'?'aktif':'nonaktif'}">${m.status_akun}</span></td></tr>`).join('')}</tbody></table>`:'Kosong.';
+}
+async function loadRole(){
+  const{data}=await window.sb.from('role').select('*').order('id_role');
+  listRole.innerHTML=data?.length?`<table><thead><tr><th>ID</th><th>Nama</th><th>Deskripsi</th></tr></thead><tbody>${data.map(r=>`<tr><td>${r.id_role}</td><td>${r.nama_role}</td><td>${r.deskripsi||'-'}</td></tr>`).join('')}</tbody></table>`:'Kosong.';
+}
+</script>
+</body>
+</html>

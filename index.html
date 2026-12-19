@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/manifest.json">
+<title>Jastipin Tan</title>
+<style>
+:root{--bg:#f8fafc;--surface:#fff;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;--primary:#111827;--danger:#dc2626;--ok:#16a34a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font-family:inherit;font-size:.925rem}
+.pc-only{display:none}.hp-only{display:block}
+@media(min-width:1024px){.pc-only{display:flex}.hp-only{display:none}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:500;cursor:pointer}
+.btn-primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+.btn-sm{padding:6px 10px;font-size:.825rem}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.field label{font-size:.82rem;color:var(--muted);font-weight:500}
+.input{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--text)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.74rem;font-weight:600;background:#f1f5f9}
+.badge-aktif{background:#dcfce7;color:#166534}.badge-nonaktif{background:#fee2e2;color:#991b1b}
+.topbar{height:60px;padding:0 24px;background:#fff;border-bottom:1px solid var(--border);align-items:center;justify-content:space-between}
+.brand{display:inline-flex;align-items:center;gap:8px;font-weight:700}
+.nav-links{display:flex;align-items:center;gap:14px}
+.nav-link{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:.9rem}
+.nav-link.active,.nav-link:hover{color:var(--text);font-weight:600}
+.app-header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--border);padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:#fff;border-top:1px solid var(--border);display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+.bottom-nav a,.bottom-nav button{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.72rem;color:var(--muted);cursor:pointer}
+.bottom-nav .active{color:var(--primary);font-weight:600}
+.container{max-width:1120px;margin:0 auto;padding:20px 16px 84px}
+@media(min-width:1024px){.container{padding:28px 24px 40px}}
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:1024px){.grid{grid-template-columns:repeat(3,1fr);gap:18px}}
+.cover{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:#e2e8f0;margin-bottom:10px}
+.admin-shell{display:block;padding-bottom:76px}
+.admin-sidebar{display:none}
+.admin-main{padding:16px}
+@media(min-width:1024px){
+  .admin-shell{display:grid;grid-template-columns:230px 1fr;min-height:100vh;padding-bottom:0}
+  .admin-sidebar{display:flex;flex-direction:column;gap:6px;background:#fff;border-right:1px solid var(--border);padding:20px 14px}
+  .admin-main{padding:28px}
+}
+.side-btn{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;border:none;background:none;color:var(--muted);text-align:left;cursor:pointer;font-weight:500}
+.side-btn.active,.side-btn:hover{background:#f1f5f9;color:var(--text)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+th{background:#f8fafc;color:var(--muted)}
+.msg{padding:10px 12px;border-radius:8px;font-size:.85rem;margin-bottom:12px;display:none}
+.msg.show{display:block}.msg-err{background:#fef2f2;color:var(--danger);border:1px solid #fecaca}.msg-ok{background:#f0fdf4;color:var(--ok);border:1px solid #bbf7d0}
+.hidden{display:none!important}
+</style>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://lsvxjmndfvnnwnkwbvxh.supabase.co';
+const SUPABASE_KEY='sb_publishable_6owl1V9bFlggci78fo2r-A_msQZaDML';
+window.sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}
+async function getSessionProfile(){
+  const{data:{session}}=await window.sb.auth.getSession();
+  if(!session)return{session:null,profile:null};
+  const{data:profile}=await window.sb.from('anggota').select('id_anggota,nama_anggota,email,role,status_akun').eq('auth_user_id',session.user.id).maybeSingle();
+  return{session,profile};
+}
+function isInternalRole(role){return['super_admin','owner','admin'].includes(role);}
+async function logout(){await window.sb.auth.signOut();location.href='/login';}
+</script>
+</head>
+<body>
+<header class="topbar pc-only">
+  <a href="/" class="brand"><i data-lucide="shopping-bag" size="20"></i><span id="pcStore">Jastipin Tan</span></a>
+  <nav class="nav-links">
+    <a href="/" class="nav-link active"><i data-lucide="home" size="16"></i>Home</a>
+    <a href="/admin" id="pcAdmin" class="nav-link hidden"><i data-lucide="shield" size="16"></i>Admin</a>
+    <a href="/login" id="pcLogin" class="btn btn-primary btn-sm"><i data-lucide="log-in" size="15"></i>Masuk</a>
+    <button id="pcLogout" class="btn btn-sm hidden" onclick="logout()"><i data-lucide="log-out" size="15"></i>Keluar</button>
+  </nav>
+</header>
+<header class="app-header hp-only">
+  <a href="/" class="brand"><i data-lucide="shopping-bag" size="18"></i><span id="hpStore">Jastipin Tan</span></a>
+  <a href="/login" id="hpTopBtn" class="btn btn-sm"><i data-lucide="user" size="15"></i>Masuk</a>
+</header>
+<main class="container">
+  <section id="kontenSection" style="margin-bottom:22px"></section>
+  <section>
+    <h2 style="font-size:1.12rem;display:flex;align-items:center;gap:8px;margin-bottom:12px"><i data-lucide="calendar" size="18"></i>Event Berlangsung</h2>
+    <div id="eventList" class="grid"><div class="card" style="color:var(--muted)">Memuat...</div></div>
+  </section>
+</main>
+<nav class="bottom-nav hp-only">
+  <a href="/" class="active"><i data-lucide="home" size="20"></i><span>Home</span></a>
+  <a href="/admin" id="hpAdmin" class="hidden"><i data-lucide="shield" size="20"></i><span>Admin</span></a>
+  <a href="/login" id="hpAuth"><i data-lucide="user" size="20"></i><span>Akun</span></a>
+</nav>
+<script>
+(async function(){
+  lucide.createIcons();
+  const{profile}=await getSessionProfile();
+  if(profile){
+    document.getElementById('pcLogin').classList.add('hidden');
+    document.getElementById('pcLogout').classList.remove('hidden');
+    const b=document.getElementById('hpTopBtn');
+    b.textContent=profile.nama_anggota||'Akun';
+    b.onclick=(e)=>{e.preventDefault();logout();};
+    if(isInternalRole(profile.role)){
+      document.getElementById('pcAdmin').classList.remove('hidden');
+      document.getElementById('hpAdmin').classList.remove('hidden');
+    }
+  }
+  const{data:toko}=await window.sb.from('profile_toko').select('nama_toko').limit(1).maybeSingle();
+  if(toko?.nama_toko){document.getElementById('pcStore').textContent=toko.nama_toko;document.getElementById('hpStore').textContent=toko.nama_toko;document.title=toko.nama_toko;}
+  const{data:konten}=await window.sb.from('konten_home').select('*').eq('is_tampil',true).order('urutan');
+  const kEl=document.getElementById('kontenSection');
+  if(konten?.length){
+    kEl.innerHTML=konten.map(k=>`<div class="card" style="margin-bottom:10px">${k.gambar_url?`<img src="${k.gambar_url}" class="cover" alt="">`:''}<h3 style="font-size:1.05rem">${k.judul}</h3>${k.subjudul?`<p style="color:var(--muted);font-size:.88rem">${k.subjudul}</p>`:''}</div>`).join('');
+  }
+  const{data:ev}=await window.sb.from('event').select('*').eq('status','aktif').order('urutan');
+  const eEl=document.getElementById('eventList');
+  if(!ev?.length){eEl.innerHTML='<div class="card" style="color:var(--muted)">Belum ada event aktif.</div>';return;}
+  eEl.innerHTML=ev.map(x=>`<article class="card">${x.cover_url?`<img src="${x.cover_url}" class="cover" alt="">`:'<div class="cover"></div>'}<span class="badge badge-aktif" style="margin-bottom:6px">Aktif</span><h3 style="font-size:1rem">${x.nama_event}</h3><p style="color:var(--muted);font-size:.86rem">${x.deskripsi||''}</p></article>`).join('');
+})();
+</script>
+</body>
+</html>
