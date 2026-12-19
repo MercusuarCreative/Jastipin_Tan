@@ -47,14 +47,11 @@
 .auth-check{display:inline-flex;align-items:center;gap:8px;cursor:pointer;color:var(--text);font-weight:500}
 .auth-check input{accent-color:var(--brand);width:16px;height:16px}
 
-/* Admin shell rapi selaras tema Jastipin_Tan + Darkmode */
 .admin-shell{max-width:1240px;margin:18px auto 0;padding:0 16px 48px;display:block}
 @media(min-width:1024px){
   .admin-shell{display:grid;grid-template-columns:255px 1fr;gap:22px;align-items:start;padding:0 24px 56px}
 }
-.admin-sidebar{
-  display:none;
-}
+.admin-sidebar{display:none}
 @media(min-width:1024px){
   .admin-sidebar{
     display:flex;flex-direction:column;gap:4px;
@@ -63,6 +60,8 @@
     position:sticky;top:92px;
   }
 }
+.admin-mobile-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px}
+@media(min-width:1024px){.admin-mobile-tabs{display:none}}
 .side-group{font-size:.68rem;font-weight:800;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;padding:10px 12px 4px}
 .side-btn{
   display:flex;align-items:center;justify-content:space-between;gap:10px;
@@ -92,7 +91,7 @@ th{background:var(--bg);color:var(--muted);font-weight:600}
 <script src="/statusbar.js"></script>
 </head>
 <body>
-<script>renderStatusBar({mode:'admin',activeTab:'ringkasan'});</script>
+<script>renderStatusBar({mode:'admin',activeTab:'admin'});</script>
 <div class="admin-shell">
   <aside class="admin-sidebar">
     <div style="display:flex;align-items:center;gap:10px;padding:6px 8px 12px;border-bottom:1px solid var(--border)">
@@ -115,6 +114,15 @@ th{background:var(--bg);color:var(--muted);font-weight:600}
   </aside>
 
   <main class="admin-main">
+    <div class="admin-mobile-tabs">
+      <button type="button" class="chip active" data-tab="ringkasan" onclick="tab('ringkasan')">Ringkasan</button>
+      <button type="button" class="chip" data-tab="event" onclick="tab('event')">Event</button>
+      <button type="button" class="chip" data-tab="katalog" onclick="tab('katalog')">Katalog</button>
+      <button type="button" class="chip" data-tab="order" onclick="tab('order')">Order</button>
+      <button type="button" class="chip" data-tab="member" onclick="tab('member')">Member</button>
+      <button type="button" class="chip" data-tab="profil" onclick="tab('profil')">Profil</button>
+    </div>
+
     <div class="admin-head">
       <div>
         <h1 style="font-size:1.35rem;font-weight:800" id="admTitle">Ringkasan</h1>
@@ -187,7 +195,6 @@ const TITLES={ringkasan:'Ringkasan',event:'Kelola Event',katalog:'Kelola Katalog
 function tab(n){
   ['ringkasan','event','katalog','order','member','profil'].forEach(t=>document.getElementById('tab-'+t).classList.toggle('hidden',t!==n));
   document.querySelectorAll('[data-tab]').forEach(el=>el.classList.toggle('active',el.dataset.tab===n));
-  document.querySelectorAll('[data-bottom-tab]').forEach(el=>el.classList.toggle('active',el.dataset.bottomTab===n));
   admTitle.textContent=TITLES[n]||'Admin';
   if(n==='ringkasan')refreshAdmin();
   if(n==='event')loadEvent();

@@ -109,7 +109,6 @@
       box-shadow:0 14px 36px rgba(74,50,43,.16);padding:6px 10px;
     }
     .jt-bottom-nav.has-admin{grid-template-columns:repeat(4,1fr)}
-    .jt-bottom-nav.admin-tabs{grid-template-columns:repeat(4,1fr)}
     @media(min-width:1024px){.jt-bottom-nav{display:none}}
     .jt-tab-btn{
       display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
@@ -446,17 +445,17 @@
       ? `<a href="/" class="brand-pill"><span data-store-name>Jastipin_Tan</span></a>`
       : `<a href="/" class="brand-pill"><img data-store-logo src="${DEFAULT_LOGO}" alt="Logo" class="brand-logo"><span data-store-name>Jastipin_Tan</span></a>`;
 
-    const navLinksHtml = mode==='admin' ? '' : `
+    // Topbar desktop: sama di halaman utama maupun admin
+    const navLinksHtml = `
       <nav class="jt-nav-links">
-        <a href="/" class="jt-nav-link ${activeTab==='home'?'active':''}">Beranda</a>
+        <a href="/" class="jt-nav-link ${mode==='app'&&activeTab==='home'?'active':''}">Beranda</a>
         <a href="/#eventSection" class="jt-nav-link">Event</a>
-        ${canAdmin?`<a href="/admin" class="jt-nav-link ${activeTab==='admin'?'active':''}">Admin</a>`:''}
+        ${canAdmin?`<a href="/admin" class="jt-nav-link ${mode==='admin'?'active':''}">Admin</a>`:''}
         <a href="/#katalogSection" class="jt-nav-link">Katalog</a>
         <a href="/#faqSection" class="jt-nav-link">FAQ</a>
       </nav>
     `;
 
-    // Darkmode di sebelah kiri wishlist
     const shopIconsHtml = `
       <button type="button" class="icon-btn" title="Darkmode" aria-label="Darkmode" onclick="toggleTheme()">
         <i data-theme-icon data-lucide="${themeIcon}" size="16"></i>
@@ -498,34 +497,25 @@
     `;
     document.body.prepend(bar);
 
+    // Bottom bar di apps: selalu ada Home, Event, Admin (untuk role 0,1,2), Akun
     if(mode==='app' || mode==='admin'){
       document.body.classList.add('has-bottom-nav');
-      let items;
-      if(mode==='admin'){
-        items=[
-          {id:'ringkasan',label:'Ringkasan',icon:'layout-dashboard',action:"tab('ringkasan')"},
-          {id:'event',label:'Event',icon:'calendar',action:"tab('event')"},
-          {id:'katalog',label:'Katalog',icon:'package',action:"tab('katalog')"},
-          {id:'home',label:'Home',icon:'home',action:"location.href='/'"}
-        ];
-      }else if(member && canAdmin){
-        items=[
-          {id:'home',label:'Home',icon:'home',action:"location.href='/'"},
-          {id:'event',label:'Event',icon:'calendar',action:"scrollToSection('eventSection')"},
-          {id:'admin',label:'Admin',icon:'shield',action:"location.href='/admin'"},
-          {id:'akun',label:'Akun',icon:'user',action:"openAccountMenu()"}
-        ];
-      }else{
-        items=[
-          {id:'home',label:'Home',icon:'home',action:"location.href='/'"},
-          {id:'event',label:'Event',icon:'calendar',action:"scrollToSection('eventSection')"},
-          {id:'akun',label:'Akun',icon:'user',action:member?"openAccountMenu()":"openAuthModal('login')"}
-        ];
-      }
+      const items = canAdmin
+        ? [
+            {id:'home',label:'Home',icon:'home',action:"location.href='/'"},
+            {id:'event',label:'Event',icon:'calendar',action:mode==='admin'?"tab('event')":"scrollToSection('eventSection')"},
+            {id:'admin',label:'Admin',icon:'shield',action:mode==='admin'?"tab('ringkasan')":"location.href='/admin'"},
+            {id:'akun',label:'Akun',icon:'user',action:"openAccountMenu()"}
+          ]
+        : [
+            {id:'home',label:'Home',icon:'home',action:"location.href='/'"},
+            {id:'event',label:'Event',icon:'calendar',action:"scrollToSection('eventSection')"},
+            {id:'akun',label:'Akun',icon:'user',action:member?"openAccountMenu()":"openAuthModal('login')"}
+          ];
 
       const nav=document.createElement('nav');
       nav.id='jtBottomNav';
-      nav.className='jt-bottom-nav'+(mode==='admin'?' admin-tabs':(member&&canAdmin?' has-admin':''));
+      nav.className='jt-bottom-nav'+(canAdmin?' has-admin':'');
       nav.innerHTML=items.map(it=>`
         <button type="button" data-bottom-tab="${it.id}" class="jt-tab-btn ${activeTab===it.id?'active':''}" onclick="${it.action}">
           <i data-lucide="${it.icon}" size="17"></i>
