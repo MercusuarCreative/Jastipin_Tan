@@ -1,5 +1,5 @@
-const CACHE_NAME='jastipin-tan-v8';
-const ASSETS=['/','/login','/login.html','/admin','/admin.html','/manifest.json','/logo-jastipin-tan.png'];
+const CACHE_NAME='jastipin-tan-v10';
+const ASSETS=['/','/login','/login.html','/admin','/admin.html','/statusbar.js','/manifest.json','/logo-jastipin-tan.png'];
 
 self.addEventListener('install',e=>{
   e.waitUntil(
