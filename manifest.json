@@ -1,20 +1,32 @@
 {
+  "id": "/",
   "name": "Jastipin Tan",
   "short_name": "JastipinTan",
+  "description": "Aplikasi Jastipin Tan berbasis web yang dapat diinstal di Android, iOS, dan desktop.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#f4f6f9",
-  "theme_color": "#182D4C",
+  "orientation": "portrait-primary",
+  "background_color": "#FDF5F3",
+  "theme_color": "#4A322B",
   "icons": [
     {
-      "src": "/icon-192.png",
+      "src": "/logo-jastipin-tan.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "/icon-512.png",
+      "src": "/logo-jastipin-tan.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/logo-jastipin-tan.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
