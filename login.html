@@ -4,31 +4,28 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#4A322B">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Jastipin_Tan">
+<link rel="icon" type="image/png" href="/logo-jastipin-tan.png?v=20261219">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/logo-jastipin-tan.png">
 <title>Masuk & Daftar - Jastipin_Tan</title>
 <style>
 .container{max-width:1180px;margin:0 auto;padding:24px 16px 48px}
 @media(min-width:1024px){.container{padding:36px 24px 56px}}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;box-shadow:0 6px 24px rgba(74,50,43,.05)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;box-shadow:0 6px 24px rgba(74,50,43,.06)}
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
 .field label{font-size:.8rem;color:var(--muted);font-weight:600}
-.input{width:100%;padding:10px 14px;border:1px solid #e2cfc9;border-radius:12px;background:#fff;color:var(--text)}
+.input{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:12px;background:var(--bg);color:var(--text)}
 .input:focus{outline:none;border-color:var(--brand)}
-.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.73rem;font-weight:600;background:#FCE7E4;color:var(--text)}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.73rem;font-weight:600;background:rgba(232,122,144,.16);color:var(--text)}
 .badge-aktif{background:#dcfce7;color:#166534}.badge-nonaktif{background:#fee2e2;color:#991b1b}
 .grid{display:grid;grid-template-columns:1fr;gap:14px}
 @media(min-width:1024px){.grid{grid-template-columns:repeat(3,1fr);gap:20px}}
-.cover{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:#FCE7E4;margin-bottom:12px}
+.cover{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:rgba(232,122,144,.16);margin-bottom:12px}
 
-.auth-wrap{max-width:440px;margin:32px auto 48px;padding:0 16px}
-.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#FCE7E4;padding:5px;border-radius:14px;margin-bottom:18px}
+.auth-wrap{max-width:440px;margin:42px auto 48px;padding:0 16px}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(232,122,144,.16);padding:5px;border-radius:14px;margin-bottom:18px}
 .auth-tab{padding:9px 12px;border:none;border-radius:10px;background:none;color:var(--muted);font-weight:700;cursor:pointer}
-.auth-tab.active{background:#fff;color:var(--text);box-shadow:0 4px 12px rgba(74,50,43,.08)}
+.auth-tab.active{background:var(--surface);color:var(--text);box-shadow:0 4px 12px rgba(0,0,0,.08)}
 .auth-row-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;font-size:.84rem;color:var(--muted)}
 .auth-check{display:inline-flex;align-items:center;gap:8px;cursor:pointer;color:var(--text);font-weight:500}
 .auth-check input{accent-color:var(--brand);width:16px;height:16px}
@@ -38,15 +35,15 @@
 .admin-main{padding:16px}
 @media(min-width:1024px){
   .admin-shell{display:grid;grid-template-columns:250px 1fr;min-height:calc(100vh - 90px);padding-bottom:0}
-  .admin-sidebar{display:flex;flex-direction:column;gap:6px;background:rgba(255,255,255,.94);border-right:1px solid var(--border);padding:24px 16px;margin-top:16px;border-radius:0 20px 20px 0}
+  .admin-sidebar{display:flex;flex-direction:column;gap:6px;background:var(--surface);border-right:1px solid var(--border);padding:24px 16px;margin-top:16px;border-radius:0 20px 20px 0}
   .admin-main{padding:32px 36px}
 }
 .side-btn{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;border:none;background:none;color:var(--muted);text-align:left;cursor:pointer;font-weight:500}
-.side-btn.active,.side-btn:hover{background:var(--text);color:#FDF5F3}
+.side-btn.active,.side-btn:hover{background:var(--text);color:var(--bg)}
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:.86rem}
 th,td{padding:11px 14px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
-th{background:#FDF5F3;color:var(--muted);font-weight:600}
+th{background:var(--bg);color:var(--muted);font-weight:600}
 .msg{padding:10px 14px;border-radius:12px;font-size:.85rem;margin-bottom:12px;display:none}
 .msg.show{display:block}.msg-err{background:#fef2f2;color:var(--danger);border:1px solid #fecaca}.msg-ok{background:#f0fdf4;color:var(--ok);border:1px solid #bbf7d0}
 </style>
@@ -58,51 +55,54 @@ th{background:#FDF5F3;color:var(--muted);font-weight:600}
 <script>renderStatusBar({mode:'auth',activeTab:'home'});</script>
 <main class="auth-wrap">
   <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <a href="/" class="btn"><i data-lucide="arrow-left" size="14"></i>Beranda</a>
+      <button type="button" class="icon-btn" title="Darkmode" onclick="toggleTheme()"><i data-theme-icon data-lucide="moon" size="16"></i></button>
+    </div>
     <div class="auth-tabs">
       <button type="button" id="tabLogin" class="auth-tab active" onclick="setAuthMode('login')">Masuk</button>
       <button type="button" id="tabReg" class="auth-tab" onclick="setAuthMode('register')">Daftar</button>
     </div>
 
     <div id="loginBox">
-      <h1 style="font-size:1.35rem;font-weight:800;color:var(--text);margin-bottom:4px">Masuk</h1>
-      <p style="font-size:.86rem;color:var(--muted);margin-bottom:16px">Masuk dengan email dan kata sandi akun Anda.</p>
+      <h1 style="font-size:1.35rem;font-weight:800;margin-bottom:4px">Masuk</h1>
+      <p style="font-size:.86rem;color:var(--muted);margin-bottom:16px">Login standar menggunakan email/username dan password di tabel anggota.</p>
       <div id="alertLogin" class="msg"></div>
       <form id="fLogin" onsubmit="doLogin(event)">
-        <div class="field"><label>Email</label><input type="email" id="lEmail" class="input" autocomplete="email" required></div>
+        <div class="field"><label>Email atau Username</label><input type="text" id="lUser" class="input" required></div>
         <div class="field">
           <label>Kata Sandi</label>
           <div class="pass-wrap">
-            <input type="password" id="lPass" class="input" autocomplete="current-password" required>
+            <input type="password" id="lPass" class="input" required>
             <button type="button" class="pass-toggle" aria-label="Lihat kata sandi" onclick="togglePasswordField('lPass',this)"><i data-lucide="eye" size="16"></i></button>
           </div>
         </div>
         <div class="auth-row-meta">
           <label class="auth-check"><input type="checkbox" id="lRemember" checked><span>Simpan data login</span></label>
-          <button type="button" onclick="resetPass()" style="background:none;border:none;color:var(--muted);cursor:pointer;text-decoration:underline;font-size:.82rem">Lupa sandi?</button>
         </div>
-        <button class="portal-btn" style="width:100%;justify-content:center"><i data-lucide="log-in" size="15"></i>Masuk</button>
+        <button class="portal-btn" style="width:100%;justify-content:center;max-width:none"><i data-lucide="log-in" size="15"></i>Masuk</button>
       </form>
     </div>
 
     <div id="regBox" class="hidden">
-      <h1 style="font-size:1.35rem;font-weight:800;color:var(--text);margin-bottom:4px">Buat Akun</h1>
+      <h1 style="font-size:1.35rem;font-weight:800;margin-bottom:4px">Buat Akun</h1>
       <p style="font-size:.86rem;color:var(--muted);margin-bottom:16px">Daftar member baru di <span data-store-name>Jastipin_Tan</span>.</p>
       <div id="alertReg" class="msg"></div>
       <form id="fReg" onsubmit="doReg(event)">
         <div class="field"><label>Nama Lengkap</label><input type="text" id="rNama" class="input" required></div>
-        <div class="field"><label>No. HP / WhatsApp</label><input type="tel" id="rHp" class="input" required></div>
         <div class="field"><label>Username</label><input type="text" id="rUser" class="input" required></div>
+        <div class="field"><label>No. HP / WhatsApp</label><input type="tel" id="rHp" class="input" required></div>
         <div class="field"><label>Jenis Kelamin</label><select id="rJk" class="input"><option value="">Pilih</option><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></div>
         <div class="field"><label>Alamat</label><input type="text" id="rAlamat" class="input"></div>
         <div class="field"><label>Email</label><input type="email" id="rEmail" class="input" required></div>
         <div class="field">
           <label>Kata Sandi</label>
           <div class="pass-wrap">
-            <input type="password" id="rPass" class="input" minlength="6" required>
+            <input type="password" id="rPass" class="input" minlength="4" required>
             <button type="button" class="pass-toggle" aria-label="Lihat kata sandi" onclick="togglePasswordField('rPass',this)"><i data-lucide="eye" size="16"></i></button>
           </div>
         </div>
-        <button class="portal-btn" style="width:100%;justify-content:center"><i data-lucide="user-plus" size="15"></i>Daftar</button>
+        <button class="portal-btn" style="width:100%;justify-content:center;max-width:none"><i data-lucide="user-plus" size="15"></i>Daftar</button>
       </form>
     </div>
   </div>
@@ -110,67 +110,66 @@ th{background:#FDF5F3;color:var(--muted);font-weight:600}
 <script>
 lucide.createIcons();
 loadStoreProfile();
+if((localStorage.getItem('jastipin_theme_v1')||'light')==='dark'){
+  document.querySelectorAll('[data-theme-icon]').forEach(el=>el.setAttribute('data-lucide','sun'));
+  lucide.createIcons();
+}
 function setAuthMode(mode,updateUrl=true){
   const isReg=mode==='register';
   tabLogin.classList.toggle('active',!isReg);
   tabReg.classList.toggle('active',isReg);
   loginBox.classList.toggle('hidden',isReg);
   regBox.classList.toggle('hidden',!isReg);
-  if(updateUrl&&history.replaceState){
-    history.replaceState(null,'',isReg?'/login?mode=register':'/login');
-  }
+  if(updateUrl&&history.replaceState)history.replaceState(null,'',isReg?'/login?mode=register':'/login');
 }
 (function init(){
   const params=new URLSearchParams(location.search);
-  const hashMode=(location.hash||'').replace('#','');
-  if(params.get('mode')==='register'||hashMode==='register')setAuthMode('register',false);
+  if(params.get('mode')==='register')setAuthMode('register',false);
   const saved=readSavedLoginCreds();
-  if(saved){
-    if(saved.email)lEmail.value=saved.email;
-    if(saved.password)lPass.value=saved.password;
-    lRemember.checked=true;
-  }
+  if(saved){lUser.value=saved.email||'';lPass.value=saved.password||'';lRemember.checked=true;}
 })();
 function showMsg(id,t,err=true){const b=document.getElementById(id);b.textContent=t;b.className='msg show '+(err?'msg-err':'msg-ok');}
 async function doLogin(e){
   e.preventDefault();
-  const email=lEmail.value.trim();
-  const password=lPass.value;
-  const{error}=await window.sb.auth.signInWithPassword({email,password});
-  if(error)return showMsg('alertLogin',error.message);
-  saveLoginCreds(email,password,lRemember.checked);
-  const{profile}=await getSessionProfile();
-  if(profile&&profile.status_akun==='nonaktif')return showMsg('alertLogin','Akun nonaktif. Hubungi admin.');
-  location.href=(profile&&window.RBAC.isInternal(profile.role))?'/admin':'/';
-}
-async function resetPass(){
-  const email=lEmail.value.trim();
-  if(!email)return showMsg('alertLogin','Isi email terlebih dahulu untuk reset sandi.');
-  const{error}=await window.sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/login'});
-  if(error)return showMsg('alertLogin',error.message);
-  showMsg('alertLogin','Tautan reset kata sandi telah dikirim.',false);
+  const key=lUser.value.trim();
+  const pass=lPass.value;
+  const{data,error}=await window.sb
+    .from('anggota')
+    .select('id_anggota,nama_anggota,username,email,role,status_akun,password')
+    .or(`email.ilike.${key},username.ilike.${key}`)
+    .limit(1)
+    .maybeSingle();
+  if(error||!data)return showMsg('alertLogin','Akun tidak ditemukan.');
+  if(data.status_akun==='nonaktif')return showMsg('alertLogin','Akun nonaktif. Hubungi admin.');
+  if((data.password||'')!==pass)return showMsg('alertLogin','Kata sandi salah.');
+  saveLoginCreds(key,pass,lRemember.checked);
+  setMemberSession({
+    id_anggota:data.id_anggota,
+    nama_anggota:data.nama_anggota,
+    username:data.username,
+    email:data.email,
+    role:data.role||'member'
+  });
+  location.href=window.RBAC.isInternal(data.role)?'/admin':'/';
 }
 async function doReg(e){
   e.preventDefault();
-  const email=rEmail.value.trim();
-  const{data,error}=await window.sb.auth.signUp({email,password:rPass.value});
+  const payload={
+    id_anggota:'MBR-'+Date.now(),
+    nama_anggota:rNama.value.trim(),
+    username:rUser.value.trim(),
+    hp:rHp.value.trim(),
+    jeniskelamin:rJk.value||null,
+    alamat:rAlamat.value.trim()||null,
+    email:rEmail.value.trim(),
+    password:rPass.value,
+    role:'member',
+    status_akun:'aktif',
+    tanggal_join:new Date().toISOString().slice(0,10)
+  };
+  const{error}=await window.sb.from('anggota').insert(payload);
   if(error)return showMsg('alertReg',error.message);
-  if(data.user){
-    const{error:e2}=await window.sb.from('anggota').insert({
-      id_anggota:'MBR-'+Date.now(),
-      auth_user_id:data.user.id,
-      nama_anggota:rNama.value.trim(),
-      username:rUser.value.trim(),
-      hp:rHp.value.trim(),
-      jeniskelamin:rJk.value||null,
-      alamat:rAlamat.value.trim()||null,
-      email,
-      role:'member',
-      status_akun:'aktif'
-    });
-    if(e2)return showMsg('alertReg',e2.message);
-  }
-  showMsg('alertReg','Akun terdaftar. Silakan masuk.',false);
+  showMsg('alertReg','Akun berhasil dibuat. Silakan masuk.',false);
   e.target.reset();
 }
 </script>

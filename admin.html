@@ -4,31 +4,28 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#4A322B">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Jastipin_Tan">
+<link rel="icon" type="image/png" href="/logo-jastipin-tan.png?v=20261219">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/logo-jastipin-tan.png">
 <title>Admin - Jastipin_Tan</title>
 <style>
 .container{max-width:1180px;margin:0 auto;padding:24px 16px 48px}
 @media(min-width:1024px){.container{padding:36px 24px 56px}}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;box-shadow:0 6px 24px rgba(74,50,43,.05)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;box-shadow:0 6px 24px rgba(74,50,43,.06)}
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
 .field label{font-size:.8rem;color:var(--muted);font-weight:600}
-.input{width:100%;padding:10px 14px;border:1px solid #e2cfc9;border-radius:12px;background:#fff;color:var(--text)}
+.input{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:12px;background:var(--bg);color:var(--text)}
 .input:focus{outline:none;border-color:var(--brand)}
-.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.73rem;font-weight:600;background:#FCE7E4;color:var(--text)}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.73rem;font-weight:600;background:rgba(232,122,144,.16);color:var(--text)}
 .badge-aktif{background:#dcfce7;color:#166534}.badge-nonaktif{background:#fee2e2;color:#991b1b}
 .grid{display:grid;grid-template-columns:1fr;gap:14px}
 @media(min-width:1024px){.grid{grid-template-columns:repeat(3,1fr);gap:20px}}
-.cover{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:#FCE7E4;margin-bottom:12px}
+.cover{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:rgba(232,122,144,.16);margin-bottom:12px}
 
-.auth-wrap{max-width:440px;margin:32px auto 48px;padding:0 16px}
-.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#FCE7E4;padding:5px;border-radius:14px;margin-bottom:18px}
+.auth-wrap{max-width:440px;margin:42px auto 48px;padding:0 16px}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(232,122,144,.16);padding:5px;border-radius:14px;margin-bottom:18px}
 .auth-tab{padding:9px 12px;border:none;border-radius:10px;background:none;color:var(--muted);font-weight:700;cursor:pointer}
-.auth-tab.active{background:#fff;color:var(--text);box-shadow:0 4px 12px rgba(74,50,43,.08)}
+.auth-tab.active{background:var(--surface);color:var(--text);box-shadow:0 4px 12px rgba(0,0,0,.08)}
 .auth-row-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;font-size:.84rem;color:var(--muted)}
 .auth-check{display:inline-flex;align-items:center;gap:8px;cursor:pointer;color:var(--text);font-weight:500}
 .auth-check input{accent-color:var(--brand);width:16px;height:16px}
@@ -38,15 +35,15 @@
 .admin-main{padding:16px}
 @media(min-width:1024px){
   .admin-shell{display:grid;grid-template-columns:250px 1fr;min-height:calc(100vh - 90px);padding-bottom:0}
-  .admin-sidebar{display:flex;flex-direction:column;gap:6px;background:rgba(255,255,255,.94);border-right:1px solid var(--border);padding:24px 16px;margin-top:16px;border-radius:0 20px 20px 0}
+  .admin-sidebar{display:flex;flex-direction:column;gap:6px;background:var(--surface);border-right:1px solid var(--border);padding:24px 16px;margin-top:16px;border-radius:0 20px 20px 0}
   .admin-main{padding:32px 36px}
 }
 .side-btn{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;border:none;background:none;color:var(--muted);text-align:left;cursor:pointer;font-weight:500}
-.side-btn.active,.side-btn:hover{background:var(--text);color:#FDF5F3}
+.side-btn.active,.side-btn:hover{background:var(--text);color:var(--bg)}
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:.86rem}
 th,td{padding:11px 14px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
-th{background:#FDF5F3;color:var(--muted);font-weight:600}
+th{background:var(--bg);color:var(--muted);font-weight:600}
 .msg{padding:10px 14px;border-radius:12px;font-size:.85rem;margin-bottom:12px;display:none}
 .msg.show{display:block}.msg-err{background:#fef2f2;color:var(--danger);border:1px solid #fecaca}.msg-ok{background:#f0fdf4;color:var(--ok);border:1px solid #bbf7d0}
 </style>
@@ -62,11 +59,11 @@ th{background:#FDF5F3;color:var(--muted);font-weight:600}
     <button class="side-btn" data-tab="member" onclick="tab('member')"><i data-lucide="users" size="16"></i>Data Member</button>
     <button class="side-btn" data-perm="view_role" data-tab="role" onclick="tab('role')"><i data-lucide="key-round" size="16"></i>Role</button>
     <a href="/" class="side-btn" style="margin-top:auto"><i data-lucide="home" size="16"></i>Beranda</a>
-    <button class="side-btn" onclick="logout()"><i data-lucide="log-out" size="16"></i>Keluar</button>
+    <button class="side-btn" onclick="logoutMember()"><i data-lucide="log-out" size="16"></i>Keluar</button>
   </aside>
   <main class="admin-main">
     <section id="tab-event">
-      <h2 style="font-size:1.2rem;font-weight:700;color:var(--text);margin-bottom:14px">Event Home</h2>
+      <h2 style="font-size:1.2rem;font-weight:700;margin-bottom:14px">Event Home</h2>
       <form class="card" style="margin-bottom:18px" onsubmit="saveEvent(event)">
         <div class="field"><label>Nama Event</label><input type="text" id="evNama" class="input" required></div>
         <div class="field"><label>Deskripsi</label><textarea id="evDesk" class="input" rows="2"></textarea></div>
@@ -77,11 +74,11 @@ th{background:#FDF5F3;color:var(--muted);font-weight:600}
       <div id="listEvent" class="card table-wrap">Memuat...</div>
     </section>
     <section id="tab-member" class="hidden">
-      <h2 style="font-size:1.2rem;font-weight:700;color:var(--text);margin-bottom:14px">Data Member</h2>
+      <h2 style="font-size:1.2rem;font-weight:700;margin-bottom:14px">Data Member</h2>
       <div id="listMember" class="card table-wrap">Memuat...</div>
     </section>
     <section id="tab-role" class="hidden">
-      <h2 style="font-size:1.2rem;font-weight:700;color:var(--text);margin-bottom:14px">Daftar Role</h2>
+      <h2 style="font-size:1.2rem;font-weight:700;margin-bottom:14px">Daftar Role</h2>
       <div id="listRole" class="card table-wrap">Memuat...</div>
     </section>
   </main>
@@ -97,10 +94,9 @@ function tab(n){
 (async function(){
   lucide.createIcons();
   await loadStoreProfile();
-  const{profile}=await getSessionProfile();
-  if(!profile||!window.RBAC.isInternal(profile.role)){location.href='/login';return;}
-  me=profile;
-  window.RBAC.apply(profile.role);
+  const member=getMemberSession();
+  if(!member||!window.RBAC.isInternal(member.role)){location.href='/login';return;}
+  me=member;
   loadEvent();
 })();
 async function saveEvent(e){
@@ -111,7 +107,7 @@ async function saveEvent(e){
 }
 async function loadEvent(){
   const{data}=await window.sb.from('event').select('*').order('created_at',{ascending:false});
-  listEvent.innerHTML=data?.length?`<table><thead><tr><th>Nama</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${data.map(x=>`<tr><td>${x.nama_event}</td><td><span class="badge badge-${x.status==='aktif'?'aktif':'nonaktif'}">${x.status}</span></td><td><button class="btn btn-sm" onclick="toggleEv('${x.id_event}','${x.status==='aktif'?'selesai':'aktif'}')">${x.status==='aktif'?'Tutup':'Aktifkan'}</button></td></tr>`).join('')}</tbody></table>`:'Kosong.';
+  listEvent.innerHTML=data?.length?`<table><thead><tr><th>Nama</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${data.map(x=>`<tr><td>${x.nama_event}</td><td><span class="badge badge-${x.status==='aktif'?'aktif':'nonaktif'}">${x.status}</span></td><td><button class="btn" onclick="toggleEv('${x.id_event}','${x.status==='aktif'?'selesai':'aktif'}')">${x.status==='aktif'?'Tutup':'Aktifkan'}</button></td></tr>`).join('')}</tbody></table>`:'Kosong.';
 }
 async function toggleEv(id,st){await window.sb.from('event').update({status:st,updated_by:me.id_anggota}).eq('id_event',id);loadEvent();}
 async function loadMember(){

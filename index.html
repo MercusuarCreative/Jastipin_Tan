@@ -4,31 +4,28 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#4A322B">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Jastipin_Tan">
+<link rel="icon" type="image/png" href="/logo-jastipin-tan.png?v=20261219">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/logo-jastipin-tan.png">
 <title>Jastipin_Tan</title>
 <style>
 .container{max-width:1180px;margin:0 auto;padding:24px 16px 48px}
 @media(min-width:1024px){.container{padding:36px 24px 56px}}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;box-shadow:0 6px 24px rgba(74,50,43,.05)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;box-shadow:0 6px 24px rgba(74,50,43,.06)}
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
 .field label{font-size:.8rem;color:var(--muted);font-weight:600}
-.input{width:100%;padding:10px 14px;border:1px solid #e2cfc9;border-radius:12px;background:#fff;color:var(--text)}
+.input{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:12px;background:var(--bg);color:var(--text)}
 .input:focus{outline:none;border-color:var(--brand)}
-.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.73rem;font-weight:600;background:#FCE7E4;color:var(--text)}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.73rem;font-weight:600;background:rgba(232,122,144,.16);color:var(--text)}
 .badge-aktif{background:#dcfce7;color:#166534}.badge-nonaktif{background:#fee2e2;color:#991b1b}
 .grid{display:grid;grid-template-columns:1fr;gap:14px}
 @media(min-width:1024px){.grid{grid-template-columns:repeat(3,1fr);gap:20px}}
-.cover{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:#FCE7E4;margin-bottom:12px}
+.cover{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:rgba(232,122,144,.16);margin-bottom:12px}
 
-.auth-wrap{max-width:440px;margin:32px auto 48px;padding:0 16px}
-.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#FCE7E4;padding:5px;border-radius:14px;margin-bottom:18px}
+.auth-wrap{max-width:440px;margin:42px auto 48px;padding:0 16px}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(232,122,144,.16);padding:5px;border-radius:14px;margin-bottom:18px}
 .auth-tab{padding:9px 12px;border:none;border-radius:10px;background:none;color:var(--muted);font-weight:700;cursor:pointer}
-.auth-tab.active{background:#fff;color:var(--text);box-shadow:0 4px 12px rgba(74,50,43,.08)}
+.auth-tab.active{background:var(--surface);color:var(--text);box-shadow:0 4px 12px rgba(0,0,0,.08)}
 .auth-row-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;font-size:.84rem;color:var(--muted)}
 .auth-check{display:inline-flex;align-items:center;gap:8px;cursor:pointer;color:var(--text);font-weight:500}
 .auth-check input{accent-color:var(--brand);width:16px;height:16px}
@@ -38,15 +35,15 @@
 .admin-main{padding:16px}
 @media(min-width:1024px){
   .admin-shell{display:grid;grid-template-columns:250px 1fr;min-height:calc(100vh - 90px);padding-bottom:0}
-  .admin-sidebar{display:flex;flex-direction:column;gap:6px;background:rgba(255,255,255,.94);border-right:1px solid var(--border);padding:24px 16px;margin-top:16px;border-radius:0 20px 20px 0}
+  .admin-sidebar{display:flex;flex-direction:column;gap:6px;background:var(--surface);border-right:1px solid var(--border);padding:24px 16px;margin-top:16px;border-radius:0 20px 20px 0}
   .admin-main{padding:32px 36px}
 }
 .side-btn{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;border:none;background:none;color:var(--muted);text-align:left;cursor:pointer;font-weight:500}
-.side-btn.active,.side-btn:hover{background:var(--text);color:#FDF5F3}
+.side-btn.active,.side-btn:hover{background:var(--text);color:var(--bg)}
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:.86rem}
 th,td{padding:11px 14px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
-th{background:#FDF5F3;color:var(--muted);font-weight:600}
+th{background:var(--bg);color:var(--muted);font-weight:600}
 .msg{padding:10px 14px;border-radius:12px;font-size:.85rem;margin-bottom:12px;display:none}
 .msg.show{display:block}.msg-err{background:#fef2f2;color:var(--danger);border:1px solid #fecaca}.msg-ok{background:#f0fdf4;color:var(--ok);border:1px solid #bbf7d0}
 </style>
@@ -69,14 +66,6 @@ th{background:#FDF5F3;color:var(--muted);font-weight:600}
 (async function(){
   lucide.createIcons();
   await loadStoreProfile();
-  const{profile}=await getSessionProfile();
-  if(profile){
-    const lb=document.getElementById('jtLoginBtn');
-    const lo=document.getElementById('jtLogoutBtn');
-    if(lb)lb.classList.add('hidden');
-    if(lo)lo.classList.remove('hidden');
-    window.RBAC.apply(profile.role);
-  }
   const{data:konten}=await window.sb.from('konten_home').select('*').eq('is_tampil',true).order('urutan');
   const kEl=document.getElementById('kontenSection');
   if(konten?.length){

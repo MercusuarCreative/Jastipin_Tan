@@ -2,28 +2,18 @@
   const SUPABASE_URL='https://lsvxjmndfvnnwnkwbvxh.supabase.co';
   const SUPABASE_KEY='sb_publishable_6owl1V9bFlggci78fo2r-A_msQZaDML';
   const DEFAULT_LOGO='/logo-jastipin-tan.png';
+  const THEME_KEY='jastipin_theme_v1';
+  const SESSION_KEY='jastipin_anggota_session_v1';
   const SAVED_LOGIN_KEY='jastipin_saved_login_v1';
 
-  // Pasang / update favicon tab browser secara otomatis dari statusbar.js
   window.setFavicon=function(url){
-    const iconUrl=url||DEFAULT_LOGO;
-    let links=document.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"]');
-    if(!links.length){
-      const l=document.createElement('link');
-      l.rel='icon';
-      l.type='image/png';
-      l.href=iconUrl;
-      document.head.appendChild(l);
-      const s=document.createElement('link');
-      s.rel='shortcut icon';
-      s.type='image/png';
-      s.href=iconUrl;
-      document.head.appendChild(s);
-    }else{
-      links.forEach(el=>{el.href=iconUrl;});
-    }
-    const apple=document.querySelector('link[rel="apple-touch-icon"]');
-    if(apple)apple.href=iconUrl;
+    const raw=url||DEFAULT_LOGO;
+    const sep=raw.includes('?')?'&':'?';
+    const iconUrl=raw+sep+'v=20261219';
+    document.querySelectorAll('link[rel="icon"],link[rel="shortcut icon"],link[rel="apple-touch-icon"]').forEach(el=>el.remove());
+    const l=document.createElement('link');
+    l.rel='icon';l.type='image/png';l.sizes='64x64';l.href=iconUrl;
+    document.head.appendChild(l);
   };
   window.setFavicon(DEFAULT_LOGO);
 
@@ -41,10 +31,17 @@
       --danger:#dc2626;
       --ok:#15803d;
     }
+    html[data-theme="dark"]{
+      --bg:#181211;
+      --surface:#241B19;
+      --text:#F8ECE8;
+      --muted:#C3A8A1;
+      --border:rgba(248,236,232,.14);
+    }
     *{box-sizing:border-box;margin:0;padding:0}
     body{
       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-      background:radial-gradient(circle at 12% 0%,#FCE7E4 0%,var(--bg) 52%);
+      background:radial-gradient(circle at 12% 0%,rgba(232,122,144,.16) 0%,var(--bg) 52%);
       color:var(--text);
       line-height:1.55;
       min-height:100vh;
@@ -53,15 +50,12 @@
     button,input,select,textarea{font-family:inherit;font-size:.925rem}
     .hidden{display:none!important}
 
-    /* Header: di HP flat/sticky penuh atau rapi tanpa pill mengambang; di desktop pill full-frame */
-    .jt-statusbar{
-      position:sticky;top:0;z-index:40;width:100%;padding:0;
-    }
+    /* Top bar: di HP tidak ada pill mengambang; di desktop pill full-frame */
+    .jt-statusbar{position:sticky;top:0;z-index:40;width:100%;padding:0}
     .jt-statusbar-inner{
-      width:100%;height:56px;padding:0 16px;
-      background:rgba(255,255,255,.95);backdrop-filter:blur(14px);
-      border-bottom:1px solid var(--border);
-      display:flex;align-items:center;justify-content:space-between;gap:12px;
+      width:100%;height:56px;padding:0 14px;
+      background:var(--surface);border-bottom:1px solid var(--border);
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
     }
     @media(min-width:1024px){
       .jt-statusbar{top:14px;padding:0 24px}
@@ -71,52 +65,69 @@
         box-shadow:0 12px 32px rgba(74,50,43,.08);
       }
     }
-    .brand-pill{display:inline-flex;align-items:center;gap:10px;font-weight:700;color:var(--text);letter-spacing:.01em;font-size:.95rem}
-    .brand-logo{
-      height:32px;width:auto;max-width:120px;
-      border-radius:6px;object-fit:contain;background:transparent;flex-shrink:0;
-    }
+    .brand-pill{display:inline-flex;align-items:center;gap:10px;font-weight:700;color:var(--text);font-size:.95rem}
+    .brand-logo{height:32px;width:auto;max-width:120px;border-radius:6px;object-fit:contain;flex-shrink:0}
     .jt-nav-links{display:none;align-items:center;gap:6px}
     @media(min-width:1024px){.jt-nav-links{display:flex}}
-    .jt-nav-link{
-      padding:7px 14px;border-radius:999px;font-size:.86rem;font-weight:600;color:var(--muted);
-      transition:.15s ease;
-    }
-    .jt-nav-link.active,.jt-nav-link:hover{background:var(--text);color:#FDF5F3}
+    .jt-nav-link{padding:7px 14px;border-radius:999px;font-size:.86rem;font-weight:600;color:var(--muted)}
+    .jt-nav-link.active,.jt-nav-link:hover{background:var(--text);color:var(--bg)}
 
+    .icon-btn{
+      position:relative;display:inline-flex;align-items:center;justify-content:center;
+      width:36px;height:36px;border-radius:999px;border:1px solid var(--border);
+      background:var(--surface);color:var(--text);cursor:pointer;
+    }
+    .icon-btn:hover{border-color:var(--brand);color:var(--brand)}
+    .icon-badge{
+      position:absolute;top:-3px;right:-3px;min-width:16px;height:16px;padding:0 4px;
+      border-radius:999px;background:var(--brand);color:#fff;font-size:.63rem;font-weight:700;
+      display:inline-flex;align-items:center;justify-content:center;
+    }
     .portal-btn{
-      display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:999px;
-      background:var(--text);color:#FDF5F3;border:1.5px solid var(--brand);
-      font-size:.86rem;font-weight:600;cursor:pointer;transition:.18s ease;
+      display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;
+      background:var(--text);color:var(--bg);border:1.5px solid var(--brand);
+      font-size:.84rem;font-weight:600;cursor:pointer;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
     }
     .portal-btn:hover{background:var(--brand);color:#fff}
     .btn{
-      display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;
-      border-radius:999px;border:1px solid var(--border);background:#fff;color:var(--text);
-      font-size:.82rem;font-weight:500;cursor:pointer;transition:.16s ease;
+      display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 12px;
+      border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);
+      font-size:.8rem;font-weight:600;cursor:pointer;
     }
-    .btn-sm{padding:6px 12px;font-size:.8rem}
 
-    /* Floating Bottom Tab Bar (Mobile / HP & standalone PWA) */
+    /* Floating Bottom Tab Bar (khusus HP / standalone) */
     .jt-bottom-nav{
       position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:45;
       max-width:460px;margin:0 auto;
-      display:grid;grid-template-columns:repeat(3,1fr);gap:4px;
-      background:rgba(255,255,255,.97);backdrop-filter:blur(16px);
-      border:1px solid var(--border);border-radius:999px;
-      box-shadow:0 14px 36px rgba(74,50,43,.14);
-      padding:6px 10px;
+      display:grid;grid-template-columns:repeat(4,1fr);gap:4px;
+      background:var(--surface);border:1px solid var(--border);border-radius:999px;
+      box-shadow:0 14px 36px rgba(74,50,43,.16);padding:6px 10px;
     }
     .jt-bottom-nav.admin-tabs{grid-template-columns:repeat(4,1fr)}
     @media(min-width:1024px){.jt-bottom-nav{display:none}}
     .jt-tab-btn{
       display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
       padding:6px 4px;border-radius:999px;border:none;background:none;
-      color:var(--muted);font-size:.66rem;font-weight:600;cursor:pointer;transition:.15s ease;
+      color:var(--muted);font-size:.66rem;font-weight:600;cursor:pointer;
     }
-    .jt-tab-btn.active,.jt-tab-btn:hover{color:var(--text);background:#FCE7E4}
-    .jt-tab-btn.active svg{color:var(--brand)}
+    .jt-tab-btn.active,.jt-tab-btn:hover{color:var(--text);background:rgba(232,122,144,.16)}
     .has-bottom-nav main,.has-bottom-nav .admin-shell{padding-bottom:96px}
+
+    /* Drawer akun di apps */
+    .account-sheet{
+      position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.45);
+      display:flex;align-items:flex-end;justify-content:center;padding:12px;
+    }
+    .account-box{
+      width:100%;max-width:440px;background:var(--surface);color:var(--text);
+      border:1px solid var(--border);border-radius:22px;padding:18px;
+      box-shadow:0 20px 50px rgba(0,0,0,.25);
+    }
+    .account-item{
+      width:100%;display:flex;align-items:center;justify-content:space-between;
+      padding:11px 12px;border-radius:12px;border:1px solid var(--border);
+      background:var(--bg);color:var(--text);font-size:.88rem;font-weight:600;cursor:pointer;margin-top:8px;
+    }
 
     /* Password eye toggle */
     .pass-wrap{position:relative;display:flex;align-items:center}
@@ -126,9 +137,26 @@
       border:none;background:none;color:var(--muted);cursor:pointer;
       display:inline-flex;align-items:center;justify-content:center;padding:4px;border-radius:8px;
     }
-    .pass-toggle:hover{color:var(--text);background:#FCE7E4}
   `;
   document.head.appendChild(style);
+
+  // Terapkan darkmode tersimpan sejak awal
+  function applySavedTheme(){
+    const saved=localStorage.getItem(THEME_KEY)||'light';
+    document.documentElement.setAttribute('data-theme',saved);
+  }
+  applySavedTheme();
+
+  window.toggleTheme=function(){
+    const cur=document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light';
+    const next=cur==='dark'?'light':'dark';
+    localStorage.setItem(THEME_KEY,next);
+    document.documentElement.setAttribute('data-theme',next);
+    document.querySelectorAll('[data-theme-icon]').forEach(el=>{
+      el.setAttribute('data-lucide',next==='dark'?'sun':'moon');
+    });
+    if(window.lucide)window.lucide.createIcons();
+  };
 
   if(window.supabase && !window.sb){
     window.sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -136,19 +164,7 @@
 
   window.RBAC=window.RBAC||{
     INTERNAL:['super_admin','owner','admin'],
-    PERMS:{
-      view_admin:['super_admin','owner','admin'],
-      manage_event:['super_admin','owner','admin'],
-      view_member:['super_admin','owner','admin'],
-      view_role:['super_admin','owner']
-    },
-    can(role,perm){return !!role&&(this.PERMS[perm]||[]).includes(role);},
-    isInternal(role){return this.INTERNAL.includes(role);},
-    apply(role,root=document){
-      root.querySelectorAll('[data-perm]').forEach(el=>{
-        el.classList.toggle('hidden',!this.can(role,el.getAttribute('data-perm')));
-      });
-    }
+    isInternal(role){return this.INTERNAL.includes(role);}
   };
 
   function isCircularAvatarUrl(url){
@@ -160,8 +176,6 @@
     if(!toko)return;
     const root=document.documentElement.style;
     if(toko.warna_utama)root.setProperty('--brand',toko.warna_utama);
-    if(toko.warna_sekunder)root.setProperty('--text',toko.warna_sekunder);
-    if(toko.warna_bg)root.setProperty('--bg',toko.warna_bg);
     if(toko.nama_toko){
       document.title=toko.nama_toko;
       document.querySelectorAll('[data-store-name]').forEach(el=>el.textContent=toko.nama_toko);
@@ -195,74 +209,96 @@
   window.saveLoginCreds=function(email,password,remember){
     try{
       if(!remember){localStorage.removeItem(SAVED_LOGIN_KEY);return;}
-      localStorage.setItem(SAVED_LOGIN_KEY,JSON.stringify({
-        email:email||'',
-        secret:btoa(unescape(encodeURIComponent(password||'')))
-      }));
+      localStorage.setItem(SAVED_LOGIN_KEY,JSON.stringify({email:email||'',password:password||''}));
     }catch(_){}
   };
-
   window.readSavedLoginCreds=function(){
+    try{return JSON.parse(localStorage.getItem(SAVED_LOGIN_KEY)||'null');}catch(_){return null;}
+  };
+
+  window.getMemberSession=function(){
+    try{return JSON.parse(localStorage.getItem(SESSION_KEY)||'null');}catch(_){return null;}
+  };
+  window.setMemberSession=function(user){
     try{
-      const raw=localStorage.getItem(SAVED_LOGIN_KEY);
-      if(!raw)return null;
-      const parsed=JSON.parse(raw);
-      const password=parsed.secret?decodeURIComponent(escape(atob(parsed.secret))):'';
-      return{email:parsed.email||'',password};
-    }catch(_){return null;}
+      if(!user)localStorage.removeItem(SESSION_KEY);
+      else localStorage.setItem(SESSION_KEY,JSON.stringify(user));
+    }catch(_){}
+  };
+  window.logoutMember=function(){
+    window.setMemberSession(null);
+    location.href='/login';
   };
 
   function isStandaloneApp(){
     return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
   }
 
+  window.getWishlistCount=function(){
+    try{return (JSON.parse(localStorage.getItem('jastipin_wishlist_v1')||'[]')).length;}catch(_){return 0;}
+  };
+  window.getCartCount=function(){
+    try{
+      const arr=JSON.parse(localStorage.getItem('jastipin_cart_v1')||'[]');
+      return arr.reduce((s,x)=>s+(Number(x.qty)||1),0);
+    }catch(_){return 0;}
+  };
+
+  window.openAccountMenu=function(){
+    const member=window.getMemberSession();
+    const existing=document.getElementById('jtAccountSheet');
+    if(existing)existing.remove();
+    const sheet=document.createElement('div');
+    sheet.id='jtAccountSheet';
+    sheet.className='account-sheet';
+    sheet.onclick=e=>{if(e.target===sheet)sheet.remove();};
+    sheet.innerHTML=`
+      <div class="account-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <div>
+            <div style="font-weight:700;font-size:1rem">${member?member.nama_anggota:'Akun Member'}</div>
+            <div style="font-size:.78rem;color:var(--muted)">${member?(member.email||member.username):'Belum masuk'}</div>
+          </div>
+          <button class="btn" onclick="document.getElementById('jtAccountSheet').remove()">Tutup</button>
+        </div>
+        ${member?`
+          ${window.RBAC.isInternal(member.role)?`<a class="account-item" href="/admin"><span>Panel Admin</span><i data-lucide="shield" size="16"></i></a>`:''}
+          <button class="account-item" onclick="toggleTheme()"><span>Ganti Darkmode</span><i data-lucide="moon" size="16"></i></button>
+          <button class="account-item" onclick="logoutMember()" style="color:var(--danger)"><span>Keluar</span><i data-lucide="log-out" size="16"></i></button>
+        `:`
+          <a class="account-item" href="/login"><span>Masuk / Daftar</span><i data-lucide="log-in" size="16"></i></a>
+          <button class="account-item" onclick="toggleTheme()"><span>Ganti Darkmode</span><i data-lucide="moon" size="16"></i></button>
+        `}
+      </div>
+    `;
+    document.body.append(sheet);
+    if(window.lucide)window.lucide.createIcons();
+  };
+
   if('serviceWorker'in navigator){
-    window.addEventListener('load',()=>{
-      navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{});
-    });
+    window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{});});
   }
-
-  window.getSessionProfile=async function(){
-    if(!window.sb)return{session:null,profile:null};
-    const{data:{session}}=await window.sb.auth.getSession();
-    if(!session)return{session:null,profile:null};
-    const{data:profile}=await window.sb
-      .from('anggota')
-      .select('id_anggota,nama_anggota,email,role,status_akun')
-      .eq('auth_user_id',session.user.id)
-      .maybeSingle();
-    return{session,profile};
-  };
-
-  window.logout=async function(){
-    if(window.sb)await window.sb.auth.signOut();
-    location.href='/login';
-  };
 
   window.renderStatusBar=function(opts={}){
     const mode=opts.mode||'app'; // 'app' | 'auth' | 'admin'
     const activeTab=opts.activeTab||'home';
     const standalone=isStandaloneApp();
-    const existing=document.getElementById('jtStatusBar');
-    if(existing)existing.remove();
-    const existingBottom=document.getElementById('jtBottomNav');
-    if(existingBottom)existingBottom.remove();
+    const member=window.getMemberSession();
+    const themeIcon=(localStorage.getItem(THEME_KEY)||'light')==='dark'?'sun':'moon';
+    const wishCount=window.getWishlistCount();
+    const cartCount=window.getCartCount();
 
-    let rightHtml='';
+    document.getElementById('jtStatusBar')?.remove();
+    document.getElementById('jtBottomNav')?.remove();
+
     if(mode==='auth'){
-      rightHtml=`<a href="/" class="btn btn-sm"><i data-lucide="arrow-left" size="14"></i>Kembali</a>`;
-    }else if(standalone){
-      rightHtml=`
-        <a href="/admin" data-perm="view_admin" class="btn btn-sm hidden">Admin</a>
-        <button id="jtLogoutBtn" class="btn btn-sm hidden" onclick="logout()" title="Keluar" aria-label="Keluar"><i data-lucide="log-out" size="14"></i></button>
-      `;
-    }else{
-      rightHtml=`
-        <a href="/admin" data-perm="view_admin" class="btn btn-sm hidden">Admin</a>
-        <a href="/login" id="jtLoginBtn" class="portal-btn"><i data-lucide="log-in" size="15"></i>Portal Login</a>
-        <button id="jtLogoutBtn" class="btn btn-sm hidden" onclick="logout()" title="Keluar" aria-label="Keluar"><i data-lucide="log-out" size="14"></i></button>
-      `;
+      document.body.classList.remove('has-bottom-nav');
+      return;
     }
+
+    const leftHtml = standalone
+      ? `<a href="/" class="brand-pill"><span data-store-name>Jastipin_Tan</span></a>`
+      : `<a href="/" class="brand-pill"><img data-store-logo src="${DEFAULT_LOGO}" alt="Logo" class="brand-logo"><span data-store-name>Jastipin_Tan</span></a>`;
 
     const navLinksHtml = mode==='admin' ? '' : `
       <nav class="jt-nav-links">
@@ -271,17 +307,44 @@
       </nav>
     `;
 
+    const shopIconsHtml = `
+      <button type="button" class="icon-btn" title="Wishlist" aria-label="Wishlist" onclick="scrollToSection('eventSection')">
+        <i data-lucide="heart" size="16"></i>
+        ${wishCount?`<span class="icon-badge">${wishCount}</span>`:''}
+      </button>
+      <button type="button" class="icon-btn" title="Keranjang" aria-label="Keranjang" onclick="scrollToSection('eventSection')">
+        <i data-lucide="shopping-bag" size="16"></i>
+        ${cartCount?`<span class="icon-badge">${cartCount}</span>`:''}
+      </button>
+      <button type="button" class="icon-btn" title="Darkmode" aria-label="Darkmode" onclick="toggleTheme()">
+        <i data-theme-icon data-lucide="${themeIcon}" size="16"></i>
+      </button>
+    `;
+
+    let rightHtml='';
+    if(standalone){
+      rightHtml=`${shopIconsHtml}${member&&window.RBAC.isInternal(member.role)?`<a href="/admin" class="btn">Admin</a>`:''}`;
+    }else if(member){
+      rightHtml=`
+        ${shopIconsHtml}
+        ${window.RBAC.isInternal(member.role)?`<a href="/admin" class="btn">Admin</a>`:''}
+        <button type="button" class="portal-btn" onclick="openAccountMenu()"><i data-lucide="user-check" size="15"></i><span>${member.nama_anggota||member.username}</span></button>
+      `;
+    }else{
+      rightHtml=`
+        ${shopIconsHtml}
+        <a href="/login" class="portal-btn" title="Masuk" aria-label="Masuk"><i data-lucide="log-in" size="15"></i></a>
+      `;
+    }
+
     const bar=document.createElement('header');
     bar.id='jtStatusBar';
     bar.className='jt-statusbar';
     bar.innerHTML=`
       <div class="jt-statusbar-inner">
-        <a href="/" class="brand-pill">
-          <img data-store-logo src="${DEFAULT_LOGO}" alt="Logo" class="brand-logo">
-          <span data-store-name>Jastipin_Tan</span>
-        </a>
+        ${leftHtml}
         ${navLinksHtml}
-        <div style="display:flex;align-items:center;gap:8px">${rightHtml}</div>
+        <div style="display:flex;align-items:center;gap:6px">${rightHtml}</div>
       </div>
     `;
     document.body.prepend(bar);
@@ -295,14 +358,14 @@
         {id:'home',label:'Home',icon:'home',action:"location.href='/'"}
       ] : [
         {id:'home',label:'Home',icon:'home',action:"location.href='/'"},
-        {id:'event',label:'Event',icon:'calendar',action:"scrollToSection('eventSection')"},
-        {id:'akun',label:'Akun',icon:'user',action:"location.href='/login'"}
+        {id:'wishlist',label:'Wishlist',icon:'heart',action:"scrollToSection('eventSection')"},
+        {id:'keranjang',label:'Keranjang',icon:'shopping-bag',action:"scrollToSection('eventSection')"},
+        {id:'akun',label:member?(member.nama_anggota||'Akun'):'Akun',icon:'user',action:"openAccountMenu()"}
       ];
 
       const nav=document.createElement('nav');
       nav.id='jtBottomNav';
       nav.className='jt-bottom-nav'+(mode==='admin'?' admin-tabs':'');
-      nav.setAttribute('aria-label','Bottom Tab Bar');
       nav.innerHTML=items.map(it=>`
         <button type="button" data-bottom-tab="${it.id}" class="jt-tab-btn ${activeTab===it.id?'active':''}" onclick="${it.action}">
           <i data-lucide="${it.icon}" size="17"></i>
@@ -310,8 +373,6 @@
         </button>
       `).join('');
       document.body.append(nav);
-    }else{
-      document.body.classList.remove('has-bottom-nav');
     }
 
     if(window.lucide)window.lucide.createIcons();
