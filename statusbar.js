@@ -4,6 +4,29 @@
   const DEFAULT_LOGO='/logo-jastipin-tan.png';
   const SAVED_LOGIN_KEY='jastipin_saved_login_v1';
 
+  // Pasang / update favicon tab browser secara otomatis dari statusbar.js
+  window.setFavicon=function(url){
+    const iconUrl=url||DEFAULT_LOGO;
+    let links=document.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"]');
+    if(!links.length){
+      const l=document.createElement('link');
+      l.rel='icon';
+      l.type='image/png';
+      l.href=iconUrl;
+      document.head.appendChild(l);
+      const s=document.createElement('link');
+      s.rel='shortcut icon';
+      s.type='image/png';
+      s.href=iconUrl;
+      document.head.appendChild(s);
+    }else{
+      links.forEach(el=>{el.href=iconUrl;});
+    }
+    const apple=document.querySelector('link[rel="apple-touch-icon"]');
+    if(apple)apple.href=iconUrl;
+  };
+  window.setFavicon(DEFAULT_LOGO);
+
   const style=document.createElement('style');
   style.textContent=`
     :root{
@@ -30,19 +53,23 @@
     button,input,select,textarea{font-family:inherit;font-size:.925rem}
     .hidden{display:none!important}
 
-    /* Pill top bar seperti referensi gambar 2 */
+    /* Header: di HP flat/sticky penuh atau rapi tanpa pill mengambang; di desktop pill full-frame */
     .jt-statusbar{
-      position:sticky;top:12px;z-index:40;width:100%;
-      padding:0 14px;
+      position:sticky;top:0;z-index:40;width:100%;padding:0;
     }
-    @media(min-width:1024px){.jt-statusbar{top:16px;padding:0 24px}}
     .jt-statusbar-inner{
-      max-width:1180px;margin:0 auto;height:62px;padding:0 14px 0 16px;
-      border-radius:999px;
+      width:100%;height:56px;padding:0 16px;
       background:rgba(255,255,255,.95);backdrop-filter:blur(14px);
-      border:1px solid var(--border);
-      box-shadow:0 12px 32px rgba(74,50,43,.08);
-      display:flex;align-items:center;justify-content:space-between;gap:14px;
+      border-bottom:1px solid var(--border);
+      display:flex;align-items:center;justify-content:space-between;gap:12px;
+    }
+    @media(min-width:1024px){
+      .jt-statusbar{top:14px;padding:0 24px}
+      .jt-statusbar-inner{
+        max-width:1180px;margin:0 auto;height:62px;padding:0 14px 0 18px;
+        border-radius:999px;border:1px solid var(--border);
+        box-shadow:0 12px 32px rgba(74,50,43,.08);
+      }
     }
     .brand-pill{display:inline-flex;align-items:center;gap:10px;font-weight:700;color:var(--text);letter-spacing:.01em;font-size:.95rem}
     .brand-logo{
@@ -100,12 +127,6 @@
       display:inline-flex;align-items:center;justify-content:center;padding:4px;border-radius:8px;
     }
     .pass-toggle:hover{color:var(--text);background:#FCE7E4}
-
-    .install-sheet{
-      position:fixed;inset:0;z-index:80;background:rgba(74,50,43,.45);backdrop-filter:blur(4px);
-      display:flex;align-items:center;justify-content:center;padding:18px;
-    }
-    .install-box{width:100%;max-width:420px;background:#fff;border-radius:20px;padding:22px;border:1px solid var(--border);box-shadow:0 20px 50px rgba(74,50,43,.2)}
   `;
   document.head.appendChild(style);
 
@@ -146,9 +167,10 @@
       document.querySelectorAll('[data-store-name]').forEach(el=>el.textContent=toko.nama_toko);
     }
     const rawLogo=toko.logo_url || (!isCircularAvatarUrl(toko.avatar_url)?toko.avatar_url:'') || DEFAULT_LOGO;
+    window.setFavicon(rawLogo);
     document.querySelectorAll('[data-store-logo]').forEach(img=>{
       img.src=rawLogo;
-      img.onerror=()=>{img.src=DEFAULT_LOGO;};
+      img.onerror=()=>{img.src=DEFAULT_LOGO;window.setFavicon(DEFAULT_LOGO);};
     });
   };
 
@@ -230,7 +252,6 @@
     if(mode==='auth'){
       rightHtml=`<a href="/" class="btn btn-sm"><i data-lucide="arrow-left" size="14"></i>Kembali</a>`;
     }else if(standalone){
-      // Di apps (standalone), hilangkan icon login di atas
       rightHtml=`
         <a href="/admin" data-perm="view_admin" class="btn btn-sm hidden">Admin</a>
         <button id="jtLogoutBtn" class="btn btn-sm hidden" onclick="logout()" title="Keluar" aria-label="Keluar"><i data-lucide="log-out" size="14"></i></button>
