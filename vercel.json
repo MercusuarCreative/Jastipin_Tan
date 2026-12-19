@@ -1,6 +1,12 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
+  "rewrites": [
+    {
+      "source": "/register",
+      "destination": "/login.html?mode=register"
+    }
+  ],
   "headers": [
     {
       "source": "/sw.js",
