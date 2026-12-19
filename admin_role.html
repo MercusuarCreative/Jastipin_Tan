@@ -138,15 +138,19 @@ let me=null;
   if(window.initAdminPage)await window.initAdminPage();
 })();
 window.initAdminPage=async function(){
-      const{data}=await window.sb.from('role').select('*').order('id_role');
-      const rows=data||[];
+      const res=await window.sb.from('role').select('*').order('id_role',{ascending:true});
+      if(res.error){
+        listRole.innerHTML=`<div class="card" style="color:var(--danger)">Gagal memuat role: ${res.error.message}</div>`;
+        return;
+      }
+      const rows=res.data||[];
       listRole.innerHTML=rows.length?rows.map(r=>`
         <article class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-            <span class="badge">ID ${String(r.id_role||'').toUpperCase()}</span>
+            <span class="badge">ID ${String(r.id_role??'').toUpperCase()}</span>
             <span style="font-size:.78rem;color:var(--muted)">public.role</span>
           </div>
-          <h3 style="font-size:1.05rem;font-weight:800;margin-top:10px">${String(r.id_role||'').toUpperCase()} - ${r.nama_role||'-'}</h3>
+          <h3 style="font-size:1.05rem;font-weight:800;margin-top:10px">${String(r.id_role??'')} - ${r.nama_role||'-'}</h3>
           <p style="font-size:.85rem;color:var(--muted);margin-top:4px">${r.deskripsi||'-'}</p>
           <div class="event-meta">
             <div class="event-meta-row"><span>Created By</span><span>${r.created_by||'-'}</span></div>
@@ -155,7 +159,7 @@ window.initAdminPage=async function(){
             <div class="event-meta-row"><span>Updated At</span><span>${r.updated_at||'-'}</span></div>
           </div>
         </article>
-      `).join(''):'<div class="card" style="color:var(--muted)">Belum ada data role.</div>';
+      `).join(''):'<div class="card" style="color:var(--muted)">Belum ada data role di tabel public.role.</div>';
     };
 </script>
 </body>

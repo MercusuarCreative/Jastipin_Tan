@@ -16,7 +16,7 @@
 .input{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:12px;background:var(--bg);color:var(--text)}
 .input:focus{outline:none;border-color:var(--brand)}
 .badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.73rem;font-weight:600;background:rgba(232,122,144,.16);color:var(--text)}
-.badge-aktif{background:#dcfce7;color:#166534}.badge-nonaktif{background:#fee2e2;color:#991b1b}
+.badge-aktif{background:#dcfce7;color:#166534}.badge-nonaktif{background:#fee2e2;color:#991b1b}.badge-menunggu{background:#fef9c3;color:#854d0e}
 .admin-shell{max-width:1240px;margin:18px auto 0;padding:0 16px 48px;display:block}
 @media(min-width:1024px){
   .admin-shell{display:grid;grid-template-columns:255px 1fr;gap:22px;align-items:start;padding:0 24px 56px}
@@ -95,7 +95,7 @@
 .icon-action.danger:hover{border-color:var(--danger);color:var(--danger)}
 
 /* Modals */
-.admin-modal-backdrop{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.52);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px}
+.admin-modal-backdrop{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.52);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px}
 .admin-modal{width:100%;max-width:600px;max-height:92vh;overflow-y:auto;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:22px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.3)}
 .form-grid-2{display:grid;grid-template-columns:1fr;gap:12px}
 @media(min-width:600px){.form-grid-2{grid-template-columns:1fr 1fr}}
@@ -173,9 +173,7 @@
     </div>
 
     <div id="memberCards" class="member-grid"><div class="card" style="color:var(--muted)">Memuat...</div></div>
-    <div class="card table-wrap" style="margin-top:16px">
-      <div style="font-weight:800;font-size:.95rem;margin-bottom:10px">Tabel Lengkap Anggota</div>
-      <div id="memberTable">Memuat...</div>
+<div id="memberTable">Memuat...</div>
     </div>
   </main>
 </div>
@@ -195,6 +193,7 @@
           <select id="fStatus" class="input">
             <option value="aktif">aktif</option>
             <option value="nonaktif">nonaktif</option>
+            <option value="menunggu">menunggu</option>
           </select>
         </div>
       </div>
@@ -233,15 +232,16 @@
 <!-- Modal Detail Anggota -->
 <div id="detailModal" class="admin-modal-backdrop hidden" onclick="if(event.target===this)closeDetailModal()">
   <div class="admin-modal">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">
       <h2 style="font-size:1.15rem;font-weight:800">Detail Anggota</h2>
-      <button type="button" class="icon-action" onclick="closeDetailModal()" aria-label="Tutup"><i data-lucide="x" size="16"></i></button>
+      <div style="display:flex;align-items:center;gap:6px">
+        <button type="button" class="icon-action" title="Edit" onclick="closeDetailModal();editAnggota(currentDetailId)"><i data-lucide="pencil" size="15"></i></button>
+        <button type="button" class="icon-action" title="Print" onclick="printAnggota(currentDetailId)"><i data-lucide="printer" size="15"></i></button>
+        <button type="button" class="icon-action danger" title="Hapus" onclick="closeDetailModal();hapusAnggota(currentDetailId)"><i data-lucide="trash-2" size="15"></i></button>
+        <button type="button" class="icon-action" onclick="closeDetailModal()" aria-label="Tutup"><i data-lucide="x" size="16"></i></button>
+      </div>
     </div>
     <div id="detailBody"></div>
-    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
-      <button type="button" class="btn" onclick="printAnggota(currentDetailId)">Print</button>
-      <button type="button" class="portal-btn" onclick="closeDetailModal()">Tutup</button>
-    </div>
   </div>
 </div>
 
@@ -253,6 +253,13 @@ function toTitleCase(str){
 }
 function toUpperSafe(str){
   return String(str||'').trim().toUpperCase();
+}
+function statusBadgeClass(st){
+  const s=toUpperSafe(st);
+  if(s==='AKTIF')return 'badge-aktif';
+  if(s==='NONAKTIF'||s==='NON AKTIF')return 'badge-nonaktif';
+  if(s==='MENUNGGU')return 'badge-menunggu';
+  return '';
 }
 function toLowerSafe(str){
   return String(str||'').trim().toLowerCase();
@@ -352,7 +359,7 @@ function clearFilterSearch(type){
 }
 function renderStatusOptions(){
   const q=(statusFilterSearch.value||'').toLowerCase().trim();
-  const opts=[{v:'semua',l:'Semua'},{v:'AKTIF',l:'AKTIF'},{v:'NONAKTIF',l:'NONAKTIF'}].filter(o=>o.l.toLowerCase().includes(q));
+  const opts=[{v:'semua',l:'Semua'},{v:'AKTIF',l:'AKTIF'},{v:'NONAKTIF',l:'NONAKTIF'},{v:'MENUNGGU',l:'MENUNGGU'}].filter(o=>o.l.toLowerCase().includes(q));
   statusOptions.innerHTML=opts.map(o=>`<button type="button" class="dd-opt ${selectedStatus===o.v?'active':''}" onclick="pickStatus('${o.v}','${o.l}')">${o.l}</button>`).join('');
 }
 function pickStatus(v,l){
@@ -386,49 +393,20 @@ function renderAnggota(){
           <div style="font-size:.76rem;font-weight:700;color:var(--muted)">${a.id_anggota}</div>
           <h3 style="font-size:1.02rem;font-weight:800">${a.nama_anggota||'-'}</h3>
         </div>
-        <span class="badge ${a.status_akun==='aktif'?'badge-aktif':'badge-nonaktif'}">${a.status_akun||'aktif'}</span>
+        <span class="badge ${statusBadgeClass(a.status_akun)}"><i data-lucide="circle" size="9" style="fill:currentColor;margin-right:5px"></i>${toUpperSafe(a.status_akun)||'AKTIF'}</span>
       </div>
       <div class="member-meta">
         <span>Role: <strong>${formatRoleLabel(a.role)}</strong></span>
         <span>HP: ${a.hp||'-'}</span>
         <span>Email: ${a.email||'-'}</span>
       </div>
-      <div class="member-actions" onclick="event.stopPropagation()">
+      <div class="member-actions">
         <span style="font-size:.75rem;color:var(--muted)">@${a.username||'-'}</span>
-        <div style="display:flex;gap:6px">
-          <button type="button" class="icon-action" title="Edit" onclick="editAnggota('${a.id_anggota}')"><i data-lucide="pencil" size="15"></i></button>
-          <button type="button" class="icon-action" title="Print" onclick="printAnggota('${a.id_anggota}')"><i data-lucide="printer" size="15"></i></button>
-          <button type="button" class="icon-action danger" title="Hapus" onclick="hapusAnggota('${a.id_anggota}')"><i data-lucide="trash-2" size="15"></i></button>
-        </div>
+        <span style="font-size:.74rem;color:var(--muted)">Klik untuk detail</span>
       </div>
     </article>
   `).join('');
   lucide.createIcons();
-  renderAnggotaTable(rows);
-}
-function renderAnggotaTable(rows){
-  if(!rows.length){memberTable.innerHTML='<div style="color:var(--muted)">Kosong.</div>';return;}
-  memberTable.innerHTML=`<table><thead><tr>
-    <th>ID Anggota</th><th>Nama</th><th>HP</th><th>Email</th><th>JK</th><th>Tgl Lahir</th><th>Alamat</th>
-    <th>Role</th><th>Status</th><th>Username</th><th>Tgl Join</th><th>Created By</th><th>Created At</th><th>Updated By</th><th>Updated At</th><th>Auth UID</th>
-  </tr></thead><tbody>${rows.map(a=>`<tr>
-    <td><b>${toUpperSafe(a.id_anggota)}</b></td>
-    <td>${toTitleCase(a.nama_anggota)||'-'}</td>
-    <td>${a.hp||'-'}</td>
-    <td>${toLowerSafe(a.email)||'-'}</td>
-    <td>${a.jeniskelamin||'-'}</td>
-    <td>${(a.tanggal_lahir||'').slice(0,10)||'-'}</td>
-    <td>${a.alamat||'-'}</td>
-    <td>${formatRoleLabel(a.role)}</td>
-    <td><span class="badge ${toUpperSafe(a.status_akun)==='AKTIF'?'badge-aktif':'badge-nonaktif'}">${toUpperSafe(a.status_akun)||'AKTIF'}</span></td>
-    <td>${a.username||'-'}</td>
-    <td>${(a.tanggal_join||'').slice(0,10)||'-'}</td>
-    <td>${a.created_by||'-'}</td>
-    <td>${a.created_at||'-'}</td>
-    <td>${a.updated_by||'-'}</td>
-    <td>${a.updated_at||'-'}</td>
-    <td>${a.auth_user_id||'-'}</td>
-  </tr>`).join('')}</tbody></table>`;
 }
 
 function openAnggotaModal(){
@@ -509,6 +487,7 @@ async function hapusAnggota(id){
 }
 
 function openDetail(id){
+  document.querySelectorAll('.dd-menu').forEach(x=>x.classList.add('hidden'));
   const a=allAnggota.find(x=>String(x.id_anggota)===String(id));
   if(!a)return;
   currentDetailId=id;
@@ -521,7 +500,7 @@ function openDetail(id){
     <div class="detail-row"><span>Tanggal Lahir</span><span>${(a.tanggal_lahir||'').slice(0,10)||'-'}</span></div>
     <div class="detail-row"><span>Alamat</span><span>${a.alamat||'-'}</span></div>
     <div class="detail-row"><span>Role</span><span>${formatRoleLabel(a.role)}</span></div>
-    <div class="detail-row"><span>Status Akun</span><span>${toUpperSafe(a.status_akun)||'AKTIF'}</span></div>
+    <div class="detail-row"><span>Status Akun</span><span class="badge ${statusBadgeClass(a.status_akun)}"><i data-lucide="circle" size="9" style="fill:currentColor;margin-right:5px"></i>${toUpperSafe(a.status_akun)||'AKTIF'}</span></div>
     <div class="detail-row"><span>Username</span><span>@${a.username||'-'}</span></div>
     <div class="detail-row"><span>Tanggal Join</span><span>${(a.tanggal_join||'').slice(0,10)||'-'}</span></div>
     <div class="detail-row"><span>Created By</span><span>${a.created_by||'-'}</span></div>
