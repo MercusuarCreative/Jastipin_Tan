@@ -74,7 +74,6 @@ th{background:var(--bg);color:var(--muted);font-weight:600}
   <div class="card">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
       <a href="/" class="btn"><i data-lucide="arrow-left" size="14"></i>Beranda</a>
-      <button type="button" class="icon-btn" title="Darkmode" onclick="toggleTheme()"><i data-theme-icon data-lucide="moon" size="16"></i></button>
     </div>
     <div class="auth-tabs">
       <button type="button" id="tabLogin" class="auth-tab active" onclick="setAuthMode('login')">Masuk</button>
@@ -110,8 +109,6 @@ th{background:var(--bg);color:var(--muted);font-weight:600}
         <div class="field"><label>Nama Lengkap</label><input type="text" id="rNama" class="input" required></div>
         <div class="field"><label>Username</label><input type="text" id="rUser" class="input" required></div>
         <div class="field"><label>No. HP / WhatsApp</label><input type="tel" id="rHp" class="input" required></div>
-        <div class="field"><label>Jenis Kelamin</label><select id="rJk" class="input"><option value="">Pilih</option><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></div>
-        <div class="field"><label>Alamat</label><input type="text" id="rAlamat" class="input"></div>
         <div class="field"><label>Email</label><input type="email" id="rEmail" class="input" required></div>
         <div class="field">
           <label>Kata Sandi</label>
@@ -130,10 +127,6 @@ lucide.createIcons();
 (async function init(){
   const toko=await loadStoreProfile();
   rId.value=buildDefaultAnggotaId(toko&&toko.nama_toko);
-  if((localStorage.getItem('jastipin_theme_v1')||'light')==='dark'){
-    document.querySelectorAll('[data-theme-icon]').forEach(el=>el.setAttribute('data-lucide','sun'));
-    lucide.createIcons();
-  }
   const params=new URLSearchParams(location.search);
   if(params.get('mode')==='register')setAuthMode('register',false);
   const saved=readSavedLoginCreds();
@@ -169,7 +162,7 @@ async function doLogin(e){
     email:data.email,
     role:data.role||'member'
   });
-  location.href=window.RBAC.isAdminRole(data.role)?'/admin':'/';
+  location.href='/';
 }
 async function doReg(e){
   e.preventDefault();
@@ -179,8 +172,6 @@ async function doReg(e){
     nama_anggota:rNama.value.trim(),
     username:rUser.value.trim(),
     hp:rHp.value.trim(),
-    jeniskelamin:rJk.value||null,
-    alamat:rAlamat.value.trim()||null,
     email:rEmail.value.trim(),
     password:rPass.value,
     role:'member',

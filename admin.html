@@ -112,7 +112,7 @@ function tab(n){
   lucide.createIcons();
   await loadStoreProfile();
   const member=getMemberSession();
-  if(!member||!window.RBAC.isAdminRole(member.role)){location.href='/login';return;}
+  if(!member||!window.RBAC.isAdminRole(member.role)){location.href='/';return;}
   me=member;
   loadEvent();
 })();

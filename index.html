@@ -79,7 +79,7 @@ th{background:var(--bg);color:var(--muted);font-weight:600}
     </div>
     <div class="hero-actions">
       <button type="button" class="hero-btn" onclick="scrollToSection('eventSection')"><i data-lucide="calendar" size="15"></i>Lihat Event</button>
-      <a href="/login" class="hero-btn hero-btn-ghost">Masuk / Daftar</a>
+      <button type="button" class="hero-btn hero-btn-ghost" onclick="openAuthModal('login')">Masuk / Daftar</button>
     </div>
   </section>
 
@@ -93,14 +93,25 @@ th{background:var(--bg);color:var(--muted);font-weight:600}
 
   <section id="kontenSection" style="margin-bottom:24px"></section>
 
-  <section id="eventSection">
+  <section id="eventSection" style="margin-bottom:24px">
     <div class="section-head">
       <h2 class="section-title"><i data-lucide="calendar" size="18"></i>Event Berlangsung</h2>
     </div>
     <div id="eventList" class="grid"><div class="card" style="color:var(--muted)">Memuat...</div></div>
   </section>
 
-  <section class="guide-grid" aria-label="Panduan singkat">
+  <section id="katalogSection" style="margin-bottom:24px">
+    <div class="section-head">
+      <h2 class="section-title"><i data-lucide="shopping-bag" size="18"></i>Katalog Pilihan</h2>
+    </div>
+    <div class="guide-grid">
+      <div class="card"><span class="badge">Ready / PO</span><h3 style="font-size:.98rem;margin-top:8px">Produk Incaran</h3><p style="font-size:.85rem;color:var(--muted);margin-top:4px">Simpan ke wishlist atau masukkan ke keranjang saat event aktif.</p></div>
+      <div class="card"><span class="badge">Batch Terbatas</span><h3 style="font-size:.98rem;margin-top:8px">Titipan Luar Kota</h3><p style="font-size:.85rem;color:var(--muted);margin-top:4px">Update harga &amp; stok langsung mengikuti jadwal event.</p></div>
+      <div class="card"><span class="badge">Request</span><h3 style="font-size:.98rem;margin-top:8px">Custom Order</h3><p style="font-size:.85rem;color:var(--muted);margin-top:4px">Konfirmasi link/foto produk ke admin sebelum DP.</p></div>
+    </div>
+  </section>
+
+  <section id="faqSection" class="guide-grid">
     <div class="card">
       <span class="badge">1. Pilih Event</span>
       <h3 style="font-size:.98rem;margin-top:8px">Cek Batch &amp; Deadline</h3>
