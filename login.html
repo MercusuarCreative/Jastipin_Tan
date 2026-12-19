@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#4A322B">
-<link rel="icon" type="image/png" href="/logo-jastipin-tan.png?v=20261219">
+<link rel="icon" type="image/png" href="/logo-jastipin-tan.png?v=20261220">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/logo-jastipin-tan.png">
 <title>Masuk & Daftar - Jastipin_Tan</title>
@@ -47,16 +47,39 @@
 .auth-check{display:inline-flex;align-items:center;gap:8px;cursor:pointer;color:var(--text);font-weight:500}
 .auth-check input{accent-color:var(--brand);width:16px;height:16px}
 
-.admin-shell{display:block;padding-bottom:32px}
-.admin-sidebar{display:none}
-.admin-main{padding:16px}
+/* Admin shell rapi selaras tema Jastipin_Tan + Darkmode */
+.admin-shell{max-width:1240px;margin:18px auto 0;padding:0 16px 48px;display:block}
 @media(min-width:1024px){
-  .admin-shell{display:grid;grid-template-columns:250px 1fr;min-height:calc(100vh - 90px);padding-bottom:0}
-  .admin-sidebar{display:flex;flex-direction:column;gap:6px;background:var(--surface);border-right:1px solid var(--border);padding:24px 16px;margin-top:16px;border-radius:0 20px 20px 0}
-  .admin-main{padding:32px 36px}
+  .admin-shell{display:grid;grid-template-columns:255px 1fr;gap:22px;align-items:start;padding:0 24px 56px}
 }
-.side-btn{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;border:none;background:none;color:var(--muted);text-align:left;cursor:pointer;font-weight:500}
+.admin-sidebar{
+  display:none;
+}
+@media(min-width:1024px){
+  .admin-sidebar{
+    display:flex;flex-direction:column;gap:4px;
+    background:var(--surface);border:1px solid var(--border);border-radius:20px;
+    padding:16px 12px;box-shadow:0 10px 30px rgba(74,50,43,.06);
+    position:sticky;top:92px;
+  }
+}
+.side-group{font-size:.68rem;font-weight:800;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;padding:10px 12px 4px}
+.side-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 12px;border-radius:12px;border:none;background:none;
+  color:var(--muted);text-align:left;cursor:pointer;font-size:.88rem;font-weight:600;
+}
+.side-btn-left{display:flex;align-items:center;gap:10px}
 .side-btn.active,.side-btn:hover{background:var(--text);color:var(--bg)}
+.side-count{font-size:.72rem;padding:1px 7px;border-radius:999px;background:rgba(232,122,144,.2);color:var(--brand)}
+.admin-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:18px}
+@media(min-width:1024px){.kpi-grid{grid-template-columns:repeat(4,1fr)}}
+.kpi-val{font-size:1.35rem;font-weight:800;margin-top:6px}
+.mod-grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:900px){.mod-grid{grid-template-columns:repeat(2,1fr)}}
+.mod-card{cursor:pointer;transition:.16s ease}
+.mod-card:hover{border-color:var(--brand);transform:translateY(-2px)}
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:.86rem}
 th,td{padding:11px 14px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}

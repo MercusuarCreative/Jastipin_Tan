@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#4A322B">
-<link rel="icon" type="image/png" href="/logo-jastipin-tan.png?v=20261219">
+<link rel="icon" type="image/png" href="/logo-jastipin-tan.png?v=20261220">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/logo-jastipin-tan.png">
 <title>Admin - Jastipin_Tan</title>
@@ -47,16 +47,39 @@
 .auth-check{display:inline-flex;align-items:center;gap:8px;cursor:pointer;color:var(--text);font-weight:500}
 .auth-check input{accent-color:var(--brand);width:16px;height:16px}
 
-.admin-shell{display:block;padding-bottom:32px}
-.admin-sidebar{display:none}
-.admin-main{padding:16px}
+/* Admin shell rapi selaras tema Jastipin_Tan + Darkmode */
+.admin-shell{max-width:1240px;margin:18px auto 0;padding:0 16px 48px;display:block}
 @media(min-width:1024px){
-  .admin-shell{display:grid;grid-template-columns:250px 1fr;min-height:calc(100vh - 90px);padding-bottom:0}
-  .admin-sidebar{display:flex;flex-direction:column;gap:6px;background:var(--surface);border-right:1px solid var(--border);padding:24px 16px;margin-top:16px;border-radius:0 20px 20px 0}
-  .admin-main{padding:32px 36px}
+  .admin-shell{display:grid;grid-template-columns:255px 1fr;gap:22px;align-items:start;padding:0 24px 56px}
 }
-.side-btn{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;border:none;background:none;color:var(--muted);text-align:left;cursor:pointer;font-weight:500}
+.admin-sidebar{
+  display:none;
+}
+@media(min-width:1024px){
+  .admin-sidebar{
+    display:flex;flex-direction:column;gap:4px;
+    background:var(--surface);border:1px solid var(--border);border-radius:20px;
+    padding:16px 12px;box-shadow:0 10px 30px rgba(74,50,43,.06);
+    position:sticky;top:92px;
+  }
+}
+.side-group{font-size:.68rem;font-weight:800;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;padding:10px 12px 4px}
+.side-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 12px;border-radius:12px;border:none;background:none;
+  color:var(--muted);text-align:left;cursor:pointer;font-size:.88rem;font-weight:600;
+}
+.side-btn-left{display:flex;align-items:center;gap:10px}
 .side-btn.active,.side-btn:hover{background:var(--text);color:var(--bg)}
+.side-count{font-size:.72rem;padding:1px 7px;border-radius:999px;background:rgba(232,122,144,.2);color:var(--brand)}
+.admin-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:18px}
+@media(min-width:1024px){.kpi-grid{grid-template-columns:repeat(4,1fr)}}
+.kpi-val{font-size:1.35rem;font-weight:800;margin-top:6px}
+.mod-grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:900px){.mod-grid{grid-template-columns:repeat(2,1fr)}}
+.mod-card{cursor:pointer;transition:.16s ease}
+.mod-card:hover{border-color:var(--brand);transform:translateY(-2px)}
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:.86rem}
 th,td{padding:11px 14px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
@@ -69,18 +92,63 @@ th{background:var(--bg);color:var(--muted);font-weight:600}
 <script src="/statusbar.js"></script>
 </head>
 <body>
-<script>renderStatusBar({mode:'admin',activeTab:'event'});</script>
+<script>renderStatusBar({mode:'admin',activeTab:'ringkasan'});</script>
 <div class="admin-shell">
   <aside class="admin-sidebar">
-    <button class="side-btn active" data-tab="event" onclick="tab('event')"><i data-lucide="calendar" size="16"></i>Event Home</button>
-    <button class="side-btn" data-tab="member" onclick="tab('member')"><i data-lucide="users" size="16"></i>Data Member</button>
-    <button class="side-btn" data-perm="view_role" data-tab="role" onclick="tab('role')"><i data-lucide="key-round" size="16"></i>Role</button>
-    <a href="/" class="side-btn" style="margin-top:auto"><i data-lucide="home" size="16"></i>Beranda</a>
-    <button class="side-btn" onclick="logoutMember()"><i data-lucide="log-out" size="16"></i>Keluar</button>
+    <div style="display:flex;align-items:center;gap:10px;padding:6px 8px 12px;border-bottom:1px solid var(--border)">
+      <span class="avatar-circle" id="admAvatar">JT</span>
+      <div>
+        <div style="font-weight:800;font-size:.92rem" data-store-name>Jastipin_Tan</div>
+        <div style="font-size:.73rem;color:var(--muted)">Pusat Pengaturan Admin</div>
+      </div>
+    </div>
+    <div class="side-group">Pengaturan Terpusat</div>
+    <button class="side-btn active" data-tab="ringkasan" onclick="tab('ringkasan')"><span class="side-btn-left"><i data-lucide="layout-dashboard" size="16"></i>Ringkasan</span></button>
+    <button class="side-btn" data-tab="event" onclick="tab('event')"><span class="side-btn-left"><i data-lucide="calendar" size="16"></i>Kelola Event</span><span class="side-count" id="cntEvent">0</span></button>
+    <button class="side-btn" data-tab="katalog" onclick="tab('katalog')"><span class="side-btn-left"><i data-lucide="package" size="16"></i>Kelola Katalog</span><span class="side-count" id="cntKatalog">0</span></button>
+    <button class="side-btn" data-tab="order" onclick="tab('order')"><span class="side-btn-left"><i data-lucide="receipt" size="16"></i>Keuangan &amp; Order</span></button>
+    <button class="side-btn" data-tab="member" onclick="tab('member')"><span class="side-btn-left"><i data-lucide="users" size="16"></i>Pengguna &amp; Role</span></button>
+    <button class="side-btn" data-tab="profil" onclick="tab('profil')"><span class="side-btn-left"><i data-lucide="palette" size="16"></i>Profil &amp; Tema Toko</span></button>
+    <div class="side-group">Pintasan Halaman</div>
+    <a href="/" class="side-btn"><span class="side-btn-left"><i data-lucide="home" size="16"></i>Halaman Beranda</span></a>
+    <button class="side-btn" onclick="logoutMember()" style="color:var(--danger)"><span class="side-btn-left"><i data-lucide="log-out" size="16"></i>Keluar</span></button>
   </aside>
+
   <main class="admin-main">
-    <section id="tab-event">
-      <h2 style="font-size:1.2rem;font-weight:700;margin-bottom:14px">Event Home</h2>
+    <div class="admin-head">
+      <div>
+        <h1 style="font-size:1.35rem;font-weight:800" id="admTitle">Ringkasan</h1>
+        <p style="font-size:.84rem;color:var(--muted)"><span data-store-name>Jastipin_Tan</span> · Pengaturan Terpusat Admin</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a href="/" class="btn"><i data-lucide="home" size="14"></i>Ke Beranda</a>
+        <button type="button" class="portal-btn" onclick="refreshAdmin()"><i data-lucide="refresh-cw" size="14"></i>Refresh Data</button>
+      </div>
+    </div>
+
+    <section id="tab-ringkasan">
+      <div class="kpi-grid">
+        <div class="card"><div style="font-size:.78rem;color:var(--muted)">Omzet / Transaksi</div><div class="kpi-val">Rp 0</div><div style="font-size:.75rem;color:var(--muted)">Akumulasi catatan keuangan</div></div>
+        <div class="card"><div style="font-size:.78rem;color:var(--muted)">Event Aktif</div><div class="kpi-val" id="kpiEvent">0</div><div style="font-size:.75rem;color:var(--muted)">Paket awal: maks. 5 event</div></div>
+        <div class="card"><div style="font-size:.78rem;color:var(--muted)">Total Barang Katalog</div><div class="kpi-val" id="kpiKatalog">0</div><div style="font-size:.75rem;color:var(--muted)">Paket awal: maks. 5/event</div></div>
+        <div class="card"><div style="font-size:.78rem;color:var(--muted)">Pengguna Terdaftar</div><div class="kpi-val" id="kpiMember">0</div><div style="font-size:.75rem;color:var(--muted)" data-store-name>Jastipin_Tan</div></div>
+      </div>
+      <div class="card" style="margin-bottom:18px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <h2 style="font-size:1rem;font-weight:700">Modul Pengaturan Admin</h2>
+          <span class="badge">Terhubung ke Supabase</span>
+        </div>
+        <div class="mod-grid">
+          <div class="card mod-card" onclick="tab('event')"><strong>Kelola Event</strong><p style="font-size:.83rem;color:var(--muted);margin-top:4px">Buat jadwal PO baru, atur kuota slot, dan kelola status event aktif.</p></div>
+          <div class="card mod-card" onclick="tab('katalog')"><strong>Kelola Katalog</strong><p style="font-size:.83rem;color:var(--muted);margin-top:4px">Tambah produk ke event beserta harga jual, stok, varian, dan foto.</p></div>
+          <div class="card mod-card" onclick="tab('order')"><strong>Keuangan &amp; Order</strong><p style="font-size:.83rem;color:var(--muted);margin-top:4px">Pantau omzet lunas, tagihan DP, ongkir terkumpul, dan status bayar.</p></div>
+          <div class="card mod-card" onclick="tab('member')"><strong>Pengguna &amp; Role</strong><p style="font-size:.83rem;color:var(--muted);margin-top:4px">Atur tingkat akses (0, 1, 2, reseller, member) dan status akun.</p></div>
+          <div class="card mod-card" onclick="tab('profil')"><strong>Profil &amp; Tema Toko</strong><p style="font-size:.83rem;color:var(--muted);margin-top:4px">Ubah nama toko, logo, dan warna utama yang diterapkan ke seluruh halaman.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-event" class="hidden">
       <form class="card" style="margin-bottom:18px" onsubmit="saveEvent(event)">
         <div class="field"><label>Nama Event</label><input type="text" id="evNama" class="input" required></div>
         <div class="field"><label>Deskripsi</label><textarea id="evDesk" class="input" rows="2"></textarea></div>
@@ -90,50 +158,87 @@ th{background:var(--bg);color:var(--muted);font-weight:600}
       </form>
       <div id="listEvent" class="card table-wrap">Memuat...</div>
     </section>
+
+    <section id="tab-katalog" class="hidden">
+      <div class="card"><h3 style="font-size:1rem;font-weight:700;margin-bottom:6px">Kelola Katalog</h3><p style="font-size:.86rem;color:var(--muted)">Hubungkan produk dengan tabel <code>event</code> dan kelola stok/varian/foto per batch PO.</p></div>
+    </section>
+
+    <section id="tab-order" class="hidden">
+      <div class="card"><h3 style="font-size:1rem;font-weight:700;margin-bottom:6px">Keuangan &amp; Order</h3><p style="font-size:.86rem;color:var(--muted)">Rekap DP, pelunasan, ongkir, dan konfirmasi pembayaran titipan member.</p></div>
+    </section>
+
     <section id="tab-member" class="hidden">
-      <h2 style="font-size:1.2rem;font-weight:700;margin-bottom:14px">Data Member</h2>
       <div id="listMember" class="card table-wrap">Memuat...</div>
     </section>
-    <section id="tab-role" class="hidden">
-      <h2 style="font-size:1.2rem;font-weight:700;margin-bottom:14px">Daftar Role</h2>
-      <div id="listRole" class="card table-wrap">Memuat...</div>
+
+    <section id="tab-profil" class="hidden">
+      <form class="card" onsubmit="saveProfil(event)">
+        <div class="field"><label>Nama Toko</label><input type="text" id="pNama" class="input" required></div>
+        <div class="field"><label>Warna Utama (Hex)</label><input type="text" id="pWarna" class="input" placeholder="#E87A90"></div>
+        <div class="field"><label>URL Logo</label><input type="url" id="pLogo" class="input" placeholder="/logo-jastipin-tan.png"></div>
+        <button class="portal-btn">Simpan Profil Toko</button>
+      </form>
     </section>
   </main>
 </div>
 <script>
 let me=null;
+const TITLES={ringkasan:'Ringkasan',event:'Kelola Event',katalog:'Kelola Katalog',order:'Keuangan & Order',member:'Pengguna & Role',profil:'Profil & Tema Toko'};
 function tab(n){
-  ['event','member','role'].forEach(t=>document.getElementById('tab-'+t).classList.toggle('hidden',t!==n));
+  ['ringkasan','event','katalog','order','member','profil'].forEach(t=>document.getElementById('tab-'+t).classList.toggle('hidden',t!==n));
   document.querySelectorAll('[data-tab]').forEach(el=>el.classList.toggle('active',el.dataset.tab===n));
   document.querySelectorAll('[data-bottom-tab]').forEach(el=>el.classList.toggle('active',el.dataset.bottomTab===n));
-  if(n==='event')loadEvent();if(n==='member')loadMember();if(n==='role')loadRole();
+  admTitle.textContent=TITLES[n]||'Admin';
+  if(n==='ringkasan')refreshAdmin();
+  if(n==='event')loadEvent();
+  if(n==='member')loadMember();
 }
 (async function(){
   lucide.createIcons();
-  await loadStoreProfile();
+  const toko=await loadStoreProfile();
+  if(toko){pNama.value=toko.nama_toko||'';pWarna.value=toko.warna_utama||'';pLogo.value=toko.logo_url||'';}
   const member=getMemberSession();
   if(!member||!window.RBAC.isAdminRole(member.role)){location.href='/';return;}
   me=member;
-  loadEvent();
+  admAvatar.textContent=getInitials(member);
+  await refreshAdmin();
 })();
+async function refreshAdmin(){
+  const[{data:evs},{data:mbrs}]=await Promise.all([
+    window.sb.from('event').select('*').order('created_at',{ascending:false}),
+    window.sb.from('anggota').select('id_anggota,nama_anggota,hp,email,role,status_akun').order('created_at',{ascending:false})
+  ]);
+  const evList=evs||[];
+  const mList=mbrs||[];
+  kpiEvent.textContent=evList.filter(x=>x.status==='aktif').length;
+  cntEvent.textContent=evList.length;
+  kpiKatalog.textContent=0;
+  cntKatalog.textContent=0;
+  kpiMember.textContent=mList.length;
+  renderEventTable(evList);
+  renderMemberTable(mList);
+}
+function renderEventTable(data){
+  listEvent.innerHTML=data.length?`<table><thead><tr><th>Nama</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${data.map(x=>`<tr><td>${x.nama_event}</td><td><span class="badge badge-${x.status==='aktif'?'aktif':'nonaktif'}">${x.status}</span></td><td><button class="btn" onclick="toggleEv('${x.id_event}','${x.status==='aktif'?'selesai':'aktif'}')">${x.status==='aktif'?'Tutup':'Aktifkan'}</button></td></tr>`).join('')}</tbody></table>`:'Kosong.';
+}
+function renderMemberTable(data){
+  listMember.innerHTML=data.length?`<table><thead><tr><th>ID</th><th>Nama</th><th>HP</th><th>Role</th><th>Status</th></tr></thead><tbody>${data.map(m=>`<tr><td>${m.id_anggota}</td><td>${m.nama_anggota||'-'}</td><td>${m.hp||'-'}</td><td><span class="badge">${m.role}</span></td><td><span class="badge badge-${m.status_akun==='aktif'?'aktif':'nonaktif'}">${m.status_akun}</span></td></tr>`).join('')}</tbody></table>`:'Kosong.';
+}
 async function saveEvent(e){
   e.preventDefault();
   const{error}=await window.sb.from('event').insert({id_event:'EVT-'+Date.now(),nama_event:evNama.value.trim(),deskripsi:evDesk.value.trim(),cover_url:evCover.value.trim()||null,status:evStatus.value,created_by:me.id_anggota});
   if(error)return alert(error.message);
-  e.target.reset();loadEvent();
+  e.target.reset();await refreshAdmin();
 }
-async function loadEvent(){
-  const{data}=await window.sb.from('event').select('*').order('created_at',{ascending:false});
-  listEvent.innerHTML=data?.length?`<table><thead><tr><th>Nama</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${data.map(x=>`<tr><td>${x.nama_event}</td><td><span class="badge badge-${x.status==='aktif'?'aktif':'nonaktif'}">${x.status}</span></td><td><button class="btn" onclick="toggleEv('${x.id_event}','${x.status==='aktif'?'selesai':'aktif'}')">${x.status==='aktif'?'Tutup':'Aktifkan'}</button></td></tr>`).join('')}</tbody></table>`:'Kosong.';
-}
-async function toggleEv(id,st){await window.sb.from('event').update({status:st,updated_by:me.id_anggota}).eq('id_event',id);loadEvent();}
-async function loadMember(){
-  const{data}=await window.sb.from('anggota').select('id_anggota,nama_anggota,hp,email,role,status_akun').order('created_at',{ascending:false});
-  listMember.innerHTML=data?.length?`<table><thead><tr><th>ID</th><th>Nama</th><th>HP</th><th>Role</th><th>Status</th></tr></thead><tbody>${data.map(m=>`<tr><td>${m.id_anggota}</td><td>${m.nama_anggota||'-'}</td><td>${m.hp||'-'}</td><td><span class="badge">${m.role}</span></td><td><span class="badge badge-${m.status_akun==='aktif'?'aktif':'nonaktif'}">${m.status_akun}</span></td></tr>`).join('')}</tbody></table>`:'Kosong.';
-}
-async function loadRole(){
-  const{data}=await window.sb.from('role').select('*').order('id_role');
-  listRole.innerHTML=data?.length?`<table><thead><tr><th>ID</th><th>Nama</th><th>Deskripsi</th></tr></thead><tbody>${data.map(r=>`<tr><td>${r.id_role}</td><td>${r.nama_role}</td><td>${r.deskripsi||'-'}</td></tr>`).join('')}</tbody></table>`:'Kosong.';
+async function toggleEv(id,st){await window.sb.from('event').update({status:st,updated_by:me.id_anggota}).eq('id_event',id);await refreshAdmin();}
+async function loadEvent(){const{data}=await window.sb.from('event').select('*').order('created_at',{ascending:false});renderEventTable(data||[]);}
+async function loadMember(){const{data}=await window.sb.from('anggota').select('id_anggota,nama_anggota,hp,email,role,status_akun').order('created_at',{ascending:false});renderMemberTable(data||[]);}
+async function saveProfil(e){
+  e.preventDefault();
+  const{error}=await window.sb.from('profile_toko').update({nama_toko:pNama.value.trim(),warna_utama:pWarna.value.trim()||null,logo_url:pLogo.value.trim()||null}).not('id_toko','is',null);
+  if(error)return alert(error.message);
+  await loadStoreProfile();
+  alert('Profil toko diperbarui.');
 }
 </script>
 </body>

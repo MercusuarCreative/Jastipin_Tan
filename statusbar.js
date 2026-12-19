@@ -9,7 +9,7 @@
   window.setFavicon=function(url){
     const raw=url||DEFAULT_LOGO;
     const sep=raw.includes('?')?'&':'?';
-    const iconUrl=raw+sep+'v=20261219';
+    const iconUrl=raw+sep+'v=20261220';
     document.querySelectorAll('link[rel="icon"],link[rel="shortcut icon"],link[rel="apple-touch-icon"]').forEach(el=>el.remove());
     const l=document.createElement('link');
     l.rel='icon';l.type='image/png';l.sizes='64x64';l.href=iconUrl;
@@ -119,7 +119,6 @@
     .jt-tab-btn.active,.jt-tab-btn:hover{color:var(--text);background:rgba(232,122,144,.16)}
     .has-bottom-nav main,.has-bottom-nav .admin-shell{padding-bottom:96px}
 
-    /* Popup Modal Login / Daftar */
     .jt-modal-backdrop{
       position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.52);backdrop-filter:blur(4px);
       display:flex;align-items:center;justify-content:center;padding:16px;
@@ -129,8 +128,6 @@
       background:var(--surface);color:var(--text);border:1px solid var(--border);
       border-radius:22px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.32);
     }
-
-    /* Drawer akun di apps */
     .account-sheet{
       position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.45);
       display:flex;align-items:flex-end;justify-content:center;padding:12px;
@@ -145,7 +142,6 @@
       padding:11px 12px;border-radius:12px;border:1px solid var(--border);
       background:var(--bg);color:var(--text);font-size:.88rem;font-weight:600;cursor:pointer;margin-top:8px;
     }
-
     .pass-wrap{position:relative;display:flex;align-items:center}
     .pass-wrap .input{padding-right:42px}
     .pass-toggle{
@@ -279,7 +275,6 @@
     }catch(_){return 0;}
   };
 
-  // Popup Login & Register (tanpa darkmode di dalam popup)
   window.openAuthModal=function(mode='login'){
     document.getElementById('jtAuthModal')?.remove();
     const saved=readSavedLoginCreds();
@@ -455,19 +450,20 @@
       <nav class="jt-nav-links">
         <a href="/" class="jt-nav-link ${activeTab==='home'?'active':''}">Beranda</a>
         <a href="/#eventSection" class="jt-nav-link">Event</a>
+        ${canAdmin?`<a href="/admin" class="jt-nav-link ${activeTab==='admin'?'active':''}">Admin</a>`:''}
         <a href="/#katalogSection" class="jt-nav-link">Katalog</a>
         <a href="/#faqSection" class="jt-nav-link">FAQ</a>
-        ${canAdmin?`<a href="/admin" class="jt-nav-link ${activeTab==='admin'?'active':''}">Admin</a>`:''}
       </nav>
     `;
 
+    // Darkmode di sebelah kiri wishlist
     const shopIconsHtml = `
+      <button type="button" class="icon-btn" title="Darkmode" aria-label="Darkmode" onclick="toggleTheme()">
+        <i data-theme-icon data-lucide="${themeIcon}" size="16"></i>
+      </button>
       <button type="button" class="icon-btn" title="Wishlist" aria-label="Wishlist" onclick="scrollToSection('eventSection')">
         <i data-lucide="heart" size="16"></i>
         ${wishCount?`<span class="icon-badge">${wishCount}</span>`:''}
-      </button>
-      <button type="button" class="icon-btn" title="Darkmode" aria-label="Darkmode" onclick="toggleTheme()">
-        <i data-theme-icon data-lucide="${themeIcon}" size="16"></i>
       </button>
       <button type="button" class="icon-btn" title="Keranjang" aria-label="Keranjang" onclick="scrollToSection('eventSection')">
         <i data-lucide="shopping-bag" size="16"></i>
@@ -507,9 +503,9 @@
       let items;
       if(mode==='admin'){
         items=[
+          {id:'ringkasan',label:'Ringkasan',icon:'layout-dashboard',action:"tab('ringkasan')"},
           {id:'event',label:'Event',icon:'calendar',action:"tab('event')"},
-          {id:'member',label:'Member',icon:'users',action:"tab('member')"},
-          {id:'role',label:'Role',icon:'key-round',action:"tab('role')"},
+          {id:'katalog',label:'Katalog',icon:'package',action:"tab('katalog')"},
           {id:'home',label:'Home',icon:'home',action:"location.href='/'"}
         ];
       }else if(member && canAdmin){
