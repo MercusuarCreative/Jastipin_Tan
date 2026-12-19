@@ -28,57 +28,68 @@
     }
     a{color:inherit;text-decoration:none}
     button,input,select,textarea{font-family:inherit;font-size:.925rem}
-    .pc-only{display:none}.hp-only{display:block}
-    @media(min-width:1024px){.pc-only{display:flex}.hp-only{display:none}}
+    .hidden{display:none!important}
 
-    /* Full-frame top status bar */
+    /* Pill top bar seperti referensi gambar 2 */
     .jt-statusbar{
-      position:sticky;top:0;z-index:40;width:100%;
-      background:rgba(255,255,255,.96);backdrop-filter:blur(14px);
-      border-bottom:1px solid var(--border);
-      box-shadow:0 4px 18px rgba(74,50,43,.05);
+      position:sticky;top:12px;z-index:40;width:100%;
+      padding:0 14px;
     }
+    @media(min-width:1024px){.jt-statusbar{top:16px;padding:0 24px}}
     .jt-statusbar-inner{
-      width:100%;max-width:100%;height:62px;padding:0 18px;
-      display:flex;align-items:center;justify-content:space-between;gap:12px;
+      max-width:1180px;margin:0 auto;height:62px;padding:0 14px 0 16px;
+      border-radius:999px;
+      background:rgba(255,255,255,.95);backdrop-filter:blur(14px);
+      border:1px solid var(--border);
+      box-shadow:0 12px 32px rgba(74,50,43,.08);
+      display:flex;align-items:center;justify-content:space-between;gap:14px;
     }
-    .brand-pill{display:inline-flex;align-items:center;gap:10px;font-weight:700;color:var(--text);letter-spacing:.01em}
+    .brand-pill{display:inline-flex;align-items:center;gap:10px;font-weight:700;color:var(--text);letter-spacing:.01em;font-size:.95rem}
     .brand-logo{
-      height:34px;width:auto;max-width:136px;
+      height:32px;width:auto;max-width:120px;
       border-radius:6px;object-fit:contain;background:transparent;flex-shrink:0;
     }
+    .jt-nav-links{display:none;align-items:center;gap:6px}
+    @media(min-width:1024px){.jt-nav-links{display:flex}}
+    .jt-nav-link{
+      padding:7px 14px;border-radius:999px;font-size:.86rem;font-weight:600;color:var(--muted);
+      transition:.15s ease;
+    }
+    .jt-nav-link.active,.jt-nav-link:hover{background:var(--text);color:#FDF5F3}
+
     .portal-btn{
-      display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;
+      display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:999px;
       background:var(--text);color:#FDF5F3;border:1.5px solid var(--brand);
-      font-size:.9rem;font-weight:600;cursor:pointer;transition:.18s ease;
+      font-size:.86rem;font-weight:600;cursor:pointer;transition:.18s ease;
     }
     .portal-btn:hover{background:var(--brand);color:#fff}
     .btn{
-      display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 14px;
-      border-radius:10px;border:1px solid var(--border);background:#fff;color:var(--text);
-      font-weight:500;cursor:pointer;transition:.16s ease;
+      display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;
+      border-radius:999px;border:1px solid var(--border);background:#fff;color:var(--text);
+      font-size:.82rem;font-weight:500;cursor:pointer;transition:.16s ease;
     }
-    .btn-sm{padding:6px 12px;font-size:.82rem}
-    .hidden{display:none!important}
+    .btn-sm{padding:6px 12px;font-size:.8rem}
 
-    /* Bottom Tab Bar (Mobile / HP, max 5 item) */
+    /* Floating Bottom Tab Bar (Mobile / HP & standalone PWA) */
     .jt-bottom-nav{
-      position:fixed;left:0;right:0;bottom:0;z-index:45;
-      display:grid;grid-template-columns:repeat(5,1fr);
+      position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:45;
+      max-width:460px;margin:0 auto;
+      display:grid;grid-template-columns:repeat(3,1fr);gap:4px;
       background:rgba(255,255,255,.97);backdrop-filter:blur(16px);
-      border-top:1px solid var(--border);
-      box-shadow:0 -8px 26px rgba(74,50,43,.08);
-      padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+      border:1px solid var(--border);border-radius:999px;
+      box-shadow:0 14px 36px rgba(74,50,43,.14);
+      padding:6px 10px;
     }
+    .jt-bottom-nav.admin-tabs{grid-template-columns:repeat(4,1fr)}
     @media(min-width:1024px){.jt-bottom-nav{display:none}}
     .jt-tab-btn{
-      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-      padding:6px 4px;border-radius:12px;border:none;background:none;
-      color:var(--muted);font-size:.7rem;font-weight:600;cursor:pointer;transition:.15s ease;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+      padding:6px 4px;border-radius:999px;border:none;background:none;
+      color:var(--muted);font-size:.66rem;font-weight:600;cursor:pointer;transition:.15s ease;
     }
     .jt-tab-btn.active,.jt-tab-btn:hover{color:var(--text);background:#FCE7E4}
-    .jt-tab-btn.active i,.jt-tab-btn.active svg{color:var(--brand)}
-    .has-bottom-nav main,.has-bottom-nav .admin-shell{padding-bottom:84px}
+    .jt-tab-btn.active svg{color:var(--brand)}
+    .has-bottom-nav main,.has-bottom-nav .admin-shell{padding-bottom:96px}
 
     /* Password eye toggle */
     .pass-wrap{position:relative;display:flex;align-items:center}
@@ -154,7 +165,7 @@
     const isPass=input.type==='password';
     input.type=isPass?'text':'password';
     if(btn){
-      btn.innerHTML=`<i data-lucide="${isPass?'eye-off':'eye'}" size="17"></i>`;
+      btn.innerHTML=`<i data-lucide="${isPass?'eye-off':'eye'}" size="16"></i>`;
       if(window.lucide)window.lucide.createIcons();
     }
   };
@@ -179,56 +190,13 @@
     }catch(_){return null;}
   };
 
-  let deferredInstallPrompt=null;
   function isStandaloneApp(){
     return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
   }
-  function isIOSDevice(){
-    return /iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
-  }
-  window.syncInstallButtons=function(){
-    const hide=isStandaloneApp();
-    document.querySelectorAll('[data-install-btn]').forEach(btn=>{
-      btn.classList.toggle('hidden',hide);
-    });
-  };
-  window.addEventListener('beforeinstallprompt',e=>{
-    e.preventDefault();
-    deferredInstallPrompt=e;
-    window.syncInstallButtons();
-  });
-  window.addEventListener('appinstalled',()=>{
-    deferredInstallPrompt=null;
-    window.syncInstallButtons();
-  });
-  window.triggerInstallApp=async function(){
-    if(isStandaloneApp())return;
-    if(deferredInstallPrompt){
-      deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice.catch(()=>{});
-      deferredInstallPrompt=null;
-      window.syncInstallButtons();
-      return;
-    }
-    const modal=document.getElementById('installGuideModal');
-    if(!modal)return;
-    const txt=document.getElementById('installGuideText');
-    if(isIOSDevice()){
-      txt.innerHTML='Di Safari iPhone/iPad: ketuk tombol <b>Share</b> (kotak dengan panah ke atas) lalu pilih <b>Add to Home Screen</b>.';
-    }else{
-      txt.innerHTML='Di browser Chrome/Edge: buka menu <b>⋮</b> (titik tiga) lalu pilih <b>Install app</b> atau <b>Add to Home screen</b>.';
-    }
-    modal.classList.remove('hidden');
-  };
-  window.closeInstallModal=function(){
-    const modal=document.getElementById('installGuideModal');
-    if(modal)modal.classList.add('hidden');
-  };
 
   if('serviceWorker'in navigator){
     window.addEventListener('load',()=>{
       navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{});
-      window.syncInstallButtons();
     });
   }
 
@@ -252,34 +220,35 @@
   window.renderStatusBar=function(opts={}){
     const mode=opts.mode||'app'; // 'app' | 'auth' | 'admin'
     const activeTab=opts.activeTab||'home';
+    const standalone=isStandaloneApp();
     const existing=document.getElementById('jtStatusBar');
     if(existing)existing.remove();
     const existingBottom=document.getElementById('jtBottomNav');
     if(existingBottom)existingBottom.remove();
 
-    const modalHtml=`
-      <div id="installGuideModal" class="install-sheet hidden" onclick="if(event.target===this)closeInstallModal()">
-        <div class="install-box">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-            <h3 style="font-size:1.05rem;color:var(--text)">Install Aplikasi</h3>
-            <button class="btn btn-sm" onclick="closeInstallModal()">Tutup</button>
-          </div>
-          <p id="installGuideText" style="font-size:.9rem;color:var(--muted);line-height:1.6"></p>
-        </div>
-      </div>
-    `;
-    if(!document.getElementById('installGuideModal')){
-      document.body.insertAdjacentHTML('beforeend',modalHtml);
+    let rightHtml='';
+    if(mode==='auth'){
+      rightHtml=`<a href="/" class="btn btn-sm"><i data-lucide="arrow-left" size="14"></i>Kembali</a>`;
+    }else if(standalone){
+      // Di apps (standalone), hilangkan icon login di atas
+      rightHtml=`
+        <a href="/admin" data-perm="view_admin" class="btn btn-sm hidden">Admin</a>
+        <button id="jtLogoutBtn" class="btn btn-sm hidden" onclick="logout()" title="Keluar" aria-label="Keluar"><i data-lucide="log-out" size="14"></i></button>
+      `;
+    }else{
+      rightHtml=`
+        <a href="/admin" data-perm="view_admin" class="btn btn-sm hidden">Admin</a>
+        <a href="/login" id="jtLoginBtn" class="portal-btn"><i data-lucide="log-in" size="15"></i>Portal Login</a>
+        <button id="jtLogoutBtn" class="btn btn-sm hidden" onclick="logout()" title="Keluar" aria-label="Keluar"><i data-lucide="log-out" size="14"></i></button>
+      `;
     }
 
-    const rightHtml = mode==='auth'
-      ? `<a href="/" class="btn btn-sm"><i data-lucide="arrow-left" size="14"></i>Kembali</a>`
-      : `
-        <button type="button" data-install-btn class="btn btn-sm" onclick="triggerInstallApp()"><i data-lucide="download" size="14"></i>Install App</button>
-        <a href="/admin" data-perm="view_admin" class="btn btn-sm hidden">Admin</a>
-        <a href="/login" id="jtLoginBtn" class="portal-btn" title="Masuk" aria-label="Masuk"><i data-lucide="log-in" size="16"></i></a>
-        <button id="jtLogoutBtn" class="btn btn-sm hidden" onclick="logout()" title="Keluar" aria-label="Keluar"><i data-lucide="log-out" size="15"></i></button>
-      `;
+    const navLinksHtml = mode==='admin' ? '' : `
+      <nav class="jt-nav-links">
+        <a href="/" class="jt-nav-link ${activeTab==='home'?'active':''}">Beranda</a>
+        <a href="/#eventSection" class="jt-nav-link">Event</a>
+      </nav>
+    `;
 
     const bar=document.createElement('header');
     bar.id='jtStatusBar';
@@ -290,6 +259,7 @@
           <img data-store-logo src="${DEFAULT_LOGO}" alt="Logo" class="brand-logo">
           <span data-store-name>Jastipin_Tan</span>
         </a>
+        ${navLinksHtml}
         <div style="display:flex;align-items:center;gap:8px">${rightHtml}</div>
       </div>
     `;
@@ -301,23 +271,20 @@
         {id:'event',label:'Event',icon:'calendar',action:"tab('event')"},
         {id:'member',label:'Member',icon:'users',action:"tab('member')"},
         {id:'role',label:'Role',icon:'key-round',action:"tab('role')"},
-        {id:'home',label:'Home',icon:'home',action:"location.href='/'"},
-        {id:'install',label:'Install',icon:'download',action:"triggerInstallApp()"}
+        {id:'home',label:'Home',icon:'home',action:"location.href='/'"}
       ] : [
         {id:'home',label:'Home',icon:'home',action:"location.href='/'"},
         {id:'event',label:'Event',icon:'calendar',action:"scrollToSection('eventSection')"},
-        {id:'info',label:'Info',icon:'sparkles',action:"scrollToSection('kontenSection')"},
-        {id:'install',label:'Install',icon:'download',action:"triggerInstallApp()"},
         {id:'akun',label:'Akun',icon:'user',action:"location.href='/login'"}
       ];
 
       const nav=document.createElement('nav');
       nav.id='jtBottomNav';
-      nav.className='jt-bottom-nav';
+      nav.className='jt-bottom-nav'+(mode==='admin'?' admin-tabs':'');
       nav.setAttribute('aria-label','Bottom Tab Bar');
-      nav.innerHTML=items.slice(0,5).map(it=>`
+      nav.innerHTML=items.map(it=>`
         <button type="button" data-bottom-tab="${it.id}" class="jt-tab-btn ${activeTab===it.id?'active':''}" onclick="${it.action}">
-          <i data-lucide="${it.icon}" size="19"></i>
+          <i data-lucide="${it.icon}" size="17"></i>
           <span>${it.label}</span>
         </button>
       `).join('');
@@ -327,7 +294,6 @@
     }
 
     if(window.lucide)window.lucide.createIcons();
-    window.syncInstallButtons();
   };
 
   window.scrollToSection=function(id){
