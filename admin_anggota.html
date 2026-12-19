@@ -41,10 +41,9 @@
 .admin-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
 
 /* Mobile admin sub-menu grid (only opens target page on click) */
-.admin-mobile-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
-@media(max-width:460px){.admin-mobile-grid{grid-template-columns:repeat(2,1fr)}}
+.admin-mobile-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
 @media(min-width:1024px){.admin-mobile-grid{display:none}}
-.admin-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 6px;border-radius:14px;background:var(--surface);border:1px solid var(--border);font-size:.74rem;font-weight:700;color:var(--muted);text-align:center}
+.admin-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 4px;border-radius:11px;background:var(--surface);border:1px solid var(--border);font-size:.66rem;font-weight:700;color:var(--muted);text-align:center;line-height:1.15}
 .admin-tile.active,.admin-tile:hover{background:var(--text);color:var(--bg);border-color:var(--text)}
 
 /* Search & Filter Toolbar */
@@ -129,16 +128,7 @@
   </aside>
 
   <main class="admin-main">
-    <div class="admin-mobile-grid">
-      <a href="/admin_dashboard.html" class="admin-tile"><i data-lucide="layout-dashboard" size="18"></i><span>Dashboard</span></a>
-      <a href="/admin_event.html" class="admin-tile"><i data-lucide="calendar" size="18"></i><span>Event</span></a>
-      <a href="/admin_katalog.html" class="admin-tile"><i data-lucide="package" size="18"></i><span>Katalog</span></a>
-      <a href="/admin_keuangan.html" class="admin-tile"><i data-lucide="receipt" size="18"></i><span>Keuangan</span></a>
-      <a href="/admin_anggota.html" class="admin-tile active"><i data-lucide="users" size="18"></i><span>Anggota</span></a>
-      <a href="/admin_role.html" class="admin-tile"><i data-lucide="key-round" size="18"></i><span>Role</span></a>
-      <a href="/admin_profil_toko.html" class="admin-tile"><i data-lucide="store" size="18"></i><span>Profil Toko</span></a>
-      <a href="/admin_pengaturan.html" class="admin-tile"><i data-lucide="settings" size="18"></i><span>Pengaturan</span></a>
-    </div>
+    <div class="admin-mobile-grid"><a href="admin_dashboard.html" class="admin-tile"><i data-lucide="layout-dashboard" size="15"></i><span>Dashboard</span></a><a href="admin_event.html" class="admin-tile"><i data-lucide="calendar" size="15"></i><span>Event</span></a><a href="admin_katalog.html" class="admin-tile"><i data-lucide="package" size="15"></i><span>Katalog</span></a><a href="admin_keuangan.html" class="admin-tile"><i data-lucide="receipt" size="15"></i><span>Keuangan</span></a><a href="admin_anggota.html" class="admin-tile active"><i data-lucide="users" size="15"></i><span>Anggota</span></a><a href="admin_role.html" class="admin-tile"><i data-lucide="key-round" size="15"></i><span>Role</span></a><a href="admin_profil_toko.html" class="admin-tile"><i data-lucide="store" size="15"></i><span>Profil Toko</span></a><a href="admin_pengaturan.html" class="admin-tile"><i data-lucide="settings" size="15"></i><span>Pengaturan</span></a><a href="/" class="admin-tile"><i data-lucide="home" size="15"></i><span>Beranda</span></a></div>
 
     <div class="admin-head">
       <h1 style="font-size:1.35rem;font-weight:800">Anggota</h1>
@@ -183,6 +173,10 @@
     </div>
 
     <div id="memberCards" class="member-grid"><div class="card" style="color:var(--muted)">Memuat...</div></div>
+    <div class="card table-wrap" style="margin-top:16px">
+      <div style="font-weight:800;font-size:.95rem;margin-bottom:10px">Tabel Lengkap Anggota</div>
+      <div id="memberTable">Memuat...</div>
+    </div>
   </main>
 </div>
 
@@ -216,6 +210,17 @@
         <div class="field"><label>Role *</label><select id="fRole" class="input" required></select></div>
         <div class="field"><label>Tanggal Join</label><input type="date" id="fJoin" class="input"></div>
       </div>
+      <div class="form-grid-2">
+        <div class="field"><label>Jenis Kelamin</label>
+          <select id="fJk" class="input">
+            <option value="">-</option>
+            <option value="L">L</option>
+            <option value="P">P</option>
+          </select>
+        </div>
+        <div class="field"><label>Tanggal Lahir</label><input type="date" id="fLahir" class="input"></div>
+      </div>
+      <div class="field"><label>Alamat</label><input type="text" id="fAlamat" class="input" placeholder="Alamat lengkap"></div>
       <div class="field"><label>Password <span id="passHint" style="font-weight:400">(wajib untuk anggota baru)</span></label><input type="password" id="fPass" class="input" minlength="4"></div>
       <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px">
         <button type="button" class="btn" style="padding:10px 18px" onclick="closeAnggotaModal()">Batal</button>
@@ -242,6 +247,17 @@
 
 <script>
 let me=null, allAnggota=[], rolesMap={}, rolesList=[];
+
+function toTitleCase(str){
+  return String(str||'').trim().toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+}
+function toUpperSafe(str){
+  return String(str||'').trim().toUpperCase();
+}
+function toLowerSafe(str){
+  return String(str||'').trim().toLowerCase();
+}
+
 let selectedStatus='semua', selectedRole='semua', currentDetailId=null;
 
 (async function(){
@@ -336,7 +352,7 @@ function clearFilterSearch(type){
 }
 function renderStatusOptions(){
   const q=(statusFilterSearch.value||'').toLowerCase().trim();
-  const opts=[{v:'semua',l:'Semua'},{v:'aktif',l:'aktif'},{v:'nonaktif',l:'nonaktif'}].filter(o=>o.l.toLowerCase().includes(q));
+  const opts=[{v:'semua',l:'Semua'},{v:'AKTIF',l:'AKTIF'},{v:'NONAKTIF',l:'NONAKTIF'}].filter(o=>o.l.toLowerCase().includes(q));
   statusOptions.innerHTML=opts.map(o=>`<button type="button" class="dd-opt ${selectedStatus===o.v?'active':''}" onclick="pickStatus('${o.v}','${o.l}')">${o.l}</button>`).join('');
 }
 function pickStatus(v,l){
@@ -354,7 +370,7 @@ function pickRole(v,l){
 function renderAnggota(){
   const q=(qSearch.value||'').toLowerCase().trim();
   const rows=allAnggota.filter(a=>{
-    if(selectedStatus!=='semua' && String(a.status_akun||'')!==selectedStatus)return false;
+    if(selectedStatus!=='semua' && toUpperSafe(a.status_akun)!==toUpperSafe(selectedStatus))return false;
     if(selectedRole!=='semua' && String(a.role||'')!==selectedRole)return false;
     if(!q)return true;
     return [a.id_anggota,a.nama_anggota,a.username,a.hp,a.email,formatRoleLabel(a.role)].some(x=>String(x||'').toLowerCase().includes(q));
@@ -388,6 +404,31 @@ function renderAnggota(){
     </article>
   `).join('');
   lucide.createIcons();
+  renderAnggotaTable(rows);
+}
+function renderAnggotaTable(rows){
+  if(!rows.length){memberTable.innerHTML='<div style="color:var(--muted)">Kosong.</div>';return;}
+  memberTable.innerHTML=`<table><thead><tr>
+    <th>ID Anggota</th><th>Nama</th><th>HP</th><th>Email</th><th>JK</th><th>Tgl Lahir</th><th>Alamat</th>
+    <th>Role</th><th>Status</th><th>Username</th><th>Tgl Join</th><th>Created By</th><th>Created At</th><th>Updated By</th><th>Updated At</th><th>Auth UID</th>
+  </tr></thead><tbody>${rows.map(a=>`<tr>
+    <td><b>${toUpperSafe(a.id_anggota)}</b></td>
+    <td>${toTitleCase(a.nama_anggota)||'-'}</td>
+    <td>${a.hp||'-'}</td>
+    <td>${toLowerSafe(a.email)||'-'}</td>
+    <td>${a.jeniskelamin||'-'}</td>
+    <td>${(a.tanggal_lahir||'').slice(0,10)||'-'}</td>
+    <td>${a.alamat||'-'}</td>
+    <td>${formatRoleLabel(a.role)}</td>
+    <td><span class="badge ${toUpperSafe(a.status_akun)==='AKTIF'?'badge-aktif':'badge-nonaktif'}">${toUpperSafe(a.status_akun)||'AKTIF'}</span></td>
+    <td>${a.username||'-'}</td>
+    <td>${(a.tanggal_join||'').slice(0,10)||'-'}</td>
+    <td>${a.created_by||'-'}</td>
+    <td>${a.created_at||'-'}</td>
+    <td>${a.updated_by||'-'}</td>
+    <td>${a.updated_at||'-'}</td>
+    <td>${a.auth_user_id||'-'}</td>
+  </tr>`).join('')}</tbody></table>`;
 }
 
 function openAnggotaModal(){
@@ -396,7 +437,7 @@ function openAnggotaModal(){
   passHint.textContent='(wajib untuk anggota baru)';
   fAnggota.reset();
   fId.readOnly=true;
-  fId.value=nextAnggotaId();
+  fId.value=toUpperSafe(nextAnggotaId());
   fStatus.value='aktif';
   fJoin.value=new Date().toISOString().slice(0,10);
   fPass.required=true;
@@ -411,13 +452,16 @@ function editAnggota(id){
   passHint.textContent='(kosongkan jika tidak diubah)';
   fId.readOnly=true;
   fId.value=a.id_anggota;
-  fNama.value=a.nama_anggota||'';
+  fNama.value=toTitleCase(a.nama_anggota||'');
   fUser.value=a.username||'';
   fHp.value=a.hp||'';
   fEmail.value=a.email||'';
   fRole.value=String(a.role??'');
   fStatus.value=a.status_akun||'aktif';
   fJoin.value=(a.tanggal_join||'').slice(0,10);
+  fJk.value=a.jeniskelamin||'';
+  fLahir.value=(a.tanggal_lahir||'').slice(0,10);
+  fAlamat.value=a.alamat||'';
   fPass.value='';
   fPass.required=false;
   anggotaModal.classList.remove('hidden');
@@ -429,15 +473,21 @@ async function saveAnggota(e){
   e.preventDefault();
   const isEdit=editMode.value==='1';
   const payload={
-    id_anggota:fId.value.trim(),
-    nama_anggota:fNama.value.trim(),
-    username:fUser.value.trim(),
-    hp:fHp.value.trim(),
-    email:fEmail.value.trim(),
-    role:fRole.value,
-    status_akun:fStatus.value,
-    tanggal_join:fJoin.value||new Date().toISOString().slice(0,10)
+    id_anggota:toUpperSafe(fId.value),
+    nama_anggota:toTitleCase(fNama.value),
+    alamat:fAlamat.value.trim()||null,
+    hp:fHp.value.trim()||null,
+    email:toLowerSafe(fEmail.value)||null,
+    jeniskelamin:fJk.value||null,
+    tanggal_lahir:fLahir.value||null,
+    status_akun:toUpperSafe(fStatus.value)||'AKTIF',
+    tanggal_join:fJoin.value||new Date().toISOString().slice(0,10),
+    role:String(fRole.value||'').trim(),
+    username:fUser.value.trim()||null,
+    updated_by:me?.id_anggota||null,
+    updated_at:new Date().toISOString()
   };
+  if(!isEdit)payload.created_by=me?.id_anggota||null;
   if(fPass.value.trim())payload.password=fPass.value;
   let res;
   if(isEdit){
@@ -463,14 +513,22 @@ function openDetail(id){
   if(!a)return;
   currentDetailId=id;
   detailBody.innerHTML=`
-    <div class="detail-row"><span>ID Anggota</span><span>${a.id_anggota}</span></div>
-    <div class="detail-row"><span>Nama</span><span>${a.nama_anggota||'-'}</span></div>
-    <div class="detail-row"><span>Username</span><span>@${a.username||'-'}</span></div>
+    <div class="detail-row"><span>ID Anggota</span><span>${toUpperSafe(a.id_anggota)}</span></div>
+    <div class="detail-row"><span>Nama Anggota</span><span>${toTitleCase(a.nama_anggota)||'-'}</span></div>
     <div class="detail-row"><span>No. HP</span><span>${a.hp||'-'}</span></div>
-    <div class="detail-row"><span>Email</span><span>${a.email||'-'}</span></div>
+    <div class="detail-row"><span>Email</span><span>${toLowerSafe(a.email)||'-'}</span></div>
+    <div class="detail-row"><span>Jenis Kelamin</span><span>${a.jeniskelamin||'-'}</span></div>
+    <div class="detail-row"><span>Tanggal Lahir</span><span>${(a.tanggal_lahir||'').slice(0,10)||'-'}</span></div>
+    <div class="detail-row"><span>Alamat</span><span>${a.alamat||'-'}</span></div>
     <div class="detail-row"><span>Role</span><span>${formatRoleLabel(a.role)}</span></div>
-    <div class="detail-row"><span>Status</span><span>${a.status_akun||'-'}</span></div>
+    <div class="detail-row"><span>Status Akun</span><span>${toUpperSafe(a.status_akun)||'AKTIF'}</span></div>
+    <div class="detail-row"><span>Username</span><span>@${a.username||'-'}</span></div>
     <div class="detail-row"><span>Tanggal Join</span><span>${(a.tanggal_join||'').slice(0,10)||'-'}</span></div>
+    <div class="detail-row"><span>Created By</span><span>${a.created_by||'-'}</span></div>
+    <div class="detail-row"><span>Created At</span><span>${a.created_at||'-'}</span></div>
+    <div class="detail-row"><span>Updated By</span><span>${a.updated_by||'-'}</span></div>
+    <div class="detail-row"><span>Updated At</span><span>${a.updated_at||'-'}</span></div>
+    <div class="detail-row"><span>Auth User ID</span><span>${a.auth_user_id||'-'}</span></div>
   `;
   detailModal.classList.remove('hidden');
   lucide.createIcons();
