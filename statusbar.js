@@ -461,6 +461,9 @@
     `;
 
     const shopIconsHtml = `
+      <button type="button" class="icon-btn" title="Notifikasi" aria-label="Notifikasi" onclick="openNotificationsModal()">
+        <i data-lucide="bell" size="16"></i>
+      </button>
       <button type="button" class="icon-btn" title="Darkmode" aria-label="Darkmode" onclick="toggleTheme()">
         <i data-theme-icon data-lucide="${themeIcon}" size="16"></i>
       </button>
@@ -529,6 +532,26 @@
     }
 
     if(window.lucide)window.lucide.createIcons();
+  };
+
+  window.openNotificationsModal=function(){
+    document.getElementById('jtNotifModal')?.remove();
+    const modal=document.createElement('div');
+    modal.id='jtNotifModal';
+    modal.className='jt-modal-backdrop';
+    modal.onclick=e=>{if(e.target===modal)modal.remove();};
+    modal.innerHTML=`
+      <div class="jt-modal-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <div style="font-weight:800;font-size:1.05rem">Notifikasi</div>
+          <button type="button" class="btn" onclick="document.getElementById('jtNotifModal').remove()">Tutup</button>
+        </div>
+        <div style="padding:18px;border-radius:14px;background:var(--bg);border:1px solid var(--border);text-align:center;color:var(--muted);font-size:.88rem">
+          Belum ada notifikasi baru. Fitur notifikasi real-time akan aktif di tahap berikutnya.
+        </div>
+      </div>
+    `;
+    document.body.append(modal);
   };
 
   window.scrollToSection=function(id){

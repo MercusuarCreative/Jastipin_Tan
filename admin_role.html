@@ -124,7 +124,7 @@ th{background:var(--bg);color:var(--muted);font-weight:600}
     <div class="admin-head">
       <h1 style="font-size:1.35rem;font-weight:800">Role</h1>
     </div>
-    <div id="listRole" class="card table-wrap">Memuat...</div>
+    <div id="listRole" class="event-cards">Memuat...</div>
   </main>
 </div>
 <script>
@@ -141,7 +141,16 @@ let me=null;
 window.initAdminPage=async function(){
       const{data}=await window.sb.from('role').select('*').order('id_role');
       const rows=data||[];
-      listRole.innerHTML=rows.length?`<table><thead><tr><th>ID</th><th>Nama Role</th><th>Deskripsi</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.id_role}</td><td>${r.nama_role}</td><td>${r.deskripsi||'-'}</td></tr>`).join('')}</tbody></table>`:'Kosong.';
+      listRole.innerHTML=rows.length?rows.map(r=>`
+        <article class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <span class="badge">ID ${r.id_role}</span>
+            <span style="font-size:.78rem;color:var(--muted)">Role DB</span>
+          </div>
+          <h3 style="font-size:1.05rem;font-weight:800;margin-top:10px">${r.id_role} - ${r.nama_role||'-'}</h3>
+          <p style="font-size:.85rem;color:var(--muted);margin-top:4px">${r.deskripsi||'-'}</p>
+        </article>
+      `).join(''):'<div class="card" style="color:var(--muted)">Belum ada data role.</div>';
     };
 </script>
 </body>
