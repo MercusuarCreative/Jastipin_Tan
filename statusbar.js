@@ -180,8 +180,8 @@
   window.RBAC=window.RBAC||{
     isAdminRole(role){
       if(role===null||role===undefined)return false;
-      const val=String(role).trim().toLowerCase();
-      return ['0','1','2','super_admin','owner','admin'].includes(val);
+      const val=String(role).trim().toLowerCase().replace(/[\s-]+/g,'_');
+      return ['0','1','2','super_admin','owner','admin','administrator','superadmin'].includes(val);
     },
     isInternal(role){return this.isAdminRole(role);}
   };
@@ -411,7 +411,7 @@
           <button class="btn" onclick="document.getElementById('jtAccountSheet').remove()">Tutup</button>
         </div>
         ${member?`
-          ${canAdmin?`<a class="account-item" href="/admin_event.html"><span>Kelola Admin</span><i data-lucide="shield" size="16"></i></a>`:''}
+          ${canAdmin?`<a class="account-item" href="/admin_dashboard.html"><span>Dashboard Admin</span><i data-lucide="layout-grid" size="16"></i></a>`:''}
           <button class="account-item" onclick="toggleTheme()"><span>Ganti Darkmode</span><i data-lucide="moon" size="16"></i></button>
           <button class="account-item" onclick="logoutMember()" style="color:var(--danger)"><span>Keluar</span><i data-lucide="log-out" size="16"></i></button>
         `:`
@@ -456,7 +456,7 @@
         <a href="/#eventSection" class="jt-nav-link">Event</a>
         <a href="/#katalogSection" class="jt-nav-link">Katalog</a>
         <a href="/#faqSection" class="jt-nav-link">FAQ</a>
-        ${canAdmin?`<a href="/admin_event.html" class="jt-nav-link ${mode==='admin'?'active':''}">Admin</a>`:''}
+        ${canAdmin?`<a href="/admin_dashboard.html" class="jt-nav-link ${mode==='admin'?'active':''}">Admin</a>`:''}
       </nav>
     `;
 
@@ -476,7 +476,7 @@
 
     let rightHtml='';
     if(standalone){
-      rightHtml=shopIconsHtml;
+      rightHtml=`${shopIconsHtml}${member?`<button type="button" class="avatar-circle" title="Akun" aria-label="Akun" onclick="openAccountMenu()">${window.getInitials(member)}</button>`:`<button type="button" class="portal-btn" title="Masuk" aria-label="Masuk" onclick="openAuthModal('login')"><i data-lucide="log-in" size="15"></i></button>`}`;
     }else if(member){
       rightHtml=`
         ${shopIconsHtml}
@@ -512,7 +512,7 @@
         {id:'katalog',label:'Katalog',icon:'<i data-lucide="shopping-bag" size="17"></i>',action:"scrollToSection('katalogSection')"}
       ];
       if(canAdmin){
-        items.push({id:'admin',label:'Admin',icon:'<i data-lucide="shield" size="17"></i>',action:"location.href='/admin_event.html'"});
+        items.push({id:'admin',label:'Admin',icon:'<i data-lucide="layout-grid" size="17"></i>',action:"location.href='/admin_dashboard.html'"});
       }
       items.push({id:'akun',label:'Akun',icon:akunIcon,action:member?"openAccountMenu()":"openAuthModal('login')"});
 

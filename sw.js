@@ -1,6 +1,6 @@
-const CACHE_NAME='jastipin-tan-v19';
+const CACHE_NAME='jastipin-tan-v20';
 const ASSETS=[
-  '/','/index.html','/login.html','/admin_event.html','/admin_katalog.html',
+  '/','/index.html','/login.html','/admin_dashboard.html','/admin_event.html','/admin_katalog.html',
   '/admin_keuangan.html','/admin_anggota.html','/admin_role.html',
   '/admin_profil_toko.html','/admin_pengaturan.html','/statusbar.js',
   '/manifest.json','/logo-jastipin-tan.png'

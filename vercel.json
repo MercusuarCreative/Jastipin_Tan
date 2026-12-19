@@ -8,7 +8,7 @@
     },
     {
       "source": "/admin",
-      "destination": "/admin_event.html"
+      "destination": "/admin_dashboard.html"
     }
   ],
   "headers": [

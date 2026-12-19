@@ -85,7 +85,24 @@ th,td{padding:11px 14px;border-bottom:1px solid var(--border);text-align:left;wh
 th{background:var(--bg);color:var(--muted);font-weight:600}
 .msg{padding:10px 14px;border-radius:12px;font-size:.85rem;margin-bottom:12px;display:none}
 .msg.show{display:block}.msg-err{background:#fef2f2;color:var(--danger);border:1px solid #fecaca}.msg-ok{background:#f0fdf4;color:var(--ok);border:1px solid #bbf7d0}
-</style>
+
+.admin-mobile-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+@media(max-width:460px){.admin-mobile-grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1024px){.admin-mobile-grid{display:none}}
+.admin-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 6px;border-radius:14px;background:var(--surface);border:1px solid var(--border);font-size:.74rem;font-weight:700;color:var(--muted);text-align:center}
+.admin-tile.active,.admin-tile:hover{background:var(--text);color:var(--bg);border-color:var(--text)}
+.admin-modal-backdrop{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.52);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px}
+.admin-modal{width:100%;max-width:620px;max-height:92vh;overflow-y:auto;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:22px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.form-grid-2{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:640px){.form-grid-2{grid-template-columns:1fr 1fr}}
+.check-box-inline{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid var(--border);border-radius:12px;background:var(--bg);font-weight:700;font-size:.88rem;cursor:pointer}
+.dash-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:18px}
+@media(min-width:900px){.dash-grid{grid-template-columns:repeat(4,1fr)}}
+.dash-nav-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:768px){.dash-nav-grid{grid-template-columns:repeat(3,1fr)}}
+.dash-card-link{display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:18px;background:var(--surface);border:1px solid var(--border);transition:transform .15s ease,border-color .15s ease}
+.dash-card-link:hover{transform:translateY(-2px);border-color:var(--brand)}
+</style></style>
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/statusbar.js"></script>
@@ -99,11 +116,11 @@ th{background:var(--bg);color:var(--muted);font-weight:600}
       <div style="font-weight:800;font-size:.92rem" data-store-name>Jastipin_Tan</div>
     </div>
     <div class="side-group">Kelola Admin</div>
-    <a href="/admin_event.html" class="side-btn "><span class="side-btn-left"><i data-lucide="calendar" size="16"></i>Event</span></a><a href="/admin_katalog.html" class="side-btn "><span class="side-btn-left"><i data-lucide="package" size="16"></i>Katalog</span></a><a href="/admin_keuangan.html" class="side-btn active"><span class="side-btn-left"><i data-lucide="receipt" size="16"></i>Keuangan</span></a><a href="/admin_anggota.html" class="side-btn "><span class="side-btn-left"><i data-lucide="users" size="16"></i>Anggota</span></a><a href="/admin_role.html" class="side-btn "><span class="side-btn-left"><i data-lucide="key-round" size="16"></i>Role</span></a><a href="/admin_profil_toko.html" class="side-btn "><span class="side-btn-left"><i data-lucide="store" size="16"></i>Profil Toko</span></a><a href="/admin_pengaturan.html" class="side-btn "><span class="side-btn-left"><i data-lucide="settings" size="16"></i>Pengaturan</span></a>
+    <a href="/admin_dashboard.html" class="side-btn "><span class="side-btn-left"><i data-lucide="layout-dashboard" size="16"></i>Dashboard</span></a><a href="/admin_event.html" class="side-btn "><span class="side-btn-left"><i data-lucide="calendar" size="16"></i>Event</span></a><a href="/admin_katalog.html" class="side-btn "><span class="side-btn-left"><i data-lucide="package" size="16"></i>Katalog</span></a><a href="/admin_keuangan.html" class="side-btn active"><span class="side-btn-left"><i data-lucide="receipt" size="16"></i>Keuangan</span></a><a href="/admin_anggota.html" class="side-btn "><span class="side-btn-left"><i data-lucide="users" size="16"></i>Anggota</span></a><a href="/admin_role.html" class="side-btn "><span class="side-btn-left"><i data-lucide="key-round" size="16"></i>Role</span></a><a href="/admin_profil_toko.html" class="side-btn "><span class="side-btn-left"><i data-lucide="store" size="16"></i>Profil Toko</span></a><a href="/admin_pengaturan.html" class="side-btn "><span class="side-btn-left"><i data-lucide="settings" size="16"></i>Pengaturan</span></a>
     <button type="button" class="side-btn" onclick="logoutMember()" style="color:var(--danger);margin-top:8px"><span class="side-btn-left"><i data-lucide="log-out" size="16"></i>Keluar</span></button>
   </aside>
   <main class="admin-main">
-    <div class="admin-mobile-tabs"><a href="/admin_event.html" class="chip ">Event</a><a href="/admin_katalog.html" class="chip ">Katalog</a><a href="/admin_keuangan.html" class="chip active">Keuangan</a><a href="/admin_anggota.html" class="chip ">Anggota</a><a href="/admin_role.html" class="chip ">Role</a><a href="/admin_profil_toko.html" class="chip ">Profil Toko</a><a href="/admin_pengaturan.html" class="chip ">Pengaturan</a></div>
+    <div class="admin-mobile-grid"><a href="/admin_dashboard.html" class="admin-tile "><i data-lucide="layout-dashboard" size="18"></i><span>Dashboard</span></a><a href="/admin_event.html" class="admin-tile "><i data-lucide="calendar" size="18"></i><span>Event</span></a><a href="/admin_katalog.html" class="admin-tile "><i data-lucide="package" size="18"></i><span>Katalog</span></a><a href="/admin_keuangan.html" class="admin-tile active"><i data-lucide="receipt" size="18"></i><span>Keuangan</span></a><a href="/admin_anggota.html" class="admin-tile "><i data-lucide="users" size="18"></i><span>Anggota</span></a><a href="/admin_role.html" class="admin-tile "><i data-lucide="key-round" size="18"></i><span>Role</span></a><a href="/admin_profil_toko.html" class="admin-tile "><i data-lucide="store" size="18"></i><span>Profil Toko</span></a><a href="/admin_pengaturan.html" class="admin-tile "><i data-lucide="settings" size="18"></i><span>Pengaturan</span></a></div>
     <div class="admin-head">
       <h1 style="font-size:1.35rem;font-weight:800">Keuangan</h1>
     </div>

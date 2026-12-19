@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4A322B">
+<link rel="icon" type="image/png" href="/logo-jastipin-tan.png?v=20261220">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/logo-jastipin-tan.png">
+<title>Dashboard Admin - Jastipin_Tan</title>
+<style>
+.container{max-width:1180px;margin:0 auto;padding:24px 16px 48px}
+@media(min-width:1024px){.container{padding:36px 24px 56px}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;box-shadow:0 6px 24px rgba(74,50,43,.06)}
+.hero{
+  background:linear-gradient(135deg,var(--text) 0%,#63433A 65%,var(--brand) 160%);
+  color:#FDF5F3;border-radius:22px;padding:24px 22px;margin-bottom:22px;
+  display:flex;flex-direction:column;gap:14px;
+}
+@media(min-width:900px){.hero{flex-direction:row;align-items:center;justify-content:space-between;padding:30px 32px}}
+.hero-tag{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.16);font-size:.74rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;width:fit-content}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px}
+.hero-btn{display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border-radius:999px;background:#fff;color:#4A322B;font-weight:700;font-size:.86rem;border:none;cursor:pointer}
+.hero-btn-ghost{background:rgba(255,255,255,.14);color:#FDF5F3;border:1px solid rgba(255,255,255,.3)}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.section-title{font-size:1.12rem;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px}
+.pill-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
+.chip{padding:6px 13px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:.8rem;font-weight:600;color:var(--muted);white-space:nowrap;cursor:pointer}
+.chip.active{background:var(--text);color:var(--bg);border-color:var(--text)}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field label{font-size:.8rem;color:var(--muted);font-weight:600}
+.input{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:12px;background:var(--bg);color:var(--text)}
+.input:focus{outline:none;border-color:var(--brand)}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.73rem;font-weight:600;background:rgba(232,122,144,.16);color:var(--text)}
+.badge-aktif{background:#dcfce7;color:#166534}.badge-nonaktif{background:#fee2e2;color:#991b1b}
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:1024px){.grid{grid-template-columns:repeat(3,1fr);gap:20px}}
+.cover{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:rgba(232,122,144,.16);margin-bottom:12px}
+.guide-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:16px}
+@media(min-width:900px){.guide-grid{grid-template-columns:repeat(3,1fr)}}
+
+.auth-wrap{max-width:440px;margin:42px auto 48px;padding:0 16px}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(232,122,144,.16);padding:5px;border-radius:14px;margin-bottom:18px}
+.auth-tab{padding:9px 12px;border:none;border-radius:10px;background:none;color:var(--muted);font-weight:700;cursor:pointer}
+.auth-tab.active{background:var(--surface);color:var(--text);box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.auth-row-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;font-size:.84rem;color:var(--muted)}
+.auth-check{display:inline-flex;align-items:center;gap:8px;cursor:pointer;color:var(--text);font-weight:500}
+.auth-check input{accent-color:var(--brand);width:16px;height:16px}
+
+.admin-shell{max-width:1240px;margin:18px auto 0;padding:0 16px 48px;display:block}
+@media(min-width:1024px){
+  .admin-shell{display:grid;grid-template-columns:255px 1fr;gap:22px;align-items:start;padding:0 24px 56px}
+}
+.admin-sidebar{display:none}
+@media(min-width:1024px){
+  .admin-sidebar{
+    display:flex;flex-direction:column;gap:4px;
+    background:var(--surface);border:1px solid var(--border);border-radius:20px;
+    padding:16px 12px;box-shadow:0 10px 30px rgba(74,50,43,.06);
+    position:sticky;top:92px;
+  }
+}
+.admin-mobile-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px}
+@media(min-width:1024px){.admin-mobile-tabs{display:none}}
+.side-group{font-size:.68rem;font-weight:800;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;padding:10px 12px 4px}
+.side-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 12px;border-radius:12px;border:none;background:none;
+  color:var(--muted);text-align:left;cursor:pointer;font-size:.88rem;font-weight:600;
+}
+.side-btn-left{display:flex;align-items:center;gap:10px}
+.side-btn.active,.side-btn:hover{background:var(--text);color:var(--bg)}
+.admin-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.event-cards{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:900px){.event-cards{grid-template-columns:repeat(2,1fr)}}
+.event-meta{margin-top:10px;border-top:1px solid var(--border);padding-top:10px;font-size:.85rem}
+.event-meta-row{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
+.event-meta-row span:first-child{color:var(--muted)}
+.event-meta-row span:last-child{font-weight:700}
+.kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:18px}
+.kpi-val{font-size:1.35rem;font-weight:800;margin-top:6px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th,td{padding:11px 14px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+th{background:var(--bg);color:var(--muted);font-weight:600}
+.msg{padding:10px 14px;border-radius:12px;font-size:.85rem;margin-bottom:12px;display:none}
+.msg.show{display:block}.msg-err{background:#fef2f2;color:var(--danger);border:1px solid #fecaca}.msg-ok{background:#f0fdf4;color:var(--ok);border:1px solid #bbf7d0}
+
+.admin-mobile-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+@media(max-width:460px){.admin-mobile-grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1024px){.admin-mobile-grid{display:none}}
+.admin-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 6px;border-radius:14px;background:var(--surface);border:1px solid var(--border);font-size:.74rem;font-weight:700;color:var(--muted);text-align:center}
+.admin-tile.active,.admin-tile:hover{background:var(--text);color:var(--bg);border-color:var(--text)}
+.admin-modal-backdrop{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.52);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px}
+.admin-modal{width:100%;max-width:620px;max-height:92vh;overflow-y:auto;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:22px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.form-grid-2{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:640px){.form-grid-2{grid-template-columns:1fr 1fr}}
+.check-box-inline{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid var(--border);border-radius:12px;background:var(--bg);font-weight:700;font-size:.88rem;cursor:pointer}
+.dash-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:18px}
+@media(min-width:900px){.dash-grid{grid-template-columns:repeat(4,1fr)}}
+.dash-nav-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:768px){.dash-nav-grid{grid-template-columns:repeat(3,1fr)}}
+.dash-card-link{display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:18px;background:var(--surface);border:1px solid var(--border);transition:transform .15s ease,border-color .15s ease}
+.dash-card-link:hover{transform:translateY(-2px);border-color:var(--brand)}
+</style></style>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/statusbar.js"></script>
+</head>
+<body>
+<script>renderStatusBar({mode:'admin',activeTab:'admin'});</script>
+<div class="admin-shell">
+  <aside class="admin-sidebar">
+    <div style="display:flex;align-items:center;gap:10px;padding:6px 8px 12px;border-bottom:1px solid var(--border)">
+      <span class="avatar-circle" id="admAvatar">JT</span>
+      <div style="font-weight:800;font-size:.92rem" data-store-name>Jastipin_Tan</div>
+    </div>
+    <div class="side-group">Kelola Admin</div>
+    <a href="/admin_dashboard.html" class="side-btn active"><span class="side-btn-left"><i data-lucide="layout-dashboard" size="16"></i>Dashboard</span></a><a href="/admin_event.html" class="side-btn "><span class="side-btn-left"><i data-lucide="calendar" size="16"></i>Event</span></a><a href="/admin_katalog.html" class="side-btn "><span class="side-btn-left"><i data-lucide="package" size="16"></i>Katalog</span></a><a href="/admin_keuangan.html" class="side-btn "><span class="side-btn-left"><i data-lucide="receipt" size="16"></i>Keuangan</span></a><a href="/admin_anggota.html" class="side-btn "><span class="side-btn-left"><i data-lucide="users" size="16"></i>Anggota</span></a><a href="/admin_role.html" class="side-btn "><span class="side-btn-left"><i data-lucide="key-round" size="16"></i>Role</span></a><a href="/admin_profil_toko.html" class="side-btn "><span class="side-btn-left"><i data-lucide="store" size="16"></i>Profil Toko</span></a><a href="/admin_pengaturan.html" class="side-btn "><span class="side-btn-left"><i data-lucide="settings" size="16"></i>Pengaturan</span></a>
+    <button type="button" class="side-btn" onclick="logoutMember()" style="color:var(--danger);margin-top:8px"><span class="side-btn-left"><i data-lucide="log-out" size="16"></i>Keluar</span></button>
+  </aside>
+  <main class="admin-main">
+    <div class="admin-mobile-grid"><a href="/admin_dashboard.html" class="admin-tile active"><i data-lucide="layout-dashboard" size="18"></i><span>Dashboard</span></a><a href="/admin_event.html" class="admin-tile "><i data-lucide="calendar" size="18"></i><span>Event</span></a><a href="/admin_katalog.html" class="admin-tile "><i data-lucide="package" size="18"></i><span>Katalog</span></a><a href="/admin_keuangan.html" class="admin-tile "><i data-lucide="receipt" size="18"></i><span>Keuangan</span></a><a href="/admin_anggota.html" class="admin-tile "><i data-lucide="users" size="18"></i><span>Anggota</span></a><a href="/admin_role.html" class="admin-tile "><i data-lucide="key-round" size="18"></i><span>Role</span></a><a href="/admin_profil_toko.html" class="admin-tile "><i data-lucide="store" size="18"></i><span>Profil Toko</span></a><a href="/admin_pengaturan.html" class="admin-tile "><i data-lucide="settings" size="18"></i><span>Pengaturan</span></a></div>
+    <div class="admin-head">
+      <h1 style="font-size:1.35rem;font-weight:800">Dashboard Admin</h1>
+    </div>
+    <div class="dash-grid">
+      <div class="card"><div style="font-size:.78rem;color:var(--muted)">Event Aktif</div><div class="kpi-val" id="kEventAktif">0</div></div>
+      <div class="card"><div style="font-size:.78rem;color:var(--muted)">Total Event</div><div class="kpi-val" id="kEventTotal">0</div></div>
+      <div class="card"><div style="font-size:.78rem;color:var(--muted)">Anggota Terdaftar</div><div class="kpi-val" id="kAnggota">0</div></div>
+      <div class="card"><div style="font-size:.78rem;color:var(--muted)">Paket Awal</div><div class="kpi-val">5 / event</div></div>
+    </div>
+    <div class="section-head"><h2 class="section-title"><i data-lucide="layout-grid" size="18"></i>Menu Utama Admin</h2></div>
+    <div class="dash-nav-grid">
+      <a href="/admin_event.html" class="dash-card-link">
+        <span class="badge badge-aktif" style="width:fit-content">Operasional</span>
+        <div style="font-weight:800;font-size:1rem">Kelola Event</div>
+        <div style="font-size:.82rem;color:var(--muted)">Buat event baru via modal + Event, atur jadwal &amp; status.</div>
+      </a>
+      <a href="/admin_katalog.html" class="dash-card-link">
+        <span class="badge" style="width:fit-content">Produk</span>
+        <div style="font-weight:800;font-size:1rem">Kelola Katalog</div>
+        <div style="font-size:.82rem;color:var(--muted)">Atur barang titipan, foto, harga jual, dan stok.</div>
+      </a>
+      <a href="/admin_keuangan.html" class="dash-card-link">
+        <span class="badge" style="width:fit-content">Laporan</span>
+        <div style="font-weight:800;font-size:1rem">Keuangan</div>
+        <div style="font-size:.82rem;color:var(--muted)">Pantau omzet lunas, DP member, dan tagihan.</div>
+      </a>
+      <a href="/admin_anggota.html" class="dash-card-link">
+        <span class="badge" style="width:fit-content">Member</span>
+        <div style="font-weight:800;font-size:1rem">Anggota</div>
+        <div style="font-size:.82rem;color:var(--muted)">Kelola data anggota, kontak, dan status akun.</div>
+      </a>
+      <a href="/admin_role.html" class="dash-card-link">
+        <span class="badge" style="width:fit-content">Akses</span>
+        <div style="font-weight:800;font-size:1rem">Role</div>
+        <div style="font-size:.82rem;color:var(--muted)">Atur hak akses admin, reseller, dan pembeli.</div>
+      </a>
+      <a href="/admin_profil_toko.html" class="dash-card-link">
+        <span class="badge" style="width:fit-content">Branding</span>
+        <div style="font-weight:800;font-size:1rem">Profil Toko</div>
+        <div style="font-size:.82rem;color:var(--muted)">Ubah nama toko, warna tema, dan logo.</div>
+      </a>
+    </div>
+  </main>
+</div>
+<script>
+let me=null;
+(async function(){
+  lucide.createIcons();
+  await loadStoreProfile();
+  const member=getMemberSession();
+  if(!member||!window.RBAC.isAdminRole(member.role)){location.href='/';return;}
+  me=member;
+  admAvatar.textContent=getInitials(member);
+  if(window.initAdminPage)await window.initAdminPage();
+})();
+window.initAdminPage=async function(){
+  const[{data:ev},{data:ag}]=await Promise.all([
+    window.sb.from('event').select('id_event,status'),
+    window.sb.from('anggota').select('id_anggota')
+  ]);
+  const events=ev||[];
+  kEventTotal.textContent=events.length;
+  kEventAktif.textContent=events.filter(x=>x.status==='aktif').length;
+  kAnggota.textContent=(ag||[]).length;
+};
+</script>
+</body>
+</html>
