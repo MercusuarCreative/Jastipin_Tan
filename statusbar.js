@@ -103,19 +103,24 @@
 
     .jt-bottom-nav{
       position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:45;
-      max-width:460px;margin:0 auto;
-      display:grid;grid-template-columns:repeat(3,1fr);gap:4px;
+      max-width:480px;margin:0 auto;
+      display:grid;grid-template-columns:repeat(4,1fr);gap:2px;
       background:var(--surface);border:1px solid var(--border);border-radius:999px;
-      box-shadow:0 14px 36px rgba(74,50,43,.16);padding:6px 10px;
+      box-shadow:0 14px 36px rgba(74,50,43,.16);padding:6px 8px;
     }
-    .jt-bottom-nav.has-admin{grid-template-columns:repeat(4,1fr)}
+    .jt-bottom-nav.has-admin{grid-template-columns:repeat(5,1fr)}
     @media(min-width:1024px){.jt-bottom-nav{display:none}}
     .jt-tab-btn{
       display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-      padding:6px 4px;border-radius:999px;border:none;background:none;
-      color:var(--muted);font-size:.66rem;font-weight:600;cursor:pointer;
+      padding:6px 2px;border-radius:999px;border:none;background:none;
+      color:var(--muted);font-size:.63rem;font-weight:600;cursor:pointer;
     }
     .jt-tab-btn.active,.jt-tab-btn:hover{color:var(--text);background:rgba(232,122,144,.16)}
+    .jt-bottom-initials{
+      display:inline-flex;align-items:center;justify-content:center;
+      width:20px;height:20px;border-radius:999px;
+      background:var(--text);color:var(--bg);font-size:.58rem;font-weight:800;
+    }
     .has-bottom-nav main,.has-bottom-nav .admin-shell{padding-bottom:96px}
 
     .jt-modal-backdrop{
@@ -406,7 +411,7 @@
           <button class="btn" onclick="document.getElementById('jtAccountSheet').remove()">Tutup</button>
         </div>
         ${member?`
-          ${canAdmin?`<a class="account-item" href="/admin"><span>Panel Admin</span><i data-lucide="shield" size="16"></i></a>`:''}
+          ${canAdmin?`<a class="account-item" href="/admin_event.html"><span>Kelola Admin</span><i data-lucide="shield" size="16"></i></a>`:''}
           <button class="account-item" onclick="toggleTheme()"><span>Ganti Darkmode</span><i data-lucide="moon" size="16"></i></button>
           <button class="account-item" onclick="logoutMember()" style="color:var(--danger)"><span>Keluar</span><i data-lucide="log-out" size="16"></i></button>
         `:`
@@ -445,14 +450,13 @@
       ? `<a href="/" class="brand-pill"><span data-store-name>Jastipin_Tan</span></a>`
       : `<a href="/" class="brand-pill"><img data-store-logo src="${DEFAULT_LOGO}" alt="Logo" class="brand-logo"><span data-store-name>Jastipin_Tan</span></a>`;
 
-    // Topbar desktop: sama di halaman utama maupun admin
     const navLinksHtml = `
       <nav class="jt-nav-links">
         <a href="/" class="jt-nav-link ${mode==='app'&&activeTab==='home'?'active':''}">Beranda</a>
         <a href="/#eventSection" class="jt-nav-link">Event</a>
-        ${canAdmin?`<a href="/admin" class="jt-nav-link ${mode==='admin'?'active':''}">Admin</a>`:''}
         <a href="/#katalogSection" class="jt-nav-link">Katalog</a>
         <a href="/#faqSection" class="jt-nav-link">FAQ</a>
+        ${canAdmin?`<a href="/admin_event.html" class="jt-nav-link ${mode==='admin'?'active':''}">Admin</a>`:''}
       </nav>
     `;
 
@@ -497,28 +501,27 @@
     `;
     document.body.prepend(bar);
 
-    // Bottom bar di apps: selalu ada Home, Event, Admin (untuk role 0,1,2), Akun
     if(mode==='app' || mode==='admin'){
       document.body.classList.add('has-bottom-nav');
-      const items = canAdmin
-        ? [
-            {id:'home',label:'Home',icon:'home',action:"location.href='/'"},
-            {id:'event',label:'Event',icon:'calendar',action:mode==='admin'?"tab('event')":"scrollToSection('eventSection')"},
-            {id:'admin',label:'Admin',icon:'shield',action:mode==='admin'?"tab('ringkasan')":"location.href='/admin'"},
-            {id:'akun',label:'Akun',icon:'user',action:"openAccountMenu()"}
-          ]
-        : [
-            {id:'home',label:'Home',icon:'home',action:"location.href='/'"},
-            {id:'event',label:'Event',icon:'calendar',action:"scrollToSection('eventSection')"},
-            {id:'akun',label:'Akun',icon:'user',action:member?"openAccountMenu()":"openAuthModal('login')"}
-          ];
+      const akunIcon = member
+        ? `<span class="jt-bottom-initials">${window.getInitials(member)}</span>`
+        : `<i data-lucide="user" size="17"></i>`;
+      const items = [
+        {id:'home',label:'Home',icon:'<i data-lucide="home" size="17"></i>',action:"location.href='/'"},
+        {id:'event',label:'Event',icon:'<i data-lucide="calendar" size="17"></i>',action:"scrollToSection('eventSection')"},
+        {id:'katalog',label:'Katalog',icon:'<i data-lucide="shopping-bag" size="17"></i>',action:"scrollToSection('katalogSection')"}
+      ];
+      if(canAdmin){
+        items.push({id:'admin',label:'Admin',icon:'<i data-lucide="shield" size="17"></i>',action:"location.href='/admin_event.html'"});
+      }
+      items.push({id:'akun',label:'Akun',icon:akunIcon,action:member?"openAccountMenu()":"openAuthModal('login')"});
 
       const nav=document.createElement('nav');
       nav.id='jtBottomNav';
       nav.className='jt-bottom-nav'+(canAdmin?' has-admin':'');
       nav.innerHTML=items.map(it=>`
         <button type="button" data-bottom-tab="${it.id}" class="jt-tab-btn ${activeTab===it.id?'active':''}" onclick="${it.action}">
-          <i data-lucide="${it.icon}" size="17"></i>
+          ${it.icon}
           <span>${it.label}</span>
         </button>
       `).join('');

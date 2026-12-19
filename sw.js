@@ -1,17 +1,18 @@
-const CACHE_NAME='jastipin-tan-v16';
-const ASSETS=['/','/login','/login.html','/admin','/admin.html','/statusbar.js','/manifest.json','/logo-jastipin-tan.png'];
+const CACHE_NAME='jastipin-tan-v19';
+const ASSETS=[
+  '/','/index.html','/login.html','/admin_event.html','/admin_katalog.html',
+  '/admin_keuangan.html','/admin_anggota.html','/admin_role.html',
+  '/admin_profil_toko.html','/admin_pengaturan.html','/statusbar.js',
+  '/manifest.json','/logo-jastipin-tan.png'
+];
 
 self.addEventListener('install',e=>{
-  e.waitUntil(
-    caches.open(CACHE_NAME).then(c=>c.addAll(ASSETS)).catch(()=>{})
-  );
+  e.waitUntil(caches.open(CACHE_NAME).then(c=>c.addAll(ASSETS)).catch(()=>{}));
   self.skipWaiting();
 });
 
 self.addEventListener('activate',e=>{
-  e.waitUntil(
-    caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE_NAME).map(k=>caches.delete(k))))
-  );
+  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE_NAME).map(k=>caches.delete(k)))));
   self.clients.claim();
 });
 

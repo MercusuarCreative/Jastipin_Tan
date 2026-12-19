@@ -5,6 +5,10 @@
     {
       "source": "/register",
       "destination": "/login.html?mode=register"
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin_event.html"
     }
   ],
   "headers": [

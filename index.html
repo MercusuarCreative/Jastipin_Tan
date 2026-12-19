@@ -25,7 +25,7 @@
 .section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 .section-title{font-size:1.12rem;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px}
 .pill-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
-.chip{padding:6px 13px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:.8rem;font-weight:600;color:var(--muted);white-space:nowrap}
+.chip{padding:6px 13px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:.8rem;font-weight:600;color:var(--muted);white-space:nowrap;cursor:pointer}
 .chip.active{background:var(--text);color:var(--bg);border-color:var(--text)}
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
 .field label{font-size:.8rem;color:var(--muted);font-weight:600}
@@ -70,15 +70,15 @@
 }
 .side-btn-left{display:flex;align-items:center;gap:10px}
 .side-btn.active,.side-btn:hover{background:var(--text);color:var(--bg)}
-.side-count{font-size:.72rem;padding:1px 7px;border-radius:999px;background:rgba(232,122,144,.2);color:var(--brand)}
 .admin-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.event-cards{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:900px){.event-cards{grid-template-columns:repeat(2,1fr)}}
+.event-meta{margin-top:10px;border-top:1px solid var(--border);padding-top:10px;font-size:.85rem}
+.event-meta-row{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
+.event-meta-row span:first-child{color:var(--muted)}
+.event-meta-row span:last-child{font-weight:700}
 .kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:18px}
-@media(min-width:1024px){.kpi-grid{grid-template-columns:repeat(4,1fr)}}
 .kpi-val{font-size:1.35rem;font-weight:800;margin-top:6px}
-.mod-grid{display:grid;grid-template-columns:1fr;gap:14px}
-@media(min-width:900px){.mod-grid{grid-template-columns:repeat(2,1fr)}}
-.mod-card{cursor:pointer;transition:.16s ease}
-.mod-card:hover{border-color:var(--brand);transform:translateY(-2px)}
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:.86rem}
 th,td{padding:11px 14px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
