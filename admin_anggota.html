@@ -648,16 +648,17 @@
       </div>
       <div class="form-grid-2">
         <div class="field"><label>Jenis Kelamin</label>
-          <select id="fJk" class="input">
+          <select id="fJk" class="input caps-select">
             <option value="">-</option>
-            <option value="L">Laki-laki</option>
-            <option value="P">Perempuan</option>
+            <option value="L">LAKI-LAKI</option>
+            <option value="P">PEREMPUAN</option>
           </select>
         </div>
         <div class="field"><label>Tanggal Lahir</label><input type="date" id="fLahir" class="input" onchange="syncDefaultPasswordFromBirth()"></div>
       </div>
-      <div class="field"><label>Alamat</label><input type="text" id="fAlamat" class="input" placeholder="Contoh: Jastip Bali"></div>
-      <div class="field"><label>Password <span id="passHint" style="font-weight:400">(otomatis DDMMYY dari tanggal lahir jika dikosongkan)</span></label><input type="text" id="fPass" class="input" minlength="4" placeholder="DDMMYY"></div>
+      <div class="field"><label>Alamat</label><input type="text" id="fAlamat" class="input" placeholder=""></div>
+      <div class="field"><label>Koordinat</label><input type="text" id="fKoordinat" class="input" placeholder=""></div>
+      <div class="field"><label>Password</label><input type="text" id="fPass" class="input" minlength="4" placeholder=""></div>
       <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px">
         <button type="button" class="btn" style="padding:10px 18px" onclick="closeAnggotaModal()">Batal</button>
         <button type="submit" class="portal-btn" style="padding:10px 20px">Simpan</button>
@@ -727,8 +728,8 @@
 
   function formatGender(jk) {
     const v = String(jk || '').trim().toUpperCase();
-    if (v === 'L' || v === 'LAKI-LAKI' || v === 'LAKI LAKI') return 'Laki-laki';
-    if (v === 'P' || v === 'PEREMPUAN') return 'Perempuan';
+    if (v === 'L' || v === 'LAKI-LAKI' || v === 'LAKI LAKI') return 'LAKI-LAKI';
+    if (v === 'P' || v === 'PEREMPUAN') return 'PEREMPUAN';
     return '-';
   }
 
@@ -743,8 +744,8 @@
 
   function syncDefaultPasswordFromBirth() {
     if (editMode.value === '1') return;
-    const pass = birthToDDMMYY(fLahir.value);
-    if (pass && !fPass.dataset.manualEdited) {
+    const pass = birthToDDMMYY(fLahir.value) || '123456';
+    if (!fPass.dataset.manualEdited) {
       fPass.value = pass;
     }
   }
@@ -1014,13 +1015,13 @@
   function openAnggotaModal() {
     editMode.value = '0';
     anggotaModalTitle.textContent = 'Tambah Anggota';
-    passHint.textContent = '(otomatis DDMMYY dari tanggal lahir jika dikosongkan)';
     fAnggota.reset();
     fPass.dataset.manualEdited = '';
     fId.readOnly = true;
     fId.value = toUpperSafe(nextAnggotaId());
     fStatus.value = 'aktif';
     fJoin.value = new Date().toISOString().slice(0, 10);
+    fPass.value = birthToDDMMYY(fLahir.value) || '123456';
     fPass.required = false;
     bindTitleCaseInputs();
     anggotaModal.classList.remove('hidden');
@@ -1032,7 +1033,6 @@
     if (!a) return;
     editMode.value = '1';
     anggotaModalTitle.textContent = 'Edit Anggota';
-    passHint.textContent = '(kosongkan jika tidak diubah)';
     fPass.dataset.manualEdited = '';
     fId.readOnly = true;
     fId.value = a.id_anggota;
@@ -1046,7 +1046,9 @@
     fJk.value = (a.jeniskelamin || '').toUpperCase();
     fLahir.value = (a.tanggal_lahir || '').slice(0, 10);
     fAlamat.value = a.alamat ? toTitleCase(a.alamat) : '';
+    fKoordinat.value = a.koordinat || '';
     fPass.value = '';
+    fPass.value = birthToDDMMYY(fLahir.value) || '123456';
     fPass.required = false;
     bindTitleCaseInputs();
     anggotaModal.classList.remove('hidden');
@@ -1061,13 +1063,14 @@
     e.preventDefault();
     const isEdit = editMode.value === '1';
     const rawPass = fPass.value.trim();
-    const defaultPass = birthToDDMMYY(fLahir.value);
+    const defaultPass = birthToDDMMYY(fLahir.value) || '123456';
     const finalPass = rawPass || (!isEdit ? defaultPass : '');
 
     const payload = {
       id_anggota: toUpperSafe(fId.value),
       nama_anggota: toTitleCase(fNama.value),
       alamat: fAlamat.value.trim() ? toTitleCase(fAlamat.value) : null,
+      koordinat: fKoordinat.value.trim() || null,
       hp: fHp.value.trim() || null,
       email: toLowerSafe(fEmail.value) || null,
       jeniskelamin: fJk.value || null,
@@ -1125,6 +1128,7 @@
       <div class="detail-row"><span>Jenis Kelamin</span><span>${escapeHtml(formatGender(a.jeniskelamin))}</span></div>
       <div class="detail-row"><span>Tanggal Lahir</span><span>${escapeHtml((a.tanggal_lahir || '').slice(0, 10) || '-')}</span></div>
       <div class="detail-row"><span>Alamat</span><span>${escapeHtml(a.alamat ? toTitleCase(a.alamat) : '-')}</span></div>
+      <div class="detail-row"><span>Koordinat</span><span>${escapeHtml(a.koordinat || '-')}</span></div>
       <div class="detail-row"><span>Role</span><span>${escapeHtml(formatRoleName(a.role))}</span></div>
       <div class="detail-row"><span>Status Akun</span><span class="badge ${statusBadgeClass(st)}">${escapeHtml(st)}</span></div>
       <div class="detail-row"><span>Username</span><span>@${escapeHtml(a.username || '-')}</span></div>
@@ -1155,6 +1159,7 @@
           <tr><td>Email</td><td>${escapeHtml(a.email || '-')}</td></tr>
           <tr><td>Jenis Kelamin</td><td>${escapeHtml(formatGender(a.jeniskelamin))}</td></tr>
           <tr><td>Alamat</td><td>${escapeHtml(a.alamat ? toTitleCase(a.alamat) : '-')}</td></tr>
+          <tr><td>Koordinat</td><td>${escapeHtml(a.koordinat || '-')}</td></tr>
           <tr><td>Role</td><td>${escapeHtml(formatRoleName(a.role))}</td></tr>
           <tr><td>Status</td><td>${escapeHtml(normalizeStatus(a.status_akun).toUpperCase())}</td></tr>
           <tr><td>Tanggal Join</td><td>${escapeHtml((a.tanggal_join || '').slice(0, 10) || '-')}</td></tr>
