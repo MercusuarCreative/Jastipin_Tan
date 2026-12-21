@@ -787,17 +787,44 @@
     return raw || 'Jastipin_Tan';
   }
 
-  function nextAnggotaId() {
-    const prefix = getStorePrefix() + '-';
+  function extractTrailingNumber(idStr) {
+    const m = String(idStr || '').trim().match(/(\d+)\s*$/);
+    if (!m) return 0;
+    const n = parseInt(m[1], 10);
+    return Number.isNaN(n) ? 0 : n;
+  }
+
+  function nextAnggotaId(rows = allAnggota) {
+    const prefix = getStorePrefix().toUpperCase() + '-';
+    const usedNums = new Set();
     let maxNum = 0;
-    allAnggota.forEach((a) => {
-      const s = String(a.id_anggota || '');
-      if (s.startsWith(prefix)) {
-        const n = parseInt(s.slice(prefix.length), 10);
-        if (!Number.isNaN(n) && n > maxNum) maxNum = n;
+
+    (rows || []).forEach((a) => {
+      const rawId = String(a.id_anggota || '').trim().toUpperCase();
+      if (!rawId) return;
+      const n = extractTrailingNumber(rawId);
+      if (n > 0) {
+        if (rawId.startsWith(prefix)) usedNums.add(n);
+        if (n > maxNum) maxNum = n;
       }
     });
-    return prefix + String(maxNum + 1).padStart(4, '0');
+
+    let candidate = maxNum + 1;
+    while (usedNums.has(candidate)) candidate += 1;
+    return prefix + String(candidate).padStart(4, '0');
+  }
+
+  async function isAnggotaIdExists(idAnggota) {
+    const target = toUpperSafe(idAnggota);
+    if (!target) return false;
+    if (allAnggota.some((a) => toUpperSafe(a.id_anggota) === target)) return true;
+    const { data, error } = await window.sb
+      .from('anggota')
+      .select('id_anggota')
+      .ilike('id_anggota', target)
+      .limit(1);
+    if (error) return false;
+    return Array.isArray(data) && data.length > 0;
   }
 
   async function loadRoles() {
@@ -1012,13 +1039,14 @@
     fAlamat.onblur = () => { fAlamat.value = toTitleCase(fAlamat.value); };
   }
 
-  function openAnggotaModal() {
+  async function openAnggotaModal() {
     editMode.value = '0';
     anggotaModalTitle.textContent = 'Tambah Anggota';
     fAnggota.reset();
     fPass.dataset.manualEdited = '';
     fId.readOnly = true;
-    fId.value = toUpperSafe(nextAnggotaId());
+    await loadAnggota();
+    fId.value = toUpperSafe(nextAnggotaId(allAnggota));
     fStatus.value = 'aktif';
     fJoin.value = new Date().toISOString().slice(0, 10);
     fPass.value = birthToDDMMYY(fLahir.value) || '123456';
@@ -1091,7 +1119,26 @@
       res = await window.sb.from('anggota').update(payload).eq('id_anggota', payload.id_anggota);
     } else {
       if (!finalPass) return alert('Isi password atau tanggal lahir (DDMMYY) untuk password default.');
+      await loadAnggota();
+      if (await isAnggotaIdExists(payload.id_anggota)) {
+        const prefix = getStorePrefix().toUpperCase() + '-';
+        let candidateNum = extractTrailingNumber(payload.id_anggota) + 1;
+        let nextId = prefix + String(candidateNum).padStart(4, '0');
+        while (await isAnggotaIdExists(nextId)) {
+          candidateNum += 1;
+          nextId = prefix + String(candidateNum).padStart(4, '0');
+        }
+        payload.id_anggota = nextId;
+        fId.value = nextId;
+      }
       res = await window.sb.from('anggota').insert(payload);
+      if (res.error && (res.error.code === '23505' || /duplicate|unique/i.test(res.error.message || ''))) {
+        await loadAnggota();
+        const retryId = nextAnggotaId(allAnggota);
+        payload.id_anggota = retryId;
+        fId.value = retryId;
+        res = await window.sb.from('anggota').insert(payload);
+      }
     }
 
     if (res.error) return alert(res.error.message);

@@ -18,15 +18,15 @@
 
   .container {
     width: 100%;
-    max-width: 1380px;
-    margin: 0 auto;
+    max-width: none;
+    margin: 0;
     padding: 18px 14px 96px;
     box-sizing: border-box;
   }
 
   @media (min-width: 1024px) {
     .container {
-      padding: 28px 32px 64px;
+      padding: 26px 28px 64px;
     }
   }
 
@@ -229,7 +229,7 @@
     word-break: break-word;
   }
 
-  /* Detail Mode - Unified Card */
+  /* Detail Mode - Full Frame Unified Card */
   .detail-card {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -241,7 +241,7 @@
 
   @media (min-width: 1024px) {
     .detail-card {
-      padding: 26px 28px;
+      padding: 26px 30px;
     }
   }
 
@@ -249,7 +249,7 @@
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 12px;
+    gap: 14px;
   }
 
   .detail-title {
@@ -262,7 +262,7 @@
 
   @media (min-width: 1024px) {
     .detail-title {
-      font-size: 1.75rem;
+      font-size: 1.8rem;
     }
   }
 
@@ -272,46 +272,37 @@
     font-size: 0.92rem;
   }
 
-  .card-action-bar {
+  /* Separate circle icon buttons (no text labels) */
+  .circle-actions {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     margin-top: 12px;
-    padding: 6px 10px;
-    border-radius: 999px;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    width: fit-content;
   }
 
-  .action-pill-btn {
+  .circle-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    border: none;
-    background: transparent;
-    color: var(--text);
-    font-size: 0.8rem;
-    font-weight: 700;
-    padding: 4px 8px;
-    border-radius: 999px;
+    justify-content: center;
     cursor: pointer;
-    transition: background 0.14s ease, color 0.14s ease;
+    transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.12s ease;
   }
 
-  .action-pill-btn:hover {
-    background: rgba(74, 50, 43, 0.08);
+  .circle-btn:hover {
+    border-color: var(--brand);
+    transform: translateY(-1px);
   }
 
-  .action-pill-btn.active {
+  .circle-btn.active {
     background: var(--text);
     color: var(--bg);
-  }
-
-  .action-sep {
-    width: 1px;
-    height: 16px;
-    background: var(--border);
+    border-color: var(--text);
   }
 
   .detail-schedule-grid {
@@ -335,10 +326,7 @@
     padding: 12px 14px;
   }
 
-  .schedule-box.close-po-mobile-full {
-    grid-column: 1 / -1;
-  }
-
+  .schedule-box.close-po-mobile-full,
   .schedule-box.ready-mobile-full {
     grid-column: 1 / -1;
   }
@@ -494,7 +482,7 @@
 <div id="miniToast" class="toast-mini hidden"></div>
 
 <script>
-const CACHE_KEY = 'jastipin_events_cache_v2';
+const CACHE_KEY = 'jastipin_events_cache_v3';
 const CACHE_TTL = 1000 * 60 * 5;
 const NOTIF_KEY = 'jastipin_event_notif_v1';
 const WISH_KEY  = 'jastipin_event_wishlist_v1';
@@ -763,15 +751,12 @@ async function renderEventDetail(eventId) {
           <div style="min-width:0">
             <h1 class="detail-title">${esc(ev.nama_event || '-')}</h1>
             ${ev.deskripsi ? `<p class="detail-sub">${esc(ev.deskripsi)}</p>` : ''}
-            <div class="card-action-bar">
-              <button type="button" id="btnWish" class="action-pill-btn ${isWish ? 'active' : ''}" onclick="onToggleWish('${esc(eventId)}')" aria-label="Wishlist event">
-                <i data-lucide="heart" size="15"></i>
-                <span>Wishlist</span>
+            <div class="circle-actions">
+              <button type="button" id="btnWish" class="circle-btn ${isWish ? 'active' : ''}" onclick="onToggleWish('${esc(eventId)}')" aria-label="Wishlist" title="Wishlist">
+                <i data-lucide="heart" size="17"></i>
               </button>
-              <span class="action-sep"></span>
-              <button type="button" id="btnNotif" class="action-pill-btn ${isNotif ? 'active' : ''}" onclick="onToggleNotif('${esc(eventId)}')" aria-label="Notifikasi event">
-                <i data-lucide="bell" size="15"></i>
-                <span>Notif</span>
+              <button type="button" id="btnNotif" class="circle-btn ${isNotif ? 'active' : ''}" onclick="onToggleNotif('${esc(eventId)}')" aria-label="Notifikasi" title="Notifikasi">
+                <i data-lucide="bell" size="17"></i>
               </button>
             </div>
           </div>
