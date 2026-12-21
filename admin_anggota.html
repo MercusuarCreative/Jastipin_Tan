@@ -173,9 +173,7 @@
     </div>
 
     <div id="memberCards" class="member-grid"><div class="card" style="color:var(--muted)">Memuat...</div></div>
-<div id="memberTable">Memuat...</div>
-    </div>
-  </main>
+</main>
 </div>
 
 <!-- Modal Form Tambah / Edit Anggota -->
@@ -393,7 +391,7 @@ function renderAnggota(){
           <div style="font-size:.76rem;font-weight:700;color:var(--muted)">${a.id_anggota}</div>
           <h3 style="font-size:1.02rem;font-weight:800">${a.nama_anggota||'-'}</h3>
         </div>
-        <span class="badge ${statusBadgeClass(a.status_akun)}"><i data-lucide="circle" size="9" style="fill:currentColor;margin-right:5px"></i>${toUpperSafe(a.status_akun)||'AKTIF'}</span>
+        <span class="badge ${a.status_akun==='aktif'?'badge-aktif':'badge-nonaktif'}">${a.status_akun||'aktif'}</span>
       </div>
       <div class="member-meta">
         <span>Role: <strong>${formatRoleLabel(a.role)}</strong></span>
@@ -500,7 +498,7 @@ function openDetail(id){
     <div class="detail-row"><span>Tanggal Lahir</span><span>${(a.tanggal_lahir||'').slice(0,10)||'-'}</span></div>
     <div class="detail-row"><span>Alamat</span><span>${a.alamat||'-'}</span></div>
     <div class="detail-row"><span>Role</span><span>${formatRoleLabel(a.role)}</span></div>
-    <div class="detail-row"><span>Status Akun</span><span class="badge ${statusBadgeClass(a.status_akun)}"><i data-lucide="circle" size="9" style="fill:currentColor;margin-right:5px"></i>${toUpperSafe(a.status_akun)||'AKTIF'}</span></div>
+    <div class="detail-row"><span>Status Akun</span><span class="badge ${statusBadgeClass(a.status_akun)}">${toUpperSafe(a.status_akun)||'AKTIF'}</span></div>
     <div class="detail-row"><span>Username</span><span>@${a.username||'-'}</span></div>
     <div class="detail-row"><span>Tanggal Join</span><span>${(a.tanggal_join||'').slice(0,10)||'-'}</span></div>
     <div class="detail-row"><span>Created By</span><span>${a.created_by||'-'}</span></div>

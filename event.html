@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4A322B">
+<link rel="icon" type="image/png" href="/logo-jastipin-tan.png?v=20261220">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/logo-jastipin-tan.png">
+<title>Event - Jastipin_Tan</title>
+<style>
+.container{max-width:1180px;margin:0 auto;padding:24px 16px 64px}
+@media(min-width:1024px){.container{padding:32px 24px 64px}}
+.page-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.page-title{font-size:1.35rem;font-weight:800;color:var(--text)}
+.pill-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:16px}
+.chip{padding:7px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:.8rem;font-weight:700;color:var(--muted);white-space:nowrap;cursor:pointer}
+.chip.active{background:var(--text);color:var(--bg);border-color:var(--text)}
+.search-wrap{position:relative;max-width:420px;width:100%;margin-bottom:16px}
+.input{width:100%;padding:10px 36px 10px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font-size:.9rem}
+.input:focus{outline:none;border-color:var(--brand)}
+.clear-x{
+  position:absolute;right:8px;top:50%;transform:translateY(-50%);
+  border:none;background:none;color:var(--muted);cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;padding:4px;border-radius:999px;
+}
+.clear-x:hover{color:var(--text);background:rgba(74,50,43,.08)}
+
+/* Viewcard Grid */
+.event-grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:700px){.event-grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1100px){.event-grid{grid-template-columns:repeat(3,1fr);gap:18px}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:18px;box-shadow:0 6px 24px rgba(74,50,43,.06);display:flex;flex-direction:column;gap:12px;transition:transform .14s ease,border-color .14s ease}
+.card:hover{transform:translateY(-2px);border-color:var(--brand)}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.card-title{font-size:1.05rem;font-weight:800;color:var(--text);line-height:1.3}
+.card-id{font-size:.73rem;font-weight:700;color:var(--muted);margin-bottom:2px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.7rem;font-weight:800;letter-spacing:.03em;white-space:nowrap}
+.badge-aktif{background:#dcfce7;color:#166534}
+.badge-selesai{background:#fee2e2;color:#991b1b}
+.badge-draft{background:#fef9c3;color:#854d0e}
+.event-meta{border-top:1px solid var(--border);padding-top:10px;font-size:.84rem;display:flex;flex-direction:column;gap:6px}
+.event-meta-row{display:flex;justify-content:space-between;gap:12px}
+.event-meta-row span:first-child{color:var(--muted);flex-shrink:0}
+.event-meta-row span:last-child{font-weight:700;color:var(--text);text-align:right;word-break:break-word}
+.empty-state{grid-column:1/-1;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:28px 18px;text-align:center;color:var(--muted);font-size:.9rem}
+</style>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/statusbar.js"></script>
+</head>
+<body>
+<script>renderStatusBar({mode:'public',activeTab:'event'});</script>
+
+<main class="container">
+  <div class="page-head">
+    <h1 class="page-title">Event</h1>
+  </div>
+
+  <div class="search-wrap">
+    <input type="text" id="qEvent" class="input" placeholder="Cari nama event, lokasi, atau periode..." oninput="toggleClear();renderEvents()">
+    <button type="button" id="clrEvent" class="clear-x hidden" onclick="clearSearch()" aria-label="Hapus pencarian">
+      <i data-lucide="x" size="15"></i>
+    </button>
+  </div>
+
+  <div class="pill-row">
+    <button type="button" class="chip active" onclick="setFilter('aktif',this)">AKTIF</button>
+    <button type="button" class="chip" onclick="setFilter('semua',this)">SEMUA</button>
+    <button type="button" class="chip" onclick="setFilter('selesai',this)">SELESAI</button>
+  </div>
+
+  <section id="eventGrid" class="event-grid">
+    <div class="empty-state">Memuat event...</div>
+  </section>
+</main>
+
+<script>
+let allEvents = [];
+let curFilter = 'aktif';
+
+(async function(){
+  lucide.createIcons();
+  await loadStoreProfile();
+  await loadPublicEvents();
+})();
+
+function toUpperSafe(str){
+  return String(str||'').trim().toUpperCase();
+}
+
+function statusBadgeClass(st){
+  const s = toUpperSafe(st);
+  if(s === 'AKTIF') return 'badge-aktif';
+  if(s === 'SELESAI' || s === 'NONAKTIF' || s === 'NON AKTIF' || s === 'TUTUP') return 'badge-selesai';
+  return 'badge-draft';
+}
+
+function toggleClear(){
+  const v = document.getElementById('qEvent').value.trim();
+  document.getElementById('clrEvent').classList.toggle('hidden', !v);
+}
+
+function clearSearch(){
+  document.getElementById('qEvent').value = '';
+  document.getElementById('clrEvent').classList.add('hidden');
+  renderEvents();
+}
+
+function setFilter(f, btn){
+  curFilter = f;
+  document.querySelectorAll('.pill-row .chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  renderEvents();
+}
+
+async function loadPublicEvents(){
+  const grid = document.getElementById('eventGrid');
+  const { data, error } = await window.sb
+    .from('event')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if(error){
+    grid.innerHTML = `<div class="empty-state" style="color:var(--danger)">Gagal memuat event: ${error.message}</div>`;
+    return;
+  }
+  allEvents = data || [];
+  renderEvents();
+}
+
+function renderEvents(){
+  const grid = document.getElementById('eventGrid');
+  const q = (document.getElementById('qEvent').value || '').toLowerCase().trim();
+
+  const rows = allEvents.filter(x => {
+    const st = String(x.status || 'aktif').toLowerCase();
+    if(curFilter !== 'semua' && st !== curFilter) return false;
+    if(!q) return true;
+    return [x.id_event, x.nama_event, x.deskripsi, x.cover_url, x.status]
+      .some(v => String(v || '').toLowerCase().includes(q));
+  });
+
+  if(!rows.length){
+    grid.innerHTML = '<div class="empty-state">Belum ada event yang tersedia.</div>';
+    return;
+  }
+
+  grid.innerHTML = rows.map(x => `
+    <article class="card">
+      <div class="card-top">
+        <div>
+          <div class="card-id">${toUpperSafe(x.id_event)}</div>
+          <h2 class="card-title">${x.nama_event || '-'}</h2>
+        </div>
+        <span class="badge ${statusBadgeClass(x.status)}">${toUpperSafe(x.status || 'AKTIF')}</span>
+      </div>
+      <div class="event-meta">
+        <div class="event-meta-row">
+          <span>Periode / Info</span>
+          <span>${x.deskripsi || '-'}</span>
+        </div>
+        <div class="event-meta-row">
+          <span>Lokasi</span>
+          <span>${x.cover_url || '-'}</span>
+        </div>
+      </div>
+    </article>
+  `).join('');
+
+  lucide.createIcons();
+}
+</script>
+</body>
+</html>
