@@ -18,15 +18,15 @@
 
   .container {
     width: 100%;
-    max-width: none;
-    margin: 0;
+    max-width: 1380px;
+    margin: 0 auto;
     padding: 18px 14px 96px;
     box-sizing: border-box;
   }
 
   @media (min-width: 1024px) {
     .container {
-      padding: 32px 28px 72px;
+      padding: 28px 32px 64px;
     }
   }
 
@@ -45,20 +45,6 @@
     color: var(--text);
     margin: 0;
     line-height: 1.25;
-  }
-
-  .back-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 14px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text);
-    font-size: 0.84rem;
-    font-weight: 700;
-    text-decoration: none;
   }
 
   .toolbar {
@@ -170,10 +156,10 @@
     }
   }
 
-  @media (min-width: 1280px) {
+  @media (min-width: 1200px) {
     .event-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 22px;
+      gap: 20px;
     }
   }
 
@@ -243,70 +229,125 @@
     word-break: break-word;
   }
 
-  /* Detail Mode */
-  .detail-hero {
+  /* Detail Mode - Unified Card */
+  .detail-card {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 18px;
-    box-shadow: 0 8px 24px rgba(74, 50, 43, 0.06);
-    margin-bottom: 20px;
+    border-radius: 22px;
+    padding: 20px;
+    box-shadow: 0 10px 26px rgba(74, 50, 43, 0.06);
+    margin-bottom: 22px;
   }
 
-  .detail-top-row {
+  @media (min-width: 1024px) {
+    .detail-card {
+      padding: 26px 28px;
+    }
+  }
+
+  .detail-header {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 10px;
+    gap: 12px;
   }
 
-  .detail-actions {
+  .detail-title {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--text);
+    margin: 0;
+    line-height: 1.25;
+  }
+
+  @media (min-width: 1024px) {
+    .detail-title {
+      font-size: 1.75rem;
+    }
+  }
+
+  .detail-sub {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+
+  .card-action-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    width: fit-content;
+  }
+
+  .action-pill-btn {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    flex-shrink: 0;
-  }
-
-  .icon-btn {
-    width: 36px;
-    height: 36px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: var(--bg);
+    border: none;
+    background: transparent;
     color: var(--text);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 999px;
     cursor: pointer;
-    transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    transition: background 0.14s ease, color 0.14s ease;
   }
 
-  .icon-btn:hover {
-    border-color: var(--brand);
+  .action-pill-btn:hover {
+    background: rgba(74, 50, 43, 0.08);
   }
 
-  .icon-btn.active {
+  .action-pill-btn.active {
     background: var(--text);
     color: var(--bg);
-    border-color: var(--text);
+  }
+
+  .action-sep {
+    width: 1px;
+    height: 16px;
+    background: var(--border);
   }
 
   .detail-schedule-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
-    margin-top: 14px;
+    margin-top: 18px;
+  }
+
+  @media (min-width: 1024px) {
+    .detail-schedule-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
   }
 
   .schedule-box {
     background: var(--bg);
     border: 1px solid var(--border);
     border-radius: 14px;
-    padding: 11px 12px;
+    padding: 12px 14px;
   }
 
-  .schedule-box.full {
+  .schedule-box.close-po-mobile-full {
     grid-column: 1 / -1;
+  }
+
+  .schedule-box.ready-mobile-full {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 1024px) {
+    .schedule-box.close-po-mobile-full,
+    .schedule-box.ready-mobile-full {
+      grid-column: auto;
+    }
   }
 
   .schedule-box .k {
@@ -316,7 +357,7 @@
   }
 
   .schedule-box .v {
-    font-size: 0.9rem;
+    font-size: 0.92rem;
     font-weight: 800;
     color: var(--text);
     margin-top: 3px;
@@ -327,25 +368,25 @@
     background: #fef2f2;
   }
 
-  .schedule-box.close-po .k {
-    color: #991b1b;
-  }
-
-  .schedule-box.close-po .v {
-    color: #dc2626;
-    font-weight: 900;
-  }
+  .schedule-box.close-po .k { color: #991b1b; }
+  .schedule-box.close-po .v { color: #dc2626; font-weight: 900; }
 
   .product-grid {
     display: grid;
     grid-template-columns: repeat(1, minmax(0, 1fr));
-    gap: 12px;
+    gap: 14px;
   }
 
   @media (min-width: 480px) {
     .product-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .product-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
     }
   }
 
@@ -367,7 +408,7 @@
   }
 
   .product-body {
-    padding: 12px;
+    padding: 12px 14px;
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -382,7 +423,7 @@
   }
 
   .product-price {
-    font-size: 0.88rem;
+    font-size: 0.9rem;
     font-weight: 800;
     color: var(--brand);
     margin-top: auto;
@@ -446,16 +487,15 @@
       <button type="button" class="chip" data-filter="luar_negeri" onclick="setFilter('luar_negeri',this)">LUAR NEGERI</button>
     </div>
 
-    <div id="eventSections">
-      <div class="empty-state">Memuat event...</div>
-    </div>
+    <div id="eventSections"></div>
   </div>
 </main>
 
 <div id="miniToast" class="toast-mini hidden"></div>
 
 <script>
-const CACHE_KEY = 'jastipin_events_cache_v1';
+const CACHE_KEY = 'jastipin_events_cache_v2';
+const CACHE_TTL = 1000 * 60 * 5;
 const NOTIF_KEY = 'jastipin_event_notif_v1';
 const WISH_KEY  = 'jastipin_event_wishlist_v1';
 
@@ -499,7 +539,7 @@ function fmtClosePo(ev) {
       return `${tgl} · ${jam} WIB`;
     }
   }
-  const jam = ev.jam_close_po || ev.waktu_close_po || '23:59';
+  const jam = ev.jam_close_po || ev.waktu_close_po || '16:00';
   return `${fmtDateId(raw)} · ${jam} WIB`;
 }
 
@@ -579,20 +619,22 @@ function setFilter(key, btn) {
 function loadCache() {
   try {
     const raw = sessionStorage.getItem(CACHE_KEY);
-    if (!raw) return false;
+    if (!raw) return { ok: false, fresh: false };
     const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed.events)) return false;
+    if (!Array.isArray(parsed.events)) return { ok: false, fresh: false };
     STATE.events = parsed.events;
     STATE.counts = parsed.counts || {};
-    return true;
+    const fresh = (Date.now() - (parsed.ts || 0)) < CACHE_TTL;
+    return { ok: true, fresh };
   } catch (_) {
-    return false;
+    return { ok: false, fresh: false };
   }
 }
 
 function saveCache() {
   try {
     sessionStorage.setItem(CACHE_KEY, JSON.stringify({
+      ts: Date.now(),
       events: STATE.events,
       counts: STATE.counts
     }));
@@ -617,12 +659,34 @@ async function fetchEventsFresh() {
   saveCache();
 }
 
+function openEventDetail(id, e) {
+  if (e) e.preventDefault();
+  STATE.selectedId = String(id);
+  const url = new URL(location.href);
+  url.searchParams.set('event', STATE.selectedId);
+  history.pushState({ eventId: STATE.selectedId }, '', url.toString());
+  renderEventDetail(STATE.selectedId);
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+window.addEventListener('popstate', () => {
+  STATE.selectedId = new URLSearchParams(location.search).get('event') || '';
+  if (STATE.selectedId) {
+    renderEventDetail(STATE.selectedId);
+  } else {
+    document.getElementById('eventDetailView').classList.add('hidden');
+    document.getElementById('eventListView').classList.remove('hidden');
+    renderEvents();
+  }
+});
+
 async function loadEvents() {
-  const hasCache = loadCache();
+  const cache = loadCache();
 
   if (STATE.selectedId) {
-    if (hasCache) {
+    if (cache.ok) {
       await renderEventDetail(STATE.selectedId);
+      if (cache.fresh) return;
     } else {
       document.getElementById('eventListView').classList.add('hidden');
       document.getElementById('eventDetailView').classList.remove('hidden');
@@ -632,7 +696,7 @@ async function loadEvents() {
       await fetchEventsFresh();
       await renderEventDetail(STATE.selectedId);
     } catch (err) {
-      if (!hasCache) {
+      if (!cache.ok) {
         document.getElementById('eventDetailView').innerHTML =
           `<div class="empty-state" style="color:var(--danger)">Gagal memuat event: ${esc(err.message)}</div>`;
       }
@@ -642,13 +706,18 @@ async function loadEvents() {
 
   document.getElementById('eventDetailView').classList.add('hidden');
   document.getElementById('eventListView').classList.remove('hidden');
-  if (hasCache) renderEvents();
+  if (cache.ok) {
+    renderEvents();
+    if (cache.fresh) return;
+  } else {
+    document.getElementById('eventSections').innerHTML = '<div class="empty-state">Memuat event...</div>';
+  }
 
   try {
     await fetchEventsFresh();
     renderEvents();
   } catch (err) {
-    if (!hasCache) {
+    if (!cache.ok) {
       document.getElementById('eventSections').innerHTML =
         `<div class="empty-state" style="color:var(--danger)">Gagal memuat event: ${esc(err.message)}</div>`;
     }
@@ -663,13 +732,7 @@ async function renderEventDetail(eventId) {
 
   const ev = STATE.events.find((x) => String(x.id_event || x.id) === String(eventId));
   if (!ev) {
-    detailEl.innerHTML = `
-      <div class="page-head">
-        <a href="/event.html" class="back-link"><i data-lucide="arrow-left" size="15"></i>Kembali</a>
-      </div>
-      <div class="empty-state">Event tidak ditemukan atau sudah non aktif.</div>
-    `;
-    if (window.lucide) lucide.createIcons();
+    detailEl.innerHTML = '<div class="empty-state">Event tidak ditemukan atau sudah non aktif.</div>';
     return;
   }
 
@@ -681,31 +744,39 @@ async function renderEventDetail(eventId) {
 
   const prodCacheKey = `jastipin_ev_prod_${eventId}`;
   let products = [];
+  let hasProdCache = false;
   try {
     const cached = sessionStorage.getItem(prodCacheKey);
-    if (cached) products = JSON.parse(cached) || [];
+    if (cached) {
+      const parsed = JSON.parse(cached);
+      if (parsed && Array.isArray(parsed.items)) {
+        products = parsed.items;
+        hasProdCache = (Date.now() - (parsed.ts || 0)) < CACHE_TTL;
+      }
+    }
   } catch (_) {}
 
   const paintDetail = (list) => {
     detailEl.innerHTML = `
-      <div class="page-head">
-        <a href="/event.html" class="back-link"><i data-lucide="arrow-left" size="15"></i>Kembali</a>
-        <div class="detail-actions">
-          <button type="button" id="btnWish" class="icon-btn ${isWish ? 'active' : ''}" onclick="onToggleWish('${esc(eventId)}')" aria-label="Wishlist event" title="Wishlist">
-            <i data-lucide="heart" size="16"></i>
-          </button>
-          <button type="button" id="btnNotif" class="icon-btn ${isNotif ? 'active' : ''}" onclick="onToggleNotif('${esc(eventId)}')" aria-label="Notifikasi update event" title="Notifikasi update event">
-            <i data-lucide="bell" size="16"></i>
-          </button>
-        </div>
-      </div>
-
-      <section class="detail-hero">
-        <div class="detail-top-row">
-          <h1 class="page-title">${esc(ev.nama_event || '-')}</h1>
+      <section class="detail-card">
+        <div class="detail-header">
+          <div style="min-width:0">
+            <h1 class="detail-title">${esc(ev.nama_event || '-')}</h1>
+            ${ev.deskripsi ? `<p class="detail-sub">${esc(ev.deskripsi)}</p>` : ''}
+            <div class="card-action-bar">
+              <button type="button" id="btnWish" class="action-pill-btn ${isWish ? 'active' : ''}" onclick="onToggleWish('${esc(eventId)}')" aria-label="Wishlist event">
+                <i data-lucide="heart" size="15"></i>
+                <span>Wishlist</span>
+              </button>
+              <span class="action-sep"></span>
+              <button type="button" id="btnNotif" class="action-pill-btn ${isNotif ? 'active' : ''}" onclick="onToggleNotif('${esc(eventId)}')" aria-label="Notifikasi event">
+                <i data-lucide="bell" size="15"></i>
+                <span>Notif</span>
+              </button>
+            </div>
+          </div>
           <span class="badge ${phase.cls}">${phase.title}</span>
         </div>
-        ${ev.deskripsi ? `<p style="margin:10px 0 0;color:var(--muted);font-size:0.9rem">${esc(ev.deskripsi)}</p>` : ''}
 
         <div class="detail-schedule-grid">
           <div class="schedule-box">
@@ -716,11 +787,11 @@ async function renderEventDetail(eventId) {
             <div class="k">Akhir</div>
             <div class="v">${esc(fmtDateId(ev.tanggal_selesai))}</div>
           </div>
-          <div class="schedule-box full close-po">
+          <div class="schedule-box close-po close-po-mobile-full">
             <div class="k">Close PO</div>
             <div class="v">${esc(fmtClosePo(ev))}</div>
           </div>
-          <div class="schedule-box full">
+          <div class="schedule-box ready-mobile-full">
             <div class="k">Ready</div>
             <div class="v">${esc(fmtDateId(ev.tanggal_ready))}</div>
           </div>
@@ -756,6 +827,7 @@ async function renderEventDetail(eventId) {
   };
 
   paintDetail(products);
+  if (hasProdCache) return;
 
   const { data: items } = await window.sb
     .from('katalog')
@@ -763,7 +835,9 @@ async function renderEventDetail(eventId) {
     .eq('id_event', eventId);
 
   const fresh = items || [];
-  try { sessionStorage.setItem(prodCacheKey, JSON.stringify(fresh)); } catch (_) {}
+  try {
+    sessionStorage.setItem(prodCacheKey, JSON.stringify({ ts: Date.now(), items: fresh }));
+  } catch (_) {}
   paintDetail(fresh);
 }
 
@@ -789,7 +863,7 @@ function renderCard(ev, phase) {
   const totalBrg = STATE.counts[id] || 0;
 
   return `
-    <a href="${href}" class="card" id="ev-${esc(id)}">
+    <a href="${href}" class="card" id="ev-${esc(id)}" onclick="openEventDetail('${esc(id)}', event)">
       <div class="card-top">
         <div style="min-width:0">
           <h2 class="card-title">${esc(ev.nama_event || '-')}</h2>
