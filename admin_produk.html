@@ -232,12 +232,10 @@
   /* ViewCard Produk lebih ringkas & proporsional 9:16 */
   .prod-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 240px));
+    gap: 14px;
+    justify-content: start;
   }
-  @media (min-width: 640px) { .prod-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (min-width: 1180px) { .prod-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-  @media (min-width: 1480px) { .prod-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 
   .prod-card {
     position: relative;
@@ -257,35 +255,13 @@
     position: relative;
     width: 100%;
     aspect-ratio: 9 / 16;
+    max-height: 270px;
     background: var(--bg);
     overflow: hidden;
   }
   .prod-img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-  /* Icon edit & hapus di pojok kanan atas */
-  .card-corner-actions {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    display: flex;
-    gap: 6px;
-    z-index: 2;
-  }
-  .corner-icon-btn {
-    width: 30px;
-    height: 30px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    background: rgba(24, 20, 18, 0.72);
-    color: #fff;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    backdrop-filter: blur(4px);
-  }
-  .corner-icon-btn:hover { background: rgba(24, 20, 18, 0.92); }
-  .corner-icon-btn.danger:hover { background: #991b1b; }
+
 
   .prod-body { padding: 11px 12px 12px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
   .prod-meta { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
@@ -516,14 +492,13 @@
       <input type="hidden" id="editIdProduk">
 
       <div class="field">
-        <label>Foto Produk 9:16 (Bucket <code>PRODUK</code>)</label>
+        <label>Foto Produk</label>
         <div id="dropzone" class="dropzone"
              ondragover="event.preventDefault();this.classList.add('dragover')"
              ondragleave="this.classList.remove('dragover')"
              ondrop="handleDrop(event)">
           <i data-lucide="image-plus" size="24"></i>
-          <div style="font-weight:700;margin-top:6px">Tarik &amp; lepas foto ke sini</div>
-          <div style="font-size:0.78rem;color:var(--muted)">Preview rasio 9:16 • klik foto untuk lihat penuh</div>
+
           <div class="dropzone-actions">
             <button type="button" class="btn-soft" onclick="document.getElementById('fotoFiles').click()">
               <i data-lucide="upload" size="14"></i>Pilih File
@@ -744,14 +719,7 @@
         <article class="prod-card" onclick="openDetail('${esc(p.id_produk)}')">
           <div class="prod-media">
             <img class="prod-img" src="${esc(img)}" alt="${esc(p.nama_produk)}" onerror="this.src='/logo-jastipin-tan.png'">
-            <div class="card-corner-actions" onclick="event.stopPropagation()">
-              <button type="button" class="corner-icon-btn" title="Edit" aria-label="Edit" onclick="editById('${esc(p.id_produk)}')">
-                <i data-lucide="pencil" size="14"></i>
-              </button>
-              <button type="button" class="corner-icon-btn danger" title="Hapus" aria-label="Hapus" onclick="deleteById('${esc(p.id_produk)}', '${esc(p.nama_produk)}')">
-                <i data-lucide="trash-2" size="14"></i>
-              </button>
-            </div>
+
           </div>
           <div class="prod-body">
             <div class="prod-meta">
