@@ -9,57 +9,286 @@
 <link rel="apple-touch-icon" href="/logo-jastipin-tan.png">
 <title>Event - Jastipin_Tan</title>
 <style>
-  .container{max-width:1180px;margin:0 auto;padding:24px 16px 64px}
-  @media(min-width:1024px){.container{padding:32px 24px 64px}}
+  html, body {
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
+  }
 
-  .page-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
-  .page-title{font-size:1.35rem;font-weight:800;color:var(--text)}
+  .container {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 24px 16px 76px;
+    box-sizing: border-box;
+  }
 
-  .toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
-  .search-wrap{position:relative;flex:1 1 280px;max-width:420px}
-  .input{width:100%;padding:10px 36px 10px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font-size:.9rem}
-  .input:focus{outline:none;border-color:var(--brand)}
-  .clear-x{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:none;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:4px;border-radius:999px}
-  .clear-x:hover{color:var(--text);background:rgba(74,50,43,.08)}
+  @media (min-width: 1024px) {
+    .container {
+      padding: 32px 28px 72px;
+    }
+  }
 
-  .pill-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:18px}
-  .chip{padding:7px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:.8rem;font-weight:700;color:var(--muted);white-space:nowrap;cursor:pointer}
-  .chip.active{background:var(--text);color:var(--bg);border-color:var(--text)}
+  .page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
 
-  .event-grid{display:grid;grid-template-columns:1fr;gap:14px}
-  @media(min-width:700px){.event-grid{grid-template-columns:repeat(2,1fr)}}
-  @media(min-width:1100px){.event-grid{grid-template-columns:repeat(3,1fr);gap:18px}}
+  .page-title {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--text);
+    margin: 0;
+  }
 
-  .card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:18px;box-shadow:0 6px 24px rgba(74,50,43,.06);display:flex;flex-direction:column;gap:12px;transition:transform .14s ease,border-color .14s ease}
-  .card:hover{transform:translateY(-2px);border-color:var(--brand)}
-  .card.selected{border-color:var(--brand);box-shadow:0 0 0 2px color-mix(in srgb,var(--brand) 28%,transparent)}
-  .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-  .card-id{font-size:.73rem;font-weight:700;color:var(--muted)}
-  .card-title{font-size:1.05rem;font-weight:800;color:var(--text);line-height:1.3;margin-top:2px}
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
 
-  .badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.7rem;font-weight:800;letter-spacing:.03em;white-space:nowrap}
-  .badge-aktif{background:#dcfce7;color:#166534}
-  .badge-draft{background:#fef9c3;color:#854d0e}
-  .badge-selesai{background:#fee2e2;color:#991b1b}
+  .search-wrap {
+    position: relative;
+    flex: 1 1 320px;
+    max-width: 520px;
+  }
 
-  .event-meta{border-top:1px solid var(--border);padding-top:10px;font-size:.84rem;display:flex;flex-direction:column;gap:6px}
-  .event-meta-row{display:flex;justify-content:space-between;gap:12px}
-  .event-meta-row span:first-child{color:var(--muted);flex-shrink:0}
-  .event-meta-row span:last-child{font-weight:700;color:var(--text);text-align:right;word-break:break-word}
+  .input {
+    width: 100%;
+    padding: 11px 38px 11px 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.92rem;
+    box-sizing: border-box;
+  }
 
-  .empty-state{grid-column:1/-1;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:28px 18px;text-align:center;color:var(--muted);font-size:.9rem}
+  .input:focus {
+    outline: none;
+    border-color: var(--brand);
+  }
+
+  .clear-x {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    border-radius: 999px;
+  }
+
+  .clear-x:hover {
+    color: var(--text);
+    background: rgba(74, 50, 43, 0.08);
+  }
+
+  .pill-row {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 22px;
+  }
+
+  .chip {
+    padding: 7px 15px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .chip.active {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+
+  .phase-section {
+    margin-bottom: 30px;
+  }
+
+  .phase-divider {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 10px;
+    margin-bottom: 16px;
+    border-bottom: 2px solid var(--border);
+  }
+
+  .phase-heading {
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--text);
+    margin: 0;
+  }
+
+  .phase-count {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .event-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  @media (min-width: 720px) {
+    .event-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .event-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 8px 28px rgba(74, 50, 43, 0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    transition: transform 0.14s ease, border-color 0.14s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-2px);
+    border-color: var(--brand);
+  }
+
+  .card.selected {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 28%, transparent);
+  }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .card-id {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .card-title {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.3;
+    margin: 4px 0 0;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.73rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .badge-aktif {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  .badge-draft {
+    background: #fef9c3;
+    color: #854d0e;
+  }
+
+  .badge-selesai {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+
+  .event-meta {
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+    font-size: 0.92rem;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .event-meta-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .event-meta-row span:first-child {
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  .event-meta-row span:last-child {
+    font-weight: 700;
+    color: var(--text);
+    text-align: right;
+    word-break: break-word;
+  }
+
+  .empty-state {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 36px 20px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
 </style>
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/statusbar.js"></script>
 </head>
 <body>
-<script>renderStatusBar({mode:'public',activeTab:'event'});</script>
+<script>renderStatusBar({ mode: 'public', activeTab: 'event' });</script>
 
 <main class="container">
   <div class="page-head">
-    <h1 class="page-title">Semua Event</h1>
-    <span id="eventCount" style="font-size:.84rem;font-weight:700;color:var(--muted)">0 event</span>
+    <h1 class="page-title">Event</h1>
+    <span id="eventCount" style="font-size:0.86rem;font-weight:700;color:var(--muted)">0 event</span>
   </div>
 
   <div class="toolbar">
@@ -74,14 +303,15 @@
   <div class="pill-row">
     <button type="button" class="chip active" data-filter="semua" onclick="setFilter('semua',this)">SEMUA</button>
     <button type="button" class="chip" data-filter="berlangsung" onclick="setFilter('berlangsung',this)">BERLANGSUNG</button>
-    <button type="button" class="chip" data-filter="menunggu" onclick="setFilter('menunggu',this)">MENUNGGU</button>
+    <button type="button" class="chip" data-filter="akan_datang" onclick="setFilter('akan_datang',this)">AKAN DATANG</button>
     <button type="button" class="chip" data-filter="selesai" onclick="setFilter('selesai',this)">SELESAI</button>
-    <button type="button" class="chip" data-filter="nonaktif" onclick="setFilter('nonaktif',this)">NON AKTIF</button>
+    <button type="button" class="chip" data-filter="dalam_negeri" onclick="setFilter('dalam_negeri',this)">DALAM NEGERI</button>
+    <button type="button" class="chip" data-filter="luar_negeri" onclick="setFilter('luar_negeri',this)">LUAR NEGERI</button>
   </div>
 
-  <section id="eventGrid" class="event-grid">
+  <div id="eventSections">
     <div class="empty-state">Memuat event...</div>
-  </section>
+  </div>
 </main>
 
 <script>
@@ -93,122 +323,179 @@ const STATE = {
 };
 
 const esc = (v) => String(v ?? '')
-  .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;');
 
-function fmtDateId(d){
-  if(!d) return '-';
-  const dt = new Date(String(d).slice(0,10) + 'T00:00:00');
-  return Number.isNaN(dt.getTime()) ? String(d) : dt.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});
+function fmtDateId(d) {
+  if (!d) return '-';
+  const dt = new Date(String(d).slice(0, 10) + 'T00:00:00');
+  return Number.isNaN(dt.getTime())
+    ? String(d)
+    : dt.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
-function getPhase(ev){
+function isNonActiveStatus(ev) {
   const st = String(ev.status || '').toLowerCase().trim();
-  if(st === 'non aktif' || st === 'nonaktif') return {key:'nonaktif',rank:3,label:'NON AKTIF',cls:'badge-selesai'};
-  const today = new Date().toISOString().slice(0,10);
-  const mulai = String(ev.tanggal_mulai || '').slice(0,10);
-  const selesai = String(ev.tanggal_selesai || '').slice(0,10);
-  if(selesai && selesai < today) return {key:'selesai',rank:2,label:'SELESAI',cls:'badge-selesai'};
-  if(mulai && mulai > today) return {key:'menunggu',rank:1,label:'MENUNGGU',cls:'badge-draft'};
-  return {key:'berlangsung',rank:0,label:'BERLANGSUNG',cls:'badge-aktif'};
+  return st === 'non aktif' || st === 'nonaktif';
 }
 
-function toggleClear(){
+function getRegionKey(ev) {
+  const raw = String(ev.kategori_lokasi || ev.cakupan || ev.jenis_event || ev.negara || ev.lokasi || '')
+    .toLowerCase()
+    .trim();
+  if (raw.includes('luar') || raw.includes('internasional') || raw.includes('overseas')) {
+    return 'luar_negeri';
+  }
+  if (raw && raw !== 'indonesia' && raw !== 'id' && !raw.includes('dalam') && !raw.includes('domestik') && !raw.includes('lokal')) {
+    return ev.negara && String(ev.negara).toLowerCase().trim() !== 'indonesia'
+      ? 'luar_negeri'
+      : 'dalam_negeri';
+  }
+  return 'dalam_negeri';
+}
+
+function getPhase(ev) {
+  const today = new Date().toISOString().slice(0, 10);
+  const mulai = String(ev.tanggal_mulai || '').slice(0, 10);
+  const selesai = String(ev.tanggal_selesai || '').slice(0, 10);
+  if (selesai && selesai < today) {
+    return { key: 'selesai', title: 'SELESAI', rank: 2, cls: 'badge-selesai' };
+  }
+  if (mulai && mulai > today) {
+    return { key: 'akan_datang', title: 'AKAN DATANG', rank: 1, cls: 'badge-draft' };
+  }
+  return { key: 'berlangsung', title: 'BERLANGSUNG', rank: 0, cls: 'badge-aktif' };
+}
+
+function toggleClear() {
   const v = document.getElementById('qEvent').value.trim();
   document.getElementById('clrEvent').classList.toggle('hidden', !v);
 }
 
-function clearSearch(){
+function clearSearch() {
   document.getElementById('qEvent').value = '';
   toggleClear();
   renderEvents();
 }
 
-function setFilter(key, btn){
+function setFilter(key, btn) {
   STATE.filter = key;
-  document.querySelectorAll('.pill-row .chip').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.pill-row .chip').forEach((c) => c.classList.remove('active'));
   btn.classList.add('active');
   renderEvents();
 }
 
-async function loadEvents(){
-  const grid = document.getElementById('eventGrid');
+async function loadEvents() {
+  const wrap = document.getElementById('eventSections');
   const [{ data: events, error }, { data: katalog }] = await Promise.all([
     window.sb.from('event').select('*').order('tanggal_mulai', { ascending: true }),
     window.sb.from('katalog').select('id_event')
   ]);
 
-  if(error){
-    grid.innerHTML = `<div class="empty-state" style="color:var(--danger)">Gagal memuat event: ${esc(error.message)}</div>`;
+  if (error) {
+    wrap.innerHTML = `<div class="empty-state" style="color:var(--danger)">Gagal memuat event: ${esc(error.message)}</div>`;
     return;
   }
 
   STATE.counts = {};
-  (katalog || []).forEach(r => {
+  (katalog || []).forEach((r) => {
     const k = String(r.id_event || '');
-    if(k) STATE.counts[k] = (STATE.counts[k] || 0) + 1;
+    if (k) STATE.counts[k] = (STATE.counts[k] || 0) + 1;
   });
-  STATE.events = events || [];
+
+  STATE.events = (events || []).filter((ev) => !isNonActiveStatus(ev));
   renderEvents();
 }
 
-function renderEvents(){
-  const grid = document.getElementById('eventGrid');
+function renderCard(ev, phase) {
+  const id = String(ev.id_event || ev.id || '');
+  const selected = STATE.selectedId && STATE.selectedId === id ? 'selected' : '';
+  const lokasi = ev.lokasi || [ev.kota, ev.negara].filter(Boolean).join(' / ') || '-';
+  const totalBrg = STATE.counts[id] || 0;
+
+  return `
+    <article class="card ${selected}" id="ev-${esc(id)}">
+      <div class="card-top">
+        <div>
+          <div class="card-id">${esc(id.toUpperCase())}</div>
+          <h2 class="card-title">${esc(ev.nama_event || '-')}</h2>
+        </div>
+        <span class="badge ${phase.cls}">${phase.title}</span>
+      </div>
+      <div class="event-meta">
+        <div class="event-meta-row"><span>Periode</span><span>${esc(fmtDateId(ev.tanggal_mulai))} - ${esc(fmtDateId(ev.tanggal_selesai))}</span></div>
+        <div class="event-meta-row"><span>Lokasi</span><span>${esc(lokasi)}</span></div>
+        <div class="event-meta-row"><span>Tgl Ready</span><span>${esc(fmtDateId(ev.tanggal_ready))}</span></div>
+        <div class="event-meta-row"><span>Barang</span><span>${totalBrg} barang</span></div>
+        <div class="event-meta-row"><span>Info</span><span>${esc(ev.deskripsi || '-')}</span></div>
+      </div>
+    </article>
+  `;
+}
+
+function renderEvents() {
+  const wrap = document.getElementById('eventSections');
   const q = (document.getElementById('qEvent').value || '').toLowerCase().trim();
 
-  const rows = STATE.events
-    .map(ev => ({ ev, phase: getPhase(ev) }))
-    .filter(({ ev, phase }) => {
-      if(STATE.filter !== 'semua' && phase.key !== STATE.filter) return false;
-      if(!q) return true;
-      return [ev.id_event, ev.nama_event, ev.lokasi, ev.kota, ev.negara, ev.deskripsi, ev.status]
-        .some(v => String(v || '').toLowerCase().includes(q));
+  const filtered = STATE.events
+    .map((ev) => ({ ev, phase: getPhase(ev), region: getRegionKey(ev) }))
+    .filter(({ ev, phase, region }) => {
+      if (STATE.filter === 'berlangsung' && phase.key !== 'berlangsung') return false;
+      if (STATE.filter === 'akan_datang' && phase.key !== 'akan_datang') return false;
+      if (STATE.filter === 'selesai' && phase.key !== 'selesai') return false;
+      if (STATE.filter === 'dalam_negeri' && region !== 'dalam_negeri') return false;
+      if (STATE.filter === 'luar_negeri' && region !== 'luar_negeri') return false;
+      if (!q) return true;
+      return [ev.id_event, ev.nama_event, ev.lokasi, ev.kota, ev.negara, ev.deskripsi]
+        .some((v) => String(v || '').toLowerCase().includes(q));
     })
-    .sort((a, b) => {
-      if(a.phase.rank !== b.phase.rank) return a.phase.rank - b.phase.rank;
-      return String(a.ev.tanggal_mulai || '9999-12-31').localeCompare(String(b.ev.tanggal_mulai || '9999-12-31'));
-    });
+    .sort((a, b) => String(a.ev.tanggal_mulai || '9999-12-31').localeCompare(String(b.ev.tanggal_mulai || '9999-12-31')));
 
-  document.getElementById('eventCount').textContent = `${rows.length} event`;
+  document.getElementById('eventCount').textContent = `${filtered.length} event`;
 
-  if(!rows.length){
-    grid.innerHTML = '<div class="empty-state">Tidak ada event yang cocok.</div>';
+  const groups = [
+    { key: 'berlangsung', title: 'BERLANGSUNG' },
+    { key: 'akan_datang', title: 'AKAN DATANG' },
+    { key: 'selesai', title: 'SELESAI' }
+  ];
+
+  const sectionsHtml = groups
+    .map((g) => {
+      const items = filtered.filter((x) => x.phase.key === g.key);
+      if (!items.length) return '';
+      return `
+        <section class="phase-section">
+          <div class="phase-divider">
+            <h2 class="phase-heading">${g.title}</h2>
+            <span class="phase-count">${items.length} event</span>
+          </div>
+          <div class="event-grid">
+            ${items.map((x) => renderCard(x.ev, x.phase)).join('')}
+          </div>
+        </section>
+      `;
+    })
+    .filter(Boolean)
+    .join('');
+
+  if (!sectionsHtml) {
+    wrap.innerHTML = '<div class="empty-state">Belum ada event untuk filter ini.</div>';
     return;
   }
 
-  grid.innerHTML = rows.map(({ ev, phase }) => {
-    const id = String(ev.id_event || ev.id || '');
-    const selected = STATE.selectedId && STATE.selectedId === id ? 'selected' : '';
-    const lokasi = ev.lokasi || [ev.kota, ev.negara].filter(Boolean).join(' / ') || '-';
-    const totalBrg = STATE.counts[id] || 0;
-    return `
-      <article class="card ${selected}" id="ev-${esc(id)}">
-        <div class="card-top">
-          <div>
-            <div class="card-id">${esc(id.toUpperCase())}</div>
-            <h2 class="card-title">${esc(ev.nama_event || '-')}</h2>
-          </div>
-          <span class="badge ${phase.cls}">${phase.label}</span>
-        </div>
-        <div class="event-meta">
-          <div class="event-meta-row"><span>Periode</span><span>${esc(fmtDateId(ev.tanggal_mulai))} - ${esc(fmtDateId(ev.tanggal_selesai))}</span></div>
-          <div class="event-meta-row"><span>Lokasi</span><span>${esc(lokasi)}</span></div>
-          <div class="event-meta-row"><span>Tgl Ready</span><span>${esc(fmtDateId(ev.tanggal_ready))}</span></div>
-          <div class="event-meta-row"><span>Barang</span><span>${totalBrg} barang</span></div>
-          <div class="event-meta-row"><span>Info</span><span>${esc(ev.deskripsi || '-')}</span></div>
-        </div>
-      </article>
-    `;
-  }).join('');
+  wrap.innerHTML = sectionsHtml;
 
-  if(STATE.selectedId){
+  if (STATE.selectedId) {
     document.getElementById('ev-' + STATE.selectedId)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
-  if(window.lucide) lucide.createIcons();
+  if (window.lucide) lucide.createIcons();
 }
 
-(async function(){
-  if(window.lucide) lucide.createIcons();
-  if(typeof loadStoreProfile === 'function') await loadStoreProfile();
+(async function () {
+  if (window.lucide) lucide.createIcons();
+  if (typeof loadStoreProfile === 'function') await loadStoreProfile();
   await loadEvents();
 })();
 </script>
