@@ -211,19 +211,27 @@
 
   /* Preview foto 9:16 */
   .thumbs-916 {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    display: flex;
     gap: 10px;
     margin-top: 12px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+  }
+  .thumbs-916.single-photo .thumb-916 {
+    flex: 0 0 112px;
   }
   .thumb-916 {
     position: relative;
+    flex: 0 0 96px;
     aspect-ratio: 9 / 16;
     border-radius: 12px;
     overflow: hidden;
     border: 1px solid var(--border);
     background: var(--bg);
     cursor: pointer;
+    scroll-snap-align: start;
   }
   .thumb-916 img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .thumb-916 .del-photo {
@@ -333,18 +341,25 @@
   }
   .modal-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
   .modal-gallery-916 {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    display: flex;
     gap: 10px;
     margin-bottom: 14px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+  }
+  .modal-gallery-916.is-scroll img {
+    flex: 0 0 132px;
   }
   .modal-gallery-916 img {
-    width: 100%;
+    flex: 0 0 160px;
     aspect-ratio: 9 / 16;
     object-fit: cover;
     border-radius: 12px;
     border: 1px solid var(--border);
     cursor: pointer;
+    scroll-snap-align: start;
   }
   .kv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0 16px; }
   .kv-box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
@@ -722,7 +737,7 @@
     showMsg('ok', `Mengompres & mengupload ${files.length} foto...`);
 
     for (let i = 0; i < files.length; i++) {
-      const compressed = await compressImage(files[i], 1280, 0.78);
+      const compressed = await compressImage(files[i], 1200, 0.74);
       const path = buildPhotoPath(compressed, i);
       const { error } = await window.sb.storage.from('PRODUK').upload(path, compressed, { upsert: false, contentType: compressed.type || 'image/jpeg' });
       if (error) {
@@ -740,7 +755,9 @@
   }
 
   function renderThumbs() {
-    document.getElementById('thumbs').innerHTML = fotoUrls.map((u, idx) => `
+    const el = document.getElementById('thumbs');
+    el.classList.toggle('single-photo', fotoUrls.length === 1);
+    el.innerHTML = fotoUrls.map((u, idx) => `
       <div class="thumb-916" onclick="openLightbox('${esc(u)}')">
         <img src="${esc(u)}" alt="">
         <button type="button" class="del-photo" title="Hapus foto" onclick="event.stopPropagation();fotoUrls.splice(${idx},1);renderThumbs()">×</button>
@@ -775,7 +792,26 @@
       updated_at: new Date().toISOString()
     };
 
-    const { error } = await window.sb.from('produk').upsert(payload, { onConflict: 'id_produk' });
+    let { error } = await window.sb.from('produk').upsert(payload, { onConflict: 'id_produk' });
+    if (error && /schema cache|column/i.test(error.message || '')) {
+      const legacyPayload = {
+        id_produk: payload.id_produk,
+        nama_produk: payload.nama_produk,
+        kategori: payload.kategori,
+        deskripsi_default: payload.deskripsi_default,
+        foto_gallery: payload.foto_gallery,
+        status: payload.status,
+        updated_at: payload.updated_at
+      };
+      const retry = await window.sb.from('produk').upsert(legacyPayload, { onConflict: 'id_produk' });
+      error = retry.error;
+      if (!error) {
+        closeFormModal();
+        showMsg('ok', `Produk "${nama}" tersimpan (mode kompatibel; jalankan SQL migrasi agar kolom brand/sku/berat/varian tersimpan penuh).`);
+        loadProduk();
+        return;
+      }
+    }
     if (error) return showMsg('err', 'Gagal simpan: ' + error.message);
 
     closeFormModal();
@@ -865,8 +901,9 @@
     const variants = parseList(p.varian_default);
     const tags = parseList(p.tags);
 
+    const galleryClass = photos.length > 1 ? 'modal-gallery-916 is-scroll' : 'modal-gallery-916';
     const galleryHtml = photos.length
-      ? `<div class="modal-gallery-916">${photos.map((u) => `<img src="${esc(u)}" alt="" onclick="openLightbox('${esc(u)}')">`).join('')}</div>`
+      ? `<div class="${galleryClass}">${photos.map((u) => `<img src="${esc(u)}" alt="" onclick="openLightbox('${esc(u)}')">`).join('')}</div>`
       : '';
 
     document.getElementById('detailContent').innerHTML = `
