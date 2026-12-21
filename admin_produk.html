@@ -119,18 +119,8 @@
     justify-content: center;
     cursor: pointer;
     box-shadow: 0 8px 20px rgba(74, 50, 43, 0.18);
-    transition: transform 0.15s ease, opacity 0.15s ease;
   }
-  .btn-plus:hover { transform: translateY(-1px); opacity: 0.94; }
 
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 18px;
-    box-shadow: 0 8px 24px rgba(74, 50, 43, 0.06);
-    margin-bottom: 16px;
-  }
   .field { margin-bottom: 12px; }
   .field label { display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 5px; }
   .input, textarea.input, select.input {
@@ -144,13 +134,13 @@
     box-sizing: border-box;
   }
   .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
-  @media (min-width: 720px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 640px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
 
   /* Upload dropzone modern */
   .dropzone {
     border: 2px dashed var(--border);
     border-radius: 16px;
-    padding: 20px 16px;
+    padding: 18px 14px;
     text-align: center;
     background: var(--bg);
     cursor: pointer;
@@ -171,7 +161,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 8px 13px;
+    padding: 8px 12px;
     border-radius: 11px;
     border: 1px solid var(--border);
     background: var(--surface);
@@ -180,74 +170,139 @@
     font-weight: 700;
     cursor: pointer;
   }
-  .thumbs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
-  .thumb-item {
+  .icon-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .icon-btn.danger {
+    color: #991b1b;
+    border-color: #fecaca;
+    background: #fef2f2;
+  }
+
+  /* Preview foto 9:16 di form */
+  .thumbs-916 {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .thumb-916 {
     position: relative;
-    width: 82px;
-    height: 82px;
+    aspect-ratio: 9 / 16;
     border-radius: 12px;
     overflow: hidden;
     border: 1px solid var(--border);
+    background: var(--bg);
+    cursor: pointer;
   }
-  .thumb-item img { width: 100%; height: 100%; object-fit: cover; }
-  .thumb-item button {
+  .thumb-916 img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb-916 .del-photo {
     position: absolute;
-    top: 4px;
-    right: 4px;
-    width: 20px;
-    height: 20px;
+    top: 5px;
+    right: 5px;
+    width: 24px;
+    height: 24px;
     border-radius: 999px;
     border: none;
-    background: rgba(0,0,0,0.72);
+    background: rgba(0, 0, 0, 0.72);
     color: #fff;
-    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
   }
 
-  /* ViewCard Produk lebih besar + info lengkap */
+  /* Toolbar */
   .toolbar {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
     margin-bottom: 14px;
   }
+
+  /* ViewCard Produk lebih ringkas & proporsional 9:16 */
   .prod-grid {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
   }
-  @media (min-width: 640px) { .prod-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (min-width: 1200px) { .prod-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 640px) { .prod-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 1180px) { .prod-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (min-width: 1480px) { .prod-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 
   .prod-card {
+    position: relative;
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 20px;
+    border-radius: 16px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 8px 24px rgba(74, 50, 43, 0.06);
+    box-shadow: 0 6px 18px rgba(74, 50, 43, 0.06);
     cursor: pointer;
     transition: transform 0.15s ease, border-color 0.15s ease;
   }
   .prod-card:hover { transform: translateY(-2px); border-color: var(--brand, #4A322B); }
-  .prod-img { width: 100%; aspect-ratio: 16/11; object-fit: cover; background: var(--bg); }
-  .prod-body { padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-  .prod-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+  .prod-media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    background: var(--bg);
+    overflow: hidden;
+  }
+  .prod-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* Icon edit & hapus di pojok kanan atas */
+  .card-corner-actions {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: flex;
+    gap: 6px;
+    z-index: 2;
+  }
+  .corner-icon-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(24, 20, 18, 0.72);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    backdrop-filter: blur(4px);
+  }
+  .corner-icon-btn:hover { background: rgba(24, 20, 18, 0.92); }
+  .corner-icon-btn.danger:hover { background: #991b1b; }
+
+  .prod-body { padding: 11px 12px 12px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+  .prod-meta { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
   .pill {
     display: inline-flex;
     align-items: center;
-    padding: 3px 9px;
+    padding: 2px 7px;
     border-radius: 999px;
-    font-size: 0.72rem;
+    font-size: 0.66rem;
     font-weight: 700;
     background: var(--bg);
     border: 1px solid var(--border);
     color: var(--text);
   }
-  .prod-title { font-size: 1.06rem; font-weight: 800; margin: 0; }
+  .prod-title { font-size: 0.92rem; font-weight: 800; margin: 0; line-height: 1.25; }
   .prod-desc {
-    font-size: 0.85rem;
+    font-size: 0.76rem;
     color: var(--muted);
     margin: 0;
     display: -webkit-box;
@@ -255,48 +310,22 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
-  .prod-info-row {
-    font-size: 0.78rem;
+  .prod-foot {
+    font-size: 0.7rem;
     color: var(--muted);
     display: flex;
     justify-content: space-between;
-    gap: 8px;
-    padding-top: 8px;
+    gap: 6px;
+    padding-top: 6px;
     border-top: 1px solid var(--border);
     margin-top: auto;
   }
-  .prod-actions {
-    display: flex;
-    gap: 8px;
-    padding-top: 10px;
-    border-top: 1px solid var(--border);
-  }
-  .btn-act {
-    flex: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    padding: 8px 10px;
-    border-radius: 11px;
-    border: 1px solid var(--border);
-    background: var(--bg);
-    color: var(--text);
-    font-size: 0.8rem;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .btn-act.danger {
-    color: #991b1b;
-    border-color: #fecaca;
-    background: #fef2f2;
-  }
 
-  /* Modal Detail */
+  /* Popup Modal (Tambah/Edit & Detail) */
   .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.52);
+    background: rgba(0, 0, 0, 0.56);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -304,28 +333,38 @@
     z-index: 999;
   }
   .modal-card {
+    position: relative;
     width: 100%;
-    max-width: 640px;
+    max-width: 660px;
     max-height: 90vh;
     overflow-y: auto;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 22px;
     padding: 20px;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.28);
   }
-  .modal-gallery {
+  .modal-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-right: 4px;
+  }
+  .modal-gallery-916 {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 10px;
     margin-bottom: 14px;
   }
-  .modal-gallery img {
+  .modal-gallery-916 img {
     width: 100%;
-    aspect-ratio: 4/3;
+    aspect-ratio: 9 / 16;
     object-fit: cover;
     border-radius: 12px;
     border: 1px solid var(--border);
+    cursor: pointer;
   }
   .kv-grid {
     display: grid;
@@ -339,11 +378,59 @@
     border-radius: 12px;
     padding: 10px 12px;
   }
-  .kv-label { font-size: 0.72rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
-  .kv-val { font-size: 0.9rem; font-weight: 800; margin-top: 2px; }
+  .kv-label { font-size: 0.7rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+  .kv-val { font-size: 0.86rem; font-weight: 800; margin-top: 2px; word-break: break-word; }
+
+  /* Lightbox preview foto penuh */
+  .lightbox-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.86);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 1200;
+  }
+  .lightbox-box {
+    position: relative;
+    max-width: 420px;
+    width: 100%;
+  }
+  .lightbox-box img {
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    object-fit: contain;
+    border-radius: 16px;
+    background: #111;
+    display: block;
+  }
+  .lightbox-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: none;
+    background: rgba(0, 0, 0, 0.75);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
 
   .msg-ok { color: #166534; background: #dcfce7; padding: 10px 14px; border-radius: 12px; font-weight: 700; margin-bottom: 12px; }
   .msg-err { color: #991b1b; background: #fee2e2; padding: 10px 14px; border-radius: 12px; font-weight: 700; margin-bottom: 12px; }
+  .empty-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px;
+    color: var(--muted);
+    grid-column: 1 / -1;
+  }
 </style>
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -390,85 +477,14 @@
     <div class="page-head">
       <div>
         <h1 style="margin:0;font-size:1.35rem;font-weight:800">Master Produk</h1>
-        <div style="font-size:0.82rem;color:var(--muted)">Klik kartu untuk lihat detail, edit, atau hapus</div>
+        <div style="font-size:0.82rem;color:var(--muted)">Klik kartu untuk detail • ikon pojok kanan atas untuk edit/hapus</div>
       </div>
-      <button type="button" class="btn-plus" title="Tambah Produk" aria-label="Tambah Produk" onclick="openForm()">
+      <button type="button" class="btn-plus" title="Tambah Produk" aria-label="Tambah Produk" onclick="openFormModal()">
         <i data-lucide="plus" size="22"></i>
       </button>
     </div>
 
     <div id="msg"></div>
-
-    <!-- Form Tambah / Edit (tertutup saat awal agar viewcard tampil dulu) -->
-    <section id="formPanel" class="card hidden">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
-        <h2 id="formTitle" style="margin:0;font-size:1.08rem;font-weight:800">Tambah Produk</h2>
-        <button type="button" class="btn-soft" onclick="closeForm()">Tutup</button>
-      </div>
-
-      <form onsubmit="submitProduk(event)">
-        <input type="hidden" id="editIdProduk">
-
-        <div class="field">
-          <label>Foto Produk (Bucket <code>PRODUK</code>)</label>
-          <div id="dropzone" class="dropzone"
-               ondragover="event.preventDefault();this.classList.add('dragover')"
-               ondragleave="this.classList.remove('dragover')"
-               ondrop="handleDrop(event)">
-            <i data-lucide="image-plus" size="26"></i>
-            <div style="font-weight:700;margin-top:6px">Tarik &amp; lepas foto ke sini</div>
-            <div style="font-size:0.78rem;color:var(--muted)">JPG, PNG, WEBP • bisa pilih banyak atau pakai kamera</div>
-            <div class="dropzone-actions">
-              <button type="button" class="btn-soft" onclick="document.getElementById('fotoFiles').click()">
-                <i data-lucide="upload" size="14"></i>Pilih File
-              </button>
-              <button type="button" class="btn-soft" onclick="document.getElementById('fotoCamera').click()">
-                <i data-lucide="camera" size="14"></i>Kamera
-              </button>
-            </div>
-            <input type="file" id="fotoFiles" accept="image/*" multiple class="hidden" onchange="uploadFoto(event)">
-            <input type="file" id="fotoCamera" accept="image/*" capture="environment" class="hidden" onchange="uploadFoto(event)">
-          </div>
-          <div id="thumbs" class="thumbs"></div>
-        </div>
-
-        <div class="grid-2">
-          <div class="field">
-            <label>Nama Produk *</label>
-            <input type="text" id="namaProduk" class="input" required placeholder="Contoh: Botol Pero">
-          </div>
-          <div class="field">
-            <label>Kategori</label>
-            <input type="text" id="kategoriProduk" class="input" placeholder="Contoh: Kebutuhan Harian">
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="field">
-            <label>Brand / Merk</label>
-            <input type="text" id="brandProduk" class="input" placeholder="Contoh: Pero">
-          </div>
-          <div class="field">
-            <label>Status</label>
-            <select id="statusProduk" class="input">
-              <option value="aktif">Aktif</option>
-              <option value="draft">Draft</option>
-              <option value="non aktif">Non Aktif</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="field">
-          <label>Deskripsi Produk</label>
-          <textarea id="deskripsiProduk" class="input" rows="3" placeholder="Deskripsi singkat produk"></textarea>
-        </div>
-
-        <div style="display:flex;gap:10px;justify-content:flex-end">
-          <button type="button" class="btn-soft" onclick="closeForm()">Batal</button>
-          <button type="submit" id="btnSubmit" class="portal-btn" style="padding:10px 18px">Simpan Produk</button>
-        </div>
-      </form>
-    </section>
 
     <!-- Filter & Pencarian -->
     <div class="toolbar">
@@ -486,9 +502,94 @@
   </main>
 </div>
 
-<!-- Modal Detail Produk -->
+<!-- Popup Form Tambah / Edit Produk -->
+<div id="formModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeFormModal()">
+  <div class="modal-card">
+    <div class="modal-top">
+      <h2 id="formTitle" style="margin:0;font-size:1.12rem;font-weight:800">Tambah Produk</h2>
+      <button type="button" class="icon-btn" title="Tutup" aria-label="Tutup" onclick="closeFormModal()">
+        <i data-lucide="x" size="16"></i>
+      </button>
+    </div>
+
+    <form onsubmit="submitProduk(event)">
+      <input type="hidden" id="editIdProduk">
+
+      <div class="field">
+        <label>Foto Produk 9:16 (Bucket <code>PRODUK</code>)</label>
+        <div id="dropzone" class="dropzone"
+             ondragover="event.preventDefault();this.classList.add('dragover')"
+             ondragleave="this.classList.remove('dragover')"
+             ondrop="handleDrop(event)">
+          <i data-lucide="image-plus" size="24"></i>
+          <div style="font-weight:700;margin-top:6px">Tarik &amp; lepas foto ke sini</div>
+          <div style="font-size:0.78rem;color:var(--muted)">Preview rasio 9:16 • klik foto untuk lihat penuh</div>
+          <div class="dropzone-actions">
+            <button type="button" class="btn-soft" onclick="document.getElementById('fotoFiles').click()">
+              <i data-lucide="upload" size="14"></i>Pilih File
+            </button>
+            <button type="button" class="btn-soft" onclick="document.getElementById('fotoCamera').click()">
+              <i data-lucide="camera" size="14"></i>Kamera
+            </button>
+          </div>
+          <input type="file" id="fotoFiles" accept="image/*" multiple class="hidden" onchange="uploadFoto(event)">
+          <input type="file" id="fotoCamera" accept="image/*" capture="environment" class="hidden" onchange="uploadFoto(event)">
+        </div>
+        <div id="thumbs" class="thumbs-916"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Nama Produk *</label>
+          <input type="text" id="namaProduk" class="input" required placeholder="Contoh: Botol Pero">
+        </div>
+        <div class="field">
+          <label>Kategori</label>
+          <input type="text" id="kategoriProduk" class="input" placeholder="Contoh: Kebutuhan Harian">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Brand / Merk</label>
+          <input type="text" id="brandProduk" class="input" placeholder="Contoh: Pero">
+        </div>
+        <div class="field">
+          <label>Status</label>
+          <select id="statusProduk" class="input">
+            <option value="aktif">Aktif</option>
+            <option value="draft">Draft</option>
+            <option value="non aktif">Non Aktif</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Deskripsi Produk</label>
+        <textarea id="deskripsiProduk" class="input" rows="3" placeholder="Deskripsi singkat produk"></textarea>
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button type="button" class="btn-soft" onclick="closeFormModal()">Batal</button>
+        <button type="submit" id="btnSubmit" class="portal-btn" style="padding:10px 18px">Simpan Produk</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Popup Detail Produk -->
 <div id="detailModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeDetail()">
   <div class="modal-card" id="detailContent"></div>
+</div>
+
+<!-- Lightbox Preview Foto 9:16 -->
+<div id="lightboxModal" class="lightbox-backdrop hidden" onclick="if(event.target===this)closeLightbox()">
+  <div class="lightbox-box">
+    <button type="button" class="lightbox-close" title="Tutup" aria-label="Tutup" onclick="closeLightbox()">
+      <i data-lucide="x" size="18"></i>
+    </button>
+    <img id="lightboxImg" src="" alt="Preview Foto">
+  </div>
 </div>
 
 <script>
@@ -503,8 +604,17 @@
     document.getElementById('msg').innerHTML = `<div class="${type === 'ok' ? 'msg-ok' : 'msg-err'}">${esc(text)}</div>`;
   };
 
-  function openForm(prod = null) {
-    document.getElementById('formPanel').classList.remove('hidden');
+  function openLightbox(url) {
+    if (!url) return;
+    document.getElementById('lightboxImg').src = url;
+    document.getElementById('lightboxModal').classList.remove('hidden');
+    if (window.lucide) window.lucide.createIcons();
+  }
+  function closeLightbox() {
+    document.getElementById('lightboxModal').classList.add('hidden');
+  }
+
+  function openFormModal(prod = null) {
     if (prod) {
       document.getElementById('formTitle').textContent = `Edit Produk: ${prod.nama_produk}`;
       document.getElementById('editIdProduk').value = prod.id_produk;
@@ -525,12 +635,12 @@
       fotoUrls = [];
     }
     renderThumbs();
+    document.getElementById('formModal').classList.remove('hidden');
     if (window.lucide) window.lucide.createIcons();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function closeForm() {
-    document.getElementById('formPanel').classList.add('hidden');
+  function closeFormModal() {
+    document.getElementById('formModal').classList.add('hidden');
   }
 
   function handleDrop(e) {
@@ -571,9 +681,9 @@
 
   function renderThumbs() {
     document.getElementById('thumbs').innerHTML = fotoUrls.map((u, idx) => `
-      <div class="thumb-item">
+      <div class="thumb-916" onclick="openLightbox('${esc(u)}')">
         <img src="${esc(u)}" alt="">
-        <button type="button" title="Hapus foto" onclick="fotoUrls.splice(${idx},1);renderThumbs()">×</button>
+        <button type="button" class="del-photo" title="Hapus foto" onclick="event.stopPropagation();fotoUrls.splice(${idx},1);renderThumbs()">×</button>
       </div>
     `).join('');
   }
@@ -599,7 +709,7 @@
     const { error } = await window.sb.from('produk').upsert(payload, { onConflict: 'id_produk' });
     if (error) return showMsg('err', 'Gagal simpan: ' + error.message);
 
-    closeForm();
+    closeFormModal();
     showMsg('ok', editId ? `Produk "${nama}" diperbarui.` : `Produk "${nama}" berhasil disimpan.`);
     loadProduk();
   }
@@ -623,7 +733,7 @@
 
     const el = document.getElementById('daftarProduk');
     if (!rows.length) {
-      el.innerHTML = '<div class="card" style="color:var(--muted)">Belum ada produk yang cocok.</div>';
+      el.innerHTML = '<div class="empty-card">Belum ada produk yang cocok.</div>';
       return;
     }
 
@@ -632,29 +742,27 @@
       const img = photos[0] || '/logo-jastipin-tan.png';
       return `
         <article class="prod-card" onclick="openDetail('${esc(p.id_produk)}')">
-          <img class="prod-img" src="${esc(img)}" alt="${esc(p.nama_produk)}" onerror="this.src='/logo-jastipin-tan.png'">
+          <div class="prod-media">
+            <img class="prod-img" src="${esc(img)}" alt="${esc(p.nama_produk)}" onerror="this.src='/logo-jastipin-tan.png'">
+            <div class="card-corner-actions" onclick="event.stopPropagation()">
+              <button type="button" class="corner-icon-btn" title="Edit" aria-label="Edit" onclick="editById('${esc(p.id_produk)}')">
+                <i data-lucide="pencil" size="14"></i>
+              </button>
+              <button type="button" class="corner-icon-btn danger" title="Hapus" aria-label="Hapus" onclick="deleteById('${esc(p.id_produk)}', '${esc(p.nama_produk)}')">
+                <i data-lucide="trash-2" size="14"></i>
+              </button>
+            </div>
+          </div>
           <div class="prod-body">
             <div class="prod-meta">
               <span class="pill">${esc(p.status || 'aktif')}</span>
-              <span class="pill">${esc(p.kategori || 'Tanpa Kategori')}</span>
               <span class="pill">${photos.length} foto</span>
             </div>
             <h3 class="prod-title">${esc(p.nama_produk)}</h3>
             <p class="prod-desc">${esc(p.deskripsi_default || 'Belum ada deskripsi.')}</p>
-            <div class="prod-info-row">
-              <span>Brand: <strong>${esc(p.brand || '-')}</strong></span>
-              <span>${esc(p.id_produk)}</span>
-            </div>
-            <div class="prod-actions" onclick="event.stopPropagation()">
-              <button type="button" class="btn-act" onclick="openDetail('${esc(p.id_produk)}')">
-                <i data-lucide="eye" size="14"></i>Detail
-              </button>
-              <button type="button" class="btn-act" onclick="editById('${esc(p.id_produk)}')">
-                <i data-lucide="pencil" size="14"></i>Edit
-              </button>
-              <button type="button" class="btn-act danger" onclick="deleteById('${esc(p.id_produk)}', '${esc(p.nama_produk)}')">
-                <i data-lucide="trash-2" size="14"></i>Hapus
-              </button>
+            <div class="prod-foot">
+              <span>${esc(p.kategori || 'Tanpa Kategori')}</span>
+              <span>${esc(p.brand || '-')}</span>
             </div>
           </div>
         </article>
@@ -668,13 +776,23 @@
     if (!p) return;
     const photos = Array.isArray(p.foto_gallery) ? p.foto_gallery : [];
     const galleryHtml = photos.length
-      ? `<div class="modal-gallery">${photos.map((u) => `<img src="${esc(u)}" alt="">`).join('')}</div>`
+      ? `<div class="modal-gallery-916">${photos.map((u) => `<img src="${esc(u)}" alt="" onclick="openLightbox('${esc(u)}')">`).join('')}</div>`
       : '';
 
     document.getElementById('detailContent').innerHTML = `
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">
+      <div class="modal-top">
         <h2 style="margin:0;font-size:1.15rem;font-weight:800">${esc(p.nama_produk)}</h2>
-        <button type="button" class="btn-soft" onclick="closeDetail()">Tutup</button>
+        <div style="display:flex;gap:6px">
+          <button type="button" class="icon-btn" title="Edit" aria-label="Edit" onclick="closeDetail();editById('${esc(p.id_produk)}')">
+            <i data-lucide="pencil" size="15"></i>
+          </button>
+          <button type="button" class="icon-btn danger" title="Hapus" aria-label="Hapus" onclick="closeDetail();deleteById('${esc(p.id_produk)}','${esc(p.nama_produk)}')">
+            <i data-lucide="trash-2" size="15"></i>
+          </button>
+          <button type="button" class="icon-btn" title="Tutup" aria-label="Tutup" onclick="closeDetail()">
+            <i data-lucide="x" size="16"></i>
+          </button>
+        </div>
       </div>
       ${galleryHtml}
       <p style="margin:0 0 12px;color:var(--muted);line-height:1.5">${esc(p.deskripsi_default || 'Tidak ada deskripsi.')}</p>
@@ -686,12 +804,9 @@
         <div class="kv-box"><div class="kv-label">Dibuat</div><div class="kv-val">${esc(fmtDate(p.created_at))}</div></div>
         <div class="kv-box"><div class="kv-label">Diupdate</div><div class="kv-val">${esc(fmtDate(p.updated_at))}</div></div>
       </div>
-      <div style="display:flex;gap:10px;justify-content:flex-end">
-        <button type="button" class="btn-act" onclick="closeDetail();editById('${esc(p.id_produk)}')">Edit Produk</button>
-        <button type="button" class="btn-act danger" onclick="closeDetail();deleteById('${esc(p.id_produk)}','${esc(p.nama_produk)}')">Hapus</button>
-      </div>
     `;
     document.getElementById('detailModal').classList.remove('hidden');
+    if (window.lucide) window.lucide.createIcons();
   }
 
   function closeDetail() {
@@ -700,7 +815,7 @@
 
   function editById(id) {
     const p = allProducts.find((x) => x.id_produk === id);
-    if (p) openForm(p);
+    if (p) openFormModal(p);
   }
 
   async function deleteById(id, nama) {
