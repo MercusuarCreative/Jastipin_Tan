@@ -432,6 +432,20 @@
     font-size: 0.76rem;
   }
 
+  .role-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    background: color-mix(in srgb, var(--brand) 16%, var(--bg));
+    color: var(--text);
+    border: 1px solid color-mix(in srgb, var(--brand) 30%, var(--border));
+  }
+
   .icon-action {
     display: inline-flex;
     align-items: center;
@@ -509,6 +523,11 @@
     font-weight: 700;
     text-align: right;
   }
+
+  select.input.caps-select {
+    text-transform: uppercase;
+    font-weight: 700;
+  }
 </style>
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -564,7 +583,7 @@
 
       <div class="dd" id="ddStatus">
         <button type="button" class="dd-btn" onclick="toggleDd('statusMenu')">
-          <span id="statusLabel">Status: Semua</span>
+          <span id="statusLabel">Status: SEMUA</span>
           <i data-lucide="chevron-down" size="16"></i>
         </button>
         <div id="statusMenu" class="dd-menu hidden">
@@ -578,7 +597,7 @@
 
       <div class="dd" id="ddRole">
         <button type="button" class="dd-btn" onclick="toggleDd('roleMenu')">
-          <span id="roleLabel">Role: Semua</span>
+          <span id="roleLabel">Role: SEMUA</span>
           <i data-lucide="chevron-down" size="16"></i>
         </button>
         <div id="roleMenu" class="dd-menu hidden">
@@ -608,15 +627,15 @@
       <div class="form-grid-2">
         <div class="field"><label>ID Anggota *</label><input type="text" id="fId" class="input" readonly required></div>
         <div class="field"><label>Status Akun *</label>
-          <select id="fStatus" class="input">
-            <option value="aktif">aktif</option>
-            <option value="non aktif">non aktif</option>
-            <option value="menunggu">menunggu</option>
+          <select id="fStatus" class="input caps-select" onchange="this.value=normalizeStatus(this.value)">
+            <option value="aktif">AKTIF</option>
+            <option value="non aktif">NON AKTIF</option>
+            <option value="menunggu">MENUNGGU</option>
           </select>
         </div>
       </div>
       <div class="form-grid-2">
-        <div class="field"><label>Nama Anggota (Title Case) *</label><input type="text" id="fNama" class="input" required></div>
+        <div class="field"><label>Nama Anggota *</label><input type="text" id="fNama" class="input" required></div>
         <div class="field"><label>Username *</label><input type="text" id="fUser" class="input" required></div>
       </div>
       <div class="form-grid-2">
@@ -631,14 +650,14 @@
         <div class="field"><label>Jenis Kelamin</label>
           <select id="fJk" class="input">
             <option value="">-</option>
-            <option value="L">L</option>
-            <option value="P">P</option>
+            <option value="L">Laki-laki</option>
+            <option value="P">Perempuan</option>
           </select>
         </div>
-        <div class="field"><label>Tanggal Lahir</label><input type="date" id="fLahir" class="input"></div>
+        <div class="field"><label>Tanggal Lahir</label><input type="date" id="fLahir" class="input" onchange="syncDefaultPasswordFromBirth()"></div>
       </div>
-      <div class="field"><label>Alamat (Title Case)</label><input type="text" id="fAlamat" class="input" placeholder="Contoh: Jastip Bali"></div>
-      <div class="field"><label>Password <span id="passHint" style="font-weight:400">(wajib untuk anggota baru)</span></label><input type="password" id="fPass" class="input" minlength="4"></div>
+      <div class="field"><label>Alamat</label><input type="text" id="fAlamat" class="input" placeholder="Contoh: Jastip Bali"></div>
+      <div class="field"><label>Password <span id="passHint" style="font-weight:400">(otomatis DDMMYY dari tanggal lahir jika dikosongkan)</span></label><input type="text" id="fPass" class="input" minlength="4" placeholder="DDMMYY"></div>
       <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px">
         <button type="button" class="btn" style="padding:10px 18px" onclick="closeAnggotaModal()">Batal</button>
         <button type="submit" class="portal-btn" style="padding:10px 20px">Simpan</button>
@@ -706,6 +725,30 @@
     return 'badge-menunggu';
   }
 
+  function formatGender(jk) {
+    const v = String(jk || '').trim().toUpperCase();
+    if (v === 'L' || v === 'LAKI-LAKI' || v === 'LAKI LAKI') return 'Laki-laki';
+    if (v === 'P' || v === 'PEREMPUAN') return 'Perempuan';
+    return '-';
+  }
+
+  function birthToDDMMYY(dateStr) {
+    const m = String(dateStr || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return '';
+    const yyyy = m[1];
+    const mm = m[2];
+    const dd = m[3];
+    return `${dd}${mm}${yyyy.slice(-2)}`;
+  }
+
+  function syncDefaultPasswordFromBirth() {
+    if (editMode.value === '1') return;
+    const pass = birthToDDMMYY(fLahir.value);
+    if (pass && !fPass.dataset.manualEdited) {
+      fPass.value = pass;
+    }
+  }
+
   (async function () {
     if (window.lucide && typeof window.lucide.createIcons === 'function') {
       window.lucide.createIcons();
@@ -724,6 +767,10 @@
     }
 
     document.getElementById('admAvatar').textContent = getInitials(member);
+    fPass.addEventListener('input', () => {
+      fPass.dataset.manualEdited = fPass.value.trim() ? '1' : '';
+    });
+
     await loadRoles();
     await loadAnggota();
 
@@ -760,13 +807,13 @@
     sel.innerHTML = '';
 
     const entries = rolesList.length
-      ? rolesList.map((r) => [String(r.id_role), `${r.id_role} - ${r.nama_role || r.id_role}`])
+      ? rolesList.map((r) => [String(r.id_role), String(r.nama_role || r.id_role).replace(/_/g, ' ').toUpperCase()])
       : [
-          ['0', '0 - super_admin'],
-          ['1', '1 - owner'],
-          ['2', '2 - admin'],
-          ['3', '3 - reseller'],
-          ['4', '4 - member']
+          ['0', 'SUPER ADMIN'],
+          ['1', 'OWNER'],
+          ['2', 'ADMIN'],
+          ['3', 'RESELLER'],
+          ['4', 'MEMBER']
         ];
 
     entries.forEach(([id, label]) => {
@@ -781,15 +828,31 @@
     renderRoleOptions();
   }
 
+  function rolePriority(role) {
+    const n = parseInt(String(role ?? ''), 10);
+    if (n === 0) return 0;
+    if (n === 1) return 1;
+    if (n === 2) return 2;
+    return 3;
+  }
+
   async function loadAnggota() {
     const { data } = await window.sb.from('anggota').select('*').order('created_at', { ascending: false });
-    allAnggota = data || [];
+    allAnggota = (data || []).slice().sort((a, b) => {
+      const pa = rolePriority(a.role);
+      const pb = rolePriority(b.role);
+      if (pa !== pb) return pa - pb;
+      const na = toTitleCase(a.nama_anggota || '');
+      const nb = toTitleCase(b.nama_anggota || '');
+      return na.localeCompare(nb, 'id', { sensitivity: 'base' });
+    });
     renderAnggota();
   }
 
-  function formatRoleLabel(role) {
+  function formatRoleName(role) {
     const key = String(role ?? '');
-    return rolesMap[key] || (key || '-');
+    if (rolesMap[key]) return rolesMap[key];
+    return key ? key.toUpperCase() : '-';
   }
 
   function toggleClear(inputId, btnId) {
@@ -818,13 +881,13 @@
       statusFilterSearch.value = '';
       clrStatusFilter.classList.add('hidden');
       selectedStatus = 'semua';
-      statusLabel.textContent = 'Status: Semua';
+      statusLabel.textContent = 'Status: SEMUA';
       renderStatusOptions();
     } else {
       roleFilterSearch.value = '';
       clrRoleFilter.classList.add('hidden');
       selectedRole = 'semua';
-      roleLabel.textContent = 'Role: Semua';
+      roleLabel.textContent = 'Role: SEMUA';
       renderRoleOptions();
     }
     renderAnggota();
@@ -833,10 +896,10 @@
   function renderStatusOptions() {
     const q = (statusFilterSearch.value || '').toLowerCase().trim();
     const opts = [
-      { v: 'semua', l: 'Semua' },
-      { v: 'aktif', l: 'aktif' },
-      { v: 'non aktif', l: 'non aktif' },
-      { v: 'menunggu', l: 'menunggu' }
+      { v: 'semua', l: 'SEMUA' },
+      { v: 'aktif', l: 'AKTIF' },
+      { v: 'non aktif', l: 'NON AKTIF' },
+      { v: 'menunggu', l: 'MENUNGGU' }
     ].filter((o) => o.l.toLowerCase().includes(q));
 
     statusOptions.innerHTML = opts
@@ -855,7 +918,7 @@
   function renderRoleOptions() {
     const q = (roleFilterSearch.value || '').toLowerCase().trim();
     const opts = [
-      { v: 'semua', l: 'Semua' },
+      { v: 'semua', l: 'SEMUA' },
       ...Object.entries(rolesMap).map(([v, l]) => ({ v, l }))
     ].filter((o) => o.l.toLowerCase().includes(q));
 
@@ -879,7 +942,7 @@
       if (selectedStatus !== 'semua' && st !== selectedStatus) return false;
       if (selectedRole !== 'semua' && String(a.role || '') !== selectedRole) return false;
       if (!q) return true;
-      return [a.id_anggota, a.nama_anggota, a.username, a.hp, a.email, a.alamat, formatRoleLabel(a.role)]
+      return [a.id_anggota, a.nama_anggota, a.username, a.hp, a.email, a.alamat, formatRoleName(a.role)]
         .some((x) => String(x || '').toLowerCase().includes(q));
     });
 
@@ -910,8 +973,8 @@
             <div class="member-meta-row"><i data-lucide="map-pin" size="14"></i><span>${escapeHtml(a.alamat ? toTitleCase(a.alamat) : '-')}</span></div>
           </div>
           <div class="member-actions">
+            <span class="role-pill">${escapeHtml(formatRoleName(a.role))}</span>
             <span style="color:var(--muted);font-weight:600">@${escapeHtml(a.username || '-')}</span>
-            <span style="color:var(--brand);font-weight:700;display:inline-flex;align-items:center;gap:4px">Detail <i data-lucide="arrow-up-right" size="14"></i></span>
           </div>
         </article>
       `;
@@ -922,21 +985,43 @@
     }
   }
 
+  function formatLiveTitleCase(val) {
+    return String(val || '').replace(/(^|[\s\-/,(])([a-zA-Z\u00C0-\u024F])/g, (_, sep, ch) => sep + ch.toUpperCase());
+  }
+
   function bindTitleCaseInputs() {
+    fNama.oninput = () => {
+      const pos = fNama.selectionStart;
+      const next = formatLiveTitleCase(fNama.value);
+      if (next !== fNama.value) {
+        fNama.value = next;
+        if (typeof pos === 'number') fNama.setSelectionRange(pos, pos);
+      }
+    };
     fNama.onblur = () => { fNama.value = toTitleCase(fNama.value); };
+
+    fAlamat.oninput = () => {
+      const pos = fAlamat.selectionStart;
+      const next = formatLiveTitleCase(fAlamat.value);
+      if (next !== fAlamat.value) {
+        fAlamat.value = next;
+        if (typeof pos === 'number') fAlamat.setSelectionRange(pos, pos);
+      }
+    };
     fAlamat.onblur = () => { fAlamat.value = toTitleCase(fAlamat.value); };
   }
 
   function openAnggotaModal() {
     editMode.value = '0';
     anggotaModalTitle.textContent = 'Tambah Anggota';
-    passHint.textContent = '(wajib untuk anggota baru)';
+    passHint.textContent = '(otomatis DDMMYY dari tanggal lahir jika dikosongkan)';
     fAnggota.reset();
+    fPass.dataset.manualEdited = '';
     fId.readOnly = true;
     fId.value = toUpperSafe(nextAnggotaId());
     fStatus.value = 'aktif';
     fJoin.value = new Date().toISOString().slice(0, 10);
-    fPass.required = true;
+    fPass.required = false;
     bindTitleCaseInputs();
     anggotaModal.classList.remove('hidden');
     if (window.lucide) window.lucide.createIcons();
@@ -948,6 +1033,7 @@
     editMode.value = '1';
     anggotaModalTitle.textContent = 'Edit Anggota';
     passHint.textContent = '(kosongkan jika tidak diubah)';
+    fPass.dataset.manualEdited = '';
     fId.readOnly = true;
     fId.value = a.id_anggota;
     fNama.value = toTitleCase(a.nama_anggota || '');
@@ -957,7 +1043,7 @@
     fRole.value = String(a.role ?? '');
     fStatus.value = normalizeStatus(a.status_akun);
     fJoin.value = (a.tanggal_join || '').slice(0, 10);
-    fJk.value = a.jeniskelamin || '';
+    fJk.value = (a.jeniskelamin || '').toUpperCase();
     fLahir.value = (a.tanggal_lahir || '').slice(0, 10);
     fAlamat.value = a.alamat ? toTitleCase(a.alamat) : '';
     fPass.value = '';
@@ -974,6 +1060,10 @@
   async function saveAnggota(e) {
     e.preventDefault();
     const isEdit = editMode.value === '1';
+    const rawPass = fPass.value.trim();
+    const defaultPass = birthToDDMMYY(fLahir.value);
+    const finalPass = rawPass || (!isEdit ? defaultPass : '');
+
     const payload = {
       id_anggota: toUpperSafe(fId.value),
       nama_anggota: toTitleCase(fNama.value),
@@ -991,13 +1081,13 @@
     };
 
     if (!isEdit) payload.created_by = me?.id_anggota || null;
-    if (fPass.value.trim()) payload.password = fPass.value;
+    if (finalPass) payload.password = finalPass;
 
     let res;
     if (isEdit) {
       res = await window.sb.from('anggota').update(payload).eq('id_anggota', payload.id_anggota);
     } else {
-      if (!payload.password) return alert('Password wajib diisi.');
+      if (!finalPass) return alert('Isi password atau tanggal lahir (DDMMYY) untuk password default.');
       res = await window.sb.from('anggota').insert(payload);
     }
 
@@ -1007,7 +1097,7 @@
   }
 
   async function nonaktifkanAnggota(id) {
-    if (!confirm('Nonaktifkan anggota ' + id + ' (status menjadi non aktif)?')) return;
+    if (!confirm('Nonaktifkan anggota ' + id + ' (status menjadi NON AKTIF)?')) return;
     const { error } = await window.sb
       .from('anggota')
       .update({
@@ -1032,18 +1122,13 @@
       <div class="detail-row"><span>Nama Anggota</span><span>${escapeHtml(toTitleCase(a.nama_anggota) || '-')}</span></div>
       <div class="detail-row"><span>No. HP</span><span>${escapeHtml(a.hp || '-')}</span></div>
       <div class="detail-row"><span>Email</span><span>${escapeHtml(toLowerSafe(a.email) || '-')}</span></div>
-      <div class="detail-row"><span>Jenis Kelamin</span><span>${escapeHtml(a.jeniskelamin || '-')}</span></div>
+      <div class="detail-row"><span>Jenis Kelamin</span><span>${escapeHtml(formatGender(a.jeniskelamin))}</span></div>
       <div class="detail-row"><span>Tanggal Lahir</span><span>${escapeHtml((a.tanggal_lahir || '').slice(0, 10) || '-')}</span></div>
       <div class="detail-row"><span>Alamat</span><span>${escapeHtml(a.alamat ? toTitleCase(a.alamat) : '-')}</span></div>
-      <div class="detail-row"><span>Role</span><span>${escapeHtml(formatRoleLabel(a.role))}</span></div>
+      <div class="detail-row"><span>Role</span><span>${escapeHtml(formatRoleName(a.role))}</span></div>
       <div class="detail-row"><span>Status Akun</span><span class="badge ${statusBadgeClass(st)}">${escapeHtml(st)}</span></div>
       <div class="detail-row"><span>Username</span><span>@${escapeHtml(a.username || '-')}</span></div>
       <div class="detail-row"><span>Tanggal Join</span><span>${escapeHtml((a.tanggal_join || '').slice(0, 10) || '-')}</span></div>
-      <div class="detail-row"><span>Created By</span><span>${escapeHtml(a.created_by || '-')}</span></div>
-      <div class="detail-row"><span>Created At</span><span>${escapeHtml(a.created_at || '-')}</span></div>
-      <div class="detail-row"><span>Updated By</span><span>${escapeHtml(a.updated_by || '-')}</span></div>
-      <div class="detail-row"><span>Updated At</span><span>${escapeHtml(a.updated_at || '-')}</span></div>
-      <div class="detail-row"><span>Auth User ID</span><span>${escapeHtml(a.auth_user_id || '-')}</span></div>
     `;
     detailModal.classList.remove('hidden');
     if (window.lucide) window.lucide.createIcons();
@@ -1068,8 +1153,9 @@
           <tr><td>Username</td><td>@${escapeHtml(a.username || '-')}</td></tr>
           <tr><td>No. HP</td><td>${escapeHtml(a.hp || '-')}</td></tr>
           <tr><td>Email</td><td>${escapeHtml(a.email || '-')}</td></tr>
+          <tr><td>Jenis Kelamin</td><td>${escapeHtml(formatGender(a.jeniskelamin))}</td></tr>
           <tr><td>Alamat</td><td>${escapeHtml(a.alamat ? toTitleCase(a.alamat) : '-')}</td></tr>
-          <tr><td>Role</td><td>${escapeHtml(formatRoleLabel(a.role))}</td></tr>
+          <tr><td>Role</td><td>${escapeHtml(formatRoleName(a.role))}</td></tr>
           <tr><td>Status</td><td>${escapeHtml(normalizeStatus(a.status_akun).toUpperCase())}</td></tr>
           <tr><td>Tanggal Join</td><td>${escapeHtml((a.tanggal_join || '').slice(0, 10) || '-')}</td></tr>
         </table>
