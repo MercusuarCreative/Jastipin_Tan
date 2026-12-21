@@ -12,12 +12,12 @@
 .container{max-width:1180px;margin:0 auto;padding:24px 16px 64px}
 @media(min-width:1024px){.container{padding:32px 24px 64px}}
 .page-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
-.page-title{font-size:1.35rem;font-weight:800;color:var(--text)}
+.page-title{font-size:1.35rem;font-weight:800;color:var(--text);margin:0}
 .pill-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:16px}
 .chip{padding:7px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:.8rem;font-weight:700;color:var(--muted);white-space:nowrap;cursor:pointer}
 .chip.active{background:var(--text);color:var(--bg);border-color:var(--text)}
 .search-wrap{position:relative;max-width:420px;width:100%;margin-bottom:16px}
-.input{width:100%;padding:10px 36px 10px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font-size:.9rem}
+.input{width:100%;padding:10px 36px 10px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font-size:.9rem;box-sizing:border-box}
 .input:focus{outline:none;border-color:var(--brand)}
 .clear-x{
   position:absolute;right:8px;top:50%;transform:translateY(-50%);
@@ -26,15 +26,14 @@
 }
 .clear-x:hover{color:var(--text);background:rgba(74,50,43,.08)}
 
-/* Viewcard Grid */
 .event-grid{display:grid;grid-template-columns:1fr;gap:14px}
 @media(min-width:700px){.event-grid{grid-template-columns:repeat(2,1fr)}}
 @media(min-width:1100px){.event-grid{grid-template-columns:repeat(3,1fr);gap:18px}}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:18px;box-shadow:0 6px 24px rgba(74,50,43,.06);display:flex;flex-direction:column;gap:12px;transition:transform .14s ease,border-color .14s ease}
 .card:hover{transform:translateY(-2px);border-color:var(--brand)}
 .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-.card-title{font-size:1.05rem;font-weight:800;color:var(--text);line-height:1.3}
-.card-id{font-size:.73rem;font-weight:700;color:var(--muted);margin-bottom:2px}
+.card-title{font-size:1.05rem;font-weight:800;color:var(--text);line-height:1.3;margin:2px 0 0}
+.card-id{font-size:.73rem;font-weight:700;color:var(--muted)}
 .badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.7rem;font-weight:800;letter-spacing:.03em;white-space:nowrap}
 .badge-aktif{background:#dcfce7;color:#166534}
 .badge-selesai{background:#fee2e2;color:#991b1b}
@@ -65,8 +64,9 @@
   </div>
 
   <div class="pill-row">
-    <button type="button" class="chip active" onclick="setFilter('aktif',this)">AKTIF</button>
-    <button type="button" class="chip" onclick="setFilter('semua',this)">SEMUA</button>
+    <button type="button" class="chip active" onclick="setFilter('semua',this)">SEMUA</button>
+    <button type="button" class="chip" onclick="setFilter('berlangsung',this)">BERLANGSUNG</button>
+    <button type="button" class="chip" onclick="setFilter('menunggu',this)">MENUNGGU</button>
     <button type="button" class="chip" onclick="setFilter('selesai',this)">SELESAI</button>
   </div>
 
@@ -77,23 +77,34 @@
 
 <script>
 let allEvents = [];
-let curFilter = 'aktif';
+let curFilter = 'semua';
 
 (async function(){
-  lucide.createIcons();
-  await loadStoreProfile();
+  if (window.lucide) lucide.createIcons();
+  if (typeof loadStoreProfile === 'function') await loadStoreProfile();
   await loadPublicEvents();
 })();
 
-function toUpperSafe(str){
-  return String(str||'').trim().toUpperCase();
+function esc(v){
+  return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
-function statusBadgeClass(st){
-  const s = toUpperSafe(st);
-  if(s === 'AKTIF') return 'badge-aktif';
-  if(s === 'SELESAI' || s === 'NONAKTIF' || s === 'NON AKTIF' || s === 'TUTUP') return 'badge-selesai';
-  return 'badge-draft';
+function fmtDateId(d){
+  if(!d) return '-';
+  const dt = new Date(String(d).slice(0,10) + 'T00:00:00');
+  if(Number.isNaN(dt.getTime())) return String(d);
+  return dt.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});
+}
+
+function computePhase(ev){
+  const st = String(ev.status || '').toLowerCase().trim();
+  if(st === 'non aktif' || st === 'nonaktif') return {key:'selesai',rank:2,label:'SELESAI',cls:'badge-selesai'};
+  const today = new Date().toISOString().slice(0,10);
+  const mulai = String(ev.tanggal_mulai || '').slice(0,10);
+  const selesai = String(ev.tanggal_selesai || '').slice(0,10);
+  if(selesai && selesai < today) return {key:'selesai',rank:2,label:'SELESAI',cls:'badge-selesai'};
+  if(mulai && mulai > today) return {key:'menunggu',rank:1,label:'MENUNGGU',cls:'badge-draft'};
+  return {key:'berlangsung',rank:0,label:'BERLANGSUNG',cls:'badge-aktif'};
 }
 
 function toggleClear(){
@@ -119,13 +130,16 @@ async function loadPublicEvents(){
   const { data, error } = await window.sb
     .from('event')
     .select('*')
-    .order('created_at', { ascending: false });
+    .order('tanggal_mulai', { ascending: true });
 
   if(error){
-    grid.innerHTML = `<div class="empty-state" style="color:var(--danger)">Gagal memuat event: ${error.message}</div>`;
+    grid.innerHTML = `<div class="empty-state" style="color:var(--danger)">Gagal memuat event: ${esc(error.message)}</div>`;
     return;
   }
-  allEvents = data || [];
+  allEvents = (data || []).filter(ev => {
+    const st = String(ev.status || '').toLowerCase().trim();
+    return st !== 'non aktif' && st !== 'nonaktif';
+  });
   renderEvents();
 }
 
@@ -133,42 +147,64 @@ function renderEvents(){
   const grid = document.getElementById('eventGrid');
   const q = (document.getElementById('qEvent').value || '').toLowerCase().trim();
 
-  const rows = allEvents.filter(x => {
-    const st = String(x.status || 'aktif').toLowerCase();
-    if(curFilter !== 'semua' && st !== curFilter) return false;
-    if(!q) return true;
-    return [x.id_event, x.nama_event, x.deskripsi, x.cover_url, x.status]
-      .some(v => String(v || '').toLowerCase().includes(q));
-  });
+  const rows = allEvents
+    .filter(ev => {
+      const phase = computePhase(ev);
+      if(curFilter !== 'semua' && phase.key !== curFilter) return false;
+      if(!q) return true;
+      return [ev.id_event, ev.nama_event, ev.lokasi, ev.kota, ev.negara, ev.deskripsi]
+        .some(v => String(v || '').toLowerCase().includes(q));
+    })
+    .sort((a, b) => {
+      const pa = computePhase(a);
+      const pb = computePhase(b);
+      if(pa.rank !== pb.rank) return pa.rank - pb.rank;
+      const ma = String(a.tanggal_mulai || '9999-12-31');
+      const mb = String(b.tanggal_mulai || '9999-12-31');
+      if(ma !== mb) return ma.localeCompare(mb);
+      return String(a.nama_event || '').localeCompare(String(b.nama_event || ''));
+    });
 
   if(!rows.length){
     grid.innerHTML = '<div class="empty-state">Belum ada event yang tersedia.</div>';
     return;
   }
 
-  grid.innerHTML = rows.map(x => `
-    <article class="card">
-      <div class="card-top">
-        <div>
-          <div class="card-id">${toUpperSafe(x.id_event)}</div>
-          <h2 class="card-title">${x.nama_event || '-'}</h2>
+  grid.innerHTML = rows.map(ev => {
+    const phase = computePhase(ev);
+    const lokasi = ev.lokasi || [ev.kota, ev.negara].filter(Boolean).join(' / ') || '-';
+    return `
+      <article class="card">
+        <div class="card-top">
+          <div>
+            <div class="card-id">${esc(String(ev.id_event || '').toUpperCase())}</div>
+            <h2 class="card-title">${esc(ev.nama_event || '-')}</h2>
+          </div>
+          <span class="badge ${phase.cls}">${phase.label}</span>
         </div>
-        <span class="badge ${statusBadgeClass(x.status)}">${toUpperSafe(x.status || 'AKTIF')}</span>
-      </div>
-      <div class="event-meta">
-        <div class="event-meta-row">
-          <span>Periode / Info</span>
-          <span>${x.deskripsi || '-'}</span>
+        <div class="event-meta">
+          <div class="event-meta-row">
+            <span>Periode</span>
+            <span>${esc(fmtDateId(ev.tanggal_mulai))} - ${esc(fmtDateId(ev.tanggal_selesai))}</span>
+          </div>
+          <div class="event-meta-row">
+            <span>Lokasi</span>
+            <span>${esc(lokasi)}</span>
+          </div>
+          <div class="event-meta-row">
+            <span>Tanggal Ready</span>
+            <span>${esc(fmtDateId(ev.tanggal_ready))}</span>
+          </div>
+          <div class="event-meta-row">
+            <span>Info</span>
+            <span>${esc(ev.deskripsi || '-')}</span>
+          </div>
         </div>
-        <div class="event-meta-row">
-          <span>Lokasi</span>
-          <span>${x.cover_url || '-'}</span>
-        </div>
-      </div>
-    </article>
-  `).join('');
+      </article>
+    `;
+  }).join('');
 
-  lucide.createIcons();
+  if (window.lucide) lucide.createIcons();
 }
 </script>
 </body>

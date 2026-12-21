@@ -685,6 +685,34 @@
     padding-bottom: 0;
   }
 
+
+  .view-toggle {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    gap: 2px;
+  }
+  .view-toggle-btn {
+    width: 34px;
+    height: 32px;
+    border-radius: 9px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.14s ease, color 0.14s ease;
+  }
+  .view-toggle-btn.active {
+    background: var(--text);
+    color: var(--bg);
+  }
+
 </style>
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -740,9 +768,9 @@
           <button type="button" class="seg-btn" data-tab="menunggu" onclick="setStatusTab('menunggu')">Menunggu</button>
           <button type="button" class="seg-btn" data-tab="selesai" onclick="setStatusTab('selesai')">Selesai</button>
         </div>
-        <div class="seg-tabs" id="viewTabs" aria-label="Mode tampilan">
-          <button type="button" class="seg-btn active" data-view="card" onclick="setViewMode('card')"><i data-lucide="layout-grid" size="13" style="vertical-align:-2px;margin-right:4px"></i>ViewCard</button>
-          <button type="button" class="seg-btn" data-view="table" onclick="setViewMode('table')"><i data-lucide="table" size="13" style="vertical-align:-2px;margin-right:4px"></i>Tabel</button>
+        <div class="view-toggle" id="viewTabs" role="group" aria-label="Mode tampilan">
+          <button type="button" class="view-toggle-btn active" data-view="card" title="ViewCard" aria-label="ViewCard" onclick="setViewMode('card')"><i data-lucide="layout-grid" size="16"></i></button>
+          <button type="button" class="view-toggle-btn" data-view="table" title="Tabel" aria-label="Tabel" onclick="setViewMode('table')"><i data-lucide="table" size="16"></i></button>
         </div>
       </div>
       <div class="search-box">
@@ -937,7 +965,7 @@
 
   function setViewMode(view) {
     activeView = view === 'table' ? 'table' : 'card';
-    document.querySelectorAll('#viewTabs .seg-btn').forEach((b) => {
+    document.querySelectorAll('#viewTabs .view-toggle-btn').forEach((b) => {
       b.classList.toggle('active', b.dataset.view === activeView);
     });
     document.getElementById('eventGrid')?.classList.toggle('hidden', activeView !== 'card');
@@ -1088,13 +1116,30 @@
     if (window.lucide) window.lucide.createIcons();
   }
 
+  function getStoreCode() {
+    const raw =
+      document.querySelector('[data-store-name]')?.textContent ||
+      window.STORE_PROFILE?.nama_toko ||
+      window.STORE_PROFILE?.name ||
+      'JASTIPIN_TAN';
+    const cleaned = String(raw)
+      .toUpperCase()
+      .replace(/[^A-Z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '');
+    return cleaned || 'JASTIPIN_TAN';
+  }
+
   function nextEventId() {
+    const storeCode = getStoreCode();
+    const yy = String(new Date().getFullYear()).slice(-2);
+    const prefix = `${storeCode}-EVENT-${yy}-`;
     let maxN = 0;
     allEvents.forEach((ev) => {
-      const m = String(ev.id_event || '').match(/(\d+)$/);
+      const idStr = String(ev.id_event || '').toUpperCase();
+      const m = idStr.match(new RegExp(`^${prefix.replace(/[-/\\^$*+?.()[\]{}]/g, '\\$&')}(\d+)$`)) || idStr.match(/(\d+)$/);
       if (m) maxN = Math.max(maxN, parseInt(m[1], 10));
     });
-    return 'EVT-' + String(maxN + 1).padStart(4, '0');
+    return prefix + String(maxN + 1).padStart(3, '0');
   }
 
   function openEventModal() {
@@ -1150,10 +1195,7 @@
       <div class="detail-box"><div class="lbl">Total Barang</div><div class="val">${countBrg} barang</div></div>
       <div class="detail-box"><div class="lbl">Status</div><div class="val">${esc(phase.label)}</div></div>
       <div class="detail-box" style="grid-column:1 / -1"><div class="lbl">Deskripsi</div><div class="val">${esc(ev.deskripsi || '-')}</div></div>
-      <div class="detail-box"><div class="lbl">Created At</div><div class="val">${esc(fmtDateTimeId(ev.created_at))}</div></div>
-      <div class="detail-box"><div class="lbl">Created By</div><div class="val">${esc(ev.created_by || '-')}</div></div>
-      <div class="detail-box"><div class="lbl">Updated At</div><div class="val">${esc(fmtDateTimeId(ev.updated_at))}</div></div>
-      <div class="detail-box"><div class="lbl">Updated By</div><div class="val">${esc(ev.updated_by || '-')}</div></div>
+
     `;
 
     detailModal.classList.remove('hidden');
