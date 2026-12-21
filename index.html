@@ -9,99 +9,498 @@
 <link rel="apple-touch-icon" href="/logo-jastipin-tan.png">
 <title>Jastipin_Tan</title>
 <style>
-.container{max-width:1180px;margin:0 auto;padding:24px 16px 48px}
-@media(min-width:1024px){.container{padding:36px 24px 56px}}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;box-shadow:0 6px 24px rgba(74,50,43,.06)}
-.hero{
-  background:linear-gradient(135deg,var(--text) 0%,#63433A 65%,var(--brand) 160%);
-  color:#FDF5F3;border-radius:22px;padding:24px 22px;margin-bottom:22px;
-  display:flex;flex-direction:column;gap:14px;
-}
-@media(min-width:900px){.hero{flex-direction:row;align-items:center;justify-content:space-between;padding:30px 32px}}
-.hero-tag{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.16);font-size:.74rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;width:fit-content}
-.hero-actions{display:flex;flex-wrap:wrap;gap:10px}
-.hero-btn{display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border-radius:999px;background:#fff;color:#4A322B;font-weight:700;font-size:.86rem;border:none;cursor:pointer}
-.hero-btn-ghost{background:rgba(255,255,255,.14);color:#FDF5F3;border:1px solid rgba(255,255,255,.3)}
-.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.section-title{font-size:1.12rem;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px}
-.pill-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
-.chip{padding:6px 13px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:.8rem;font-weight:600;color:var(--muted);white-space:nowrap;cursor:pointer}
-.chip.active{background:var(--text);color:var(--bg);border-color:var(--text)}
-.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
-.field label{font-size:.8rem;color:var(--muted);font-weight:600}
-.input{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:12px;background:var(--bg);color:var(--text)}
-.input:focus{outline:none;border-color:var(--brand)}
-.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.73rem;font-weight:600;background:rgba(232,122,144,.16);color:var(--text)}
-.badge-aktif{background:#dcfce7;color:#166534}.badge-nonaktif{background:#fee2e2;color:#991b1b}
-.grid{display:grid;grid-template-columns:1fr;gap:14px}
-@media(min-width:1024px){.grid{grid-template-columns:repeat(3,1fr);gap:20px}}
-.cover{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:rgba(232,122,144,.16);margin-bottom:12px}
-.guide-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:16px}
-@media(min-width:900px){.guide-grid{grid-template-columns:repeat(3,1fr)}}
-
-.auth-wrap{max-width:440px;margin:42px auto 48px;padding:0 16px}
-.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(232,122,144,.16);padding:5px;border-radius:14px;margin-bottom:18px}
-.auth-tab{padding:9px 12px;border:none;border-radius:10px;background:none;color:var(--muted);font-weight:700;cursor:pointer}
-.auth-tab.active{background:var(--surface);color:var(--text);box-shadow:0 4px 12px rgba(0,0,0,.08)}
-.auth-row-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;font-size:.84rem;color:var(--muted)}
-.auth-check{display:inline-flex;align-items:center;gap:8px;cursor:pointer;color:var(--text);font-weight:500}
-.auth-check input{accent-color:var(--brand);width:16px;height:16px}
-
-.admin-shell{max-width:1240px;margin:18px auto 0;padding:0 16px 48px;display:block}
-@media(min-width:1024px){
-  .admin-shell{display:grid;grid-template-columns:255px 1fr;gap:22px;align-items:start;padding:0 24px 56px}
-}
-.admin-sidebar{display:none}
-@media(min-width:1024px){
-  .admin-sidebar{
-    display:flex;flex-direction:column;gap:4px;
-    background:var(--surface);border:1px solid var(--border);border-radius:20px;
-    padding:16px 12px;box-shadow:0 10px 30px rgba(74,50,43,.06);
-    position:sticky;top:92px;
+  /* Full-frame PC layout while preserving the clean visual system */
+  html, body {
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
   }
-}
-.admin-mobile-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px}
-@media(min-width:1024px){.admin-mobile-tabs{display:none}}
-.side-group{font-size:.68rem;font-weight:800;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;padding:10px 12px 4px}
-.side-btn{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:10px 12px;border-radius:12px;border:none;background:none;
-  color:var(--muted);text-align:left;cursor:pointer;font-size:.88rem;font-weight:600;
-}
-.side-btn-left{display:flex;align-items:center;gap:10px}
-.side-btn.active,.side-btn:hover{background:var(--text);color:var(--bg)}
-.admin-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
-.event-cards{display:grid;grid-template-columns:1fr;gap:14px}
-@media(min-width:900px){.event-cards{grid-template-columns:repeat(2,1fr)}}
-.event-meta{margin-top:10px;border-top:1px solid var(--border);padding-top:10px;font-size:.85rem}
-.event-meta-row{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
-.event-meta-row span:first-child{color:var(--muted)}
-.event-meta-row span:last-child{font-weight:700}
-.kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:18px}
-.kpi-val{font-size:1.35rem;font-weight:800;margin-top:6px}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:.86rem}
-th,td{padding:11px 14px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
-th{background:var(--bg);color:var(--muted);font-weight:600}
-.msg{padding:10px 14px;border-radius:12px;font-size:.85rem;margin-bottom:12px;display:none}
-.msg.show{display:block}.msg-err{background:#fef2f2;color:var(--danger);border:1px solid #fecaca}.msg-ok{background:#f0fdf4;color:var(--ok);border:1px solid #bbf7d0}
+
+  .container {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 24px 16px 48px;
+    box-sizing: border-box;
+  }
+
+  @media (min-width: 1024px) {
+    .container {
+      padding: 32px 28px 56px;
+    }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 6px 24px rgba(74, 50, 43, 0.06);
+  }
+
+  .hero {
+    background: linear-gradient(135deg, var(--text) 0%, #63433A 65%, var(--brand) 160%);
+    color: #FDF5F3;
+    border-radius: 22px;
+    padding: 24px 22px;
+    margin-bottom: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  @media (min-width: 900px) {
+    .hero {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding: 30px 36px;
+    }
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    width: fit-content;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .hero-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: #fff;
+    color: #4A322B;
+    font-weight: 700;
+    font-size: 0.86rem;
+    border: none;
+    cursor: pointer;
+  }
+
+  .hero-btn-ghost {
+    background: rgba(255, 255, 255, 0.14);
+    color: #FDF5F3;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+  }
+
+  .pill-row {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 14px;
+  }
+
+  .chip {
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .chip.active {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .field label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--text);
+    box-sizing: border-box;
+  }
+
+  .input:focus {
+    outline: none;
+    border-color: var(--brand);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.73rem;
+    font-weight: 600;
+    background: rgba(232, 122, 144, 0.16);
+    color: var(--text);
+    width: fit-content;
+  }
+
+  .badge-aktif {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  .badge-nonaktif {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  @media (min-width: 1024px) {
+    .grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+  }
+
+  .cover {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 12px;
+    background: rgba(232, 122, 144, 0.16);
+    margin-bottom: 12px;
+  }
+
+  .guide-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  @media (min-width: 900px) {
+    .guide-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+  }
+
+  .auth-wrap {
+    max-width: 440px;
+    margin: 42px auto 48px;
+    padding: 0 16px;
+  }
+
+  .auth-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: rgba(232, 122, 144, 0.16);
+    padding: 5px;
+    border-radius: 14px;
+    margin-bottom: 18px;
+  }
+
+  .auth-tab {
+    padding: 9px 12px;
+    border: none;
+    border-radius: 10px;
+    background: none;
+    color: var(--muted);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .auth-tab.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  }
+
+  .auth-row-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+
+  .auth-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .auth-check input {
+    accent-color: var(--brand);
+    width: 16px;
+    height: 16px;
+  }
+
+  .admin-shell {
+    width: 100%;
+    max-width: none;
+    margin: 18px 0 0;
+    padding: 0 16px 48px;
+    display: block;
+    box-sizing: border-box;
+  }
+
+  @media (min-width: 1024px) {
+    .admin-shell {
+      display: grid;
+      grid-template-columns: 255px minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+      padding: 0 28px 56px;
+    }
+  }
+
+  .admin-sidebar {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .admin-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px 12px;
+      box-shadow: 0 10px 30px rgba(74, 50, 43, 0.06);
+      position: sticky;
+      top: 92px;
+    }
+  }
+
+  .admin-mobile-tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 14px;
+  }
+
+  @media (min-width: 1024px) {
+    .admin-mobile-tabs {
+      display: none;
+    }
+  }
+
+  .side-group {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-transform: uppercase;
+    padding: 10px 12px 4px;
+  }
+
+  .side-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: none;
+    background: none;
+    color: var(--muted);
+    text-align: left;
+    cursor: pointer;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+
+  .side-btn-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .side-btn.active,
+  .side-btn:hover {
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  .admin-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .event-cards {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  @media (min-width: 900px) {
+    .event-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .event-meta {
+    margin-top: 10px;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+    font-size: 0.85rem;
+  }
+
+  .event-meta-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 3px 0;
+  }
+
+  .event-meta-row span:first-child {
+    color: var(--muted);
+  }
+
+  .event-meta-row span:last-child {
+    font-weight: 700;
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .kpi-val {
+    font-size: 1.35rem;
+    font-weight: 800;
+    margin-top: 6px;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+  }
+
+  th, td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  th {
+    background: var(--bg);
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .msg {
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    margin-bottom: 12px;
+    display: none;
+  }
+
+  .msg.show {
+    display: block;
+  }
+
+  .msg-err {
+    background: #fef2f2;
+    color: var(--danger);
+    border: 1px solid #fecaca;
+  }
+
+  .msg-ok {
+    background: #f0fdf4;
+    color: var(--ok);
+    border: 1px solid #bbf7d0;
+  }
 </style>
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/rbac.js"></script>
 <script src="/statusbar.js"></script>
 </head>
 <body>
-<script>renderStatusBar({mode:'app',activeTab:'home'});</script>
+<script>renderStatusBar({ mode: 'app', activeTab: 'home' });</script>
+
 <main class="container">
   <section class="hero">
     <div>
       <div class="hero-tag"><i data-lucide="sparkles" size="13"></i>Etalase Jastip</div>
-      <h1 style="font-size:1.5rem;font-weight:800;margin-top:8px">Titip Barang Pilihan Lebih Praktis</h1>
-      <p style="font-size:.9rem;opacity:.92;margin-top:4px;max-width:560px">Pantau jadwal PO aktif, kategori titipan, dan promo toko sebelum checkout.</p>
+      <h1 style="font-size:1.5rem;font-weight:800;margin:8px 0 0">Titip Barang Pilihan Lebih Praktis</h1>
+      <p style="font-size:0.9rem;opacity:0.92;margin:4px 0 0;max-width:560px">
+        Pantau jadwal PO aktif, kategori titipan, dan promo toko sebelum checkout.
+      </p>
     </div>
     <div class="hero-actions">
-      <button type="button" class="hero-btn" onclick="scrollToSection('eventSection')"><i data-lucide="calendar" size="15"></i>Lihat Event</button>
-      <button type="button" class="hero-btn hero-btn-ghost" onclick="openAuthModal('login')">Masuk / Daftar</button>
+      <button type="button" class="hero-btn" onclick="scrollToSection('eventSection')">
+        <i data-lucide="calendar" size="15"></i>Lihat Event
+      </button>
+      <button type="button" class="hero-btn hero-btn-ghost" onclick="openAuthModal('login')">
+        Masuk / Daftar
+      </button>
     </div>
   </section>
 
@@ -119,7 +518,9 @@ th{background:var(--bg);color:var(--muted);font-weight:600}
     <div class="section-head">
       <h2 class="section-title"><i data-lucide="calendar" size="18"></i>Event Berlangsung</h2>
     </div>
-    <div id="eventList" class="grid"><div class="card" style="color:var(--muted)">Memuat...</div></div>
+    <div id="eventList" class="grid">
+      <div class="card" style="color:var(--muted)">Memuat...</div>
+    </div>
   </section>
 
   <section id="katalogSection" style="margin-bottom:24px">
@@ -127,44 +528,102 @@ th{background:var(--bg);color:var(--muted);font-weight:600}
       <h2 class="section-title"><i data-lucide="shopping-bag" size="18"></i>Katalog Pilihan</h2>
     </div>
     <div class="guide-grid">
-      <div class="card"><span class="badge">Ready / PO</span><h3 style="font-size:.98rem;margin-top:8px">Produk Incaran</h3><p style="font-size:.85rem;color:var(--muted);margin-top:4px">Simpan ke wishlist atau masukkan ke keranjang saat event aktif.</p></div>
-      <div class="card"><span class="badge">Batch Terbatas</span><h3 style="font-size:.98rem;margin-top:8px">Titipan Luar Kota</h3><p style="font-size:.85rem;color:var(--muted);margin-top:4px">Update harga &amp; stok langsung mengikuti jadwal event.</p></div>
-      <div class="card"><span class="badge">Request</span><h3 style="font-size:.98rem;margin-top:8px">Custom Order</h3><p style="font-size:.85rem;color:var(--muted);margin-top:4px">Konfirmasi link/foto produk ke admin sebelum DP.</p></div>
+      <div class="card">
+        <span class="badge">Ready / PO</span>
+        <h3 style="font-size:0.98rem;margin:8px 0 0">Produk Incaran</h3>
+        <p style="font-size:0.85rem;color:var(--muted);margin:4px 0 0">Simpan ke wishlist atau masukkan ke keranjang saat event aktif.</p>
+      </div>
+      <div class="card">
+        <span class="badge">Batch Terbatas</span>
+        <h3 style="font-size:0.98rem;margin:8px 0 0">Titipan Luar Kota</h3>
+        <p style="font-size:0.85rem;color:var(--muted);margin:4px 0 0">Update harga &amp; stok langsung mengikuti jadwal event.</p>
+      </div>
+      <div class="card">
+        <span class="badge">Request</span>
+        <h3 style="font-size:0.98rem;margin:8px 0 0">Custom Order</h3>
+        <p style="font-size:0.85rem;color:var(--muted);margin:4px 0 0">Konfirmasi link/foto produk ke admin sebelum DP.</p>
+      </div>
     </div>
   </section>
 
   <section id="faqSection" class="guide-grid">
     <div class="card">
       <span class="badge">1. Pilih Event</span>
-      <h3 style="font-size:.98rem;margin-top:8px">Cek Batch &amp; Deadline</h3>
-      <p style="font-size:.85rem;color:var(--muted);margin-top:4px">Pastikan kuota dan tanggal tutup PO sesuai kebutuhan.</p>
+      <h3 style="font-size:0.98rem;margin:8px 0 0">Cek Batch &amp; Deadline</h3>
+      <p style="font-size:0.85rem;color:var(--muted);margin:4px 0 0">Pastikan kuota dan tanggal tutup PO sesuai kebutuhan.</p>
     </div>
     <div class="card">
       <span class="badge">2. Simpan &amp; Keranjang</span>
-      <h3 style="font-size:.98rem;margin-top:8px">Catat Wishlist Barang</h3>
-      <p style="font-size:.85rem;color:var(--muted);margin-top:4px">Simpan incaran dulu lalu pindahkan ke keranjang saat siap titip.</p>
+      <h3 style="font-size:0.98rem;margin:8px 0 0">Catat Wishlist Barang</h3>
+      <p style="font-size:0.85rem;color:var(--muted);margin:4px 0 0">Simpan incaran dulu lalu pindahkan ke keranjang saat siap titip.</p>
     </div>
     <div class="card">
       <span class="badge">3. Konfirmasi Admin</span>
-      <h3 style="font-size:.98rem;margin-top:8px">DP &amp; Pengiriman</h3>
-      <p style="font-size:.85rem;color:var(--muted);margin-top:4px">Pantau status pesanan sampai barang tiba di alamatmu.</p>
+      <h3 style="font-size:0.98rem;margin:8px 0 0">DP &amp; Pengiriman</h3>
+      <p style="font-size:0.85rem;color:var(--muted);margin:4px 0 0">Pantau status pesanan sampai barang tiba di alamatmu.</p>
     </div>
   </section>
 </main>
+
 <script>
-(async function(){
-  lucide.createIcons();
-  await loadStoreProfile();
-  const{data:konten}=await window.sb.from('konten_home').select('*').eq('is_tampil',true).order('urutan');
-  const kEl=document.getElementById('kontenSection');
-  if(konten?.length){
-    kEl.innerHTML=konten.map(k=>`<div class="card" style="margin-bottom:12px">${k.gambar_url?`<img src="${k.gambar_url}" class="cover" alt="">`:''}<h3 style="font-size:1.1rem;color:var(--text)">${k.judul}</h3>${k.subjudul?`<p style="color:var(--muted);font-size:.9rem;margin-top:4px">${k.subjudul}</p>`:''}</div>`).join('');
+  function escapeHtml(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
-  const{data:ev}=await window.sb.from('event').select('*').eq('status','aktif').order('urutan');
-  const eEl=document.getElementById('eventList');
-  if(!ev?.length){eEl.innerHTML='<div class="card" style="color:var(--muted)">Belum ada event aktif.</div>';return;}
-  eEl.innerHTML=ev.map(x=>`<article class="card">${x.cover_url?`<img src="${x.cover_url}" class="cover" alt="">`:'<div class="cover"></div>'}<span class="badge badge-aktif" style="margin-bottom:8px">Aktif</span><h3 style="font-size:1.03rem;color:var(--text)">${x.nama_event}</h3><p style="color:var(--muted);font-size:.87rem;margin-top:4px">${x.deskripsi||''}</p></article>`).join('');
-})();
+
+  (async function () {
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      window.lucide.createIcons();
+    }
+    await loadStoreProfile();
+
+    const member = typeof getMemberSession === 'function' ? getMemberSession() : null;
+    if (member && window.RBAC && typeof window.RBAC.applyRbacVisibility === 'function') {
+      window.RBAC.applyRbacVisibility(member.role);
+    }
+
+    const { data: konten } = await window.sb
+      .from('konten_home')
+      .select('*')
+      .eq('is_tampil', true)
+      .order('urutan');
+
+    const kontenEl = document.getElementById('kontenSection');
+    if (konten && konten.length) {
+      kontenEl.innerHTML = konten.map((item) => `
+        <div class="card" style="margin-bottom:12px">
+          ${item.gambar_url ? `<img src="${escapeHtml(item.gambar_url)}" class="cover" alt="">` : ''}
+          <h3 style="font-size:1.1rem;color:var(--text);margin:0">${escapeHtml(item.judul)}</h3>
+          ${item.subjudul ? `<p style="color:var(--muted);font-size:0.9rem;margin:4px 0 0">${escapeHtml(item.subjudul)}</p>` : ''}
+        </div>
+      `).join('');
+    }
+
+    const { data: events } = await window.sb
+      .from('event')
+      .select('*')
+      .eq('status', 'aktif')
+      .order('urutan');
+
+    const eventEl = document.getElementById('eventList');
+    if (!events || !events.length) {
+      eventEl.innerHTML = '<div class="card" style="color:var(--muted)">Belum ada event aktif.</div>';
+      return;
+    }
+
+    eventEl.innerHTML = events.map((ev) => `
+      <article class="card">
+        ${ev.cover_url ? `<img src="${escapeHtml(ev.cover_url)}" class="cover" alt="">` : '<div class="cover"></div>'}
+        <span class="badge badge-aktif" style="margin-bottom:8px">Aktif</span>
+        <h3 style="font-size:1.03rem;color:var(--text);margin:0">${escapeHtml(ev.nama_event)}</h3>
+        <p style="color:var(--muted);font-size:0.87rem;margin:4px 0 0">${escapeHtml(ev.deskripsi || '')}</p>
+      </article>
+    `).join('');
+  })();
 </script>
 </body>
 </html>
