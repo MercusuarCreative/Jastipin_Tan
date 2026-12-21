@@ -277,6 +277,35 @@
     transition: transform 0.15s ease, border-color 0.15s ease;
   }
   .prod-card:hover { transform: translateY(-2px); border-color: var(--brand, #4A322B); }
+    .wm-wrap { position: relative; width: 100%; height: 100%; overflow: hidden; }
+  .wm-logo {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    width: 26%;
+    max-width: 96px;
+    min-width: 44px;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+    opacity: 0.42;
+    pointer-events: none;
+    user-select: none;
+    filter: drop-shadow(0 1px 3px rgba(0,0,0,0.45));
+  }
+  .wm-logo-lg {
+    right: 14px;
+    bottom: 14px;
+    width: 24%;
+    max-width: 132px;
+    min-width: 64px;
+    opacity: 0.46;
+  }
+  .wm-tile-wrap { position: relative; flex: 0 0 160px; aspect-ratio: 9 / 16; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); cursor: pointer; scroll-snap-align: start; }
+  .modal-gallery-916.is-scroll .wm-tile-wrap { flex: 0 0 132px; }
+  .wm-tile-wrap img.wm-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .wm-lightbox-wrap { position: relative; width: 100%; aspect-ratio: 9 / 16; border-radius: 16px; overflow: hidden; background: #111; }
+  .wm-lightbox-wrap img.wm-photo { width: 100%; height: 100%; object-fit: contain; display: block; }
+
   .prod-media {
     position: relative;
     width: 100%;
@@ -598,11 +627,91 @@
     <button type="button" class="lightbox-close" title="Tutup" aria-label="Tutup" onclick="closeLightbox()">
       <i data-lucide="x" size="18"></i>
     </button>
-    <img id="lightboxImg" src="" alt="Preview Foto">
+    <div class="wm-lightbox-wrap">
+      <img id="lightboxImg" class="wm-photo" src="" alt="Preview Foto">
+      <img class="wm-logo wm-logo-lg" src="/logo-jastipin-tan.png" alt="" aria-hidden="true" onerror="this.style.display='none'">
+    </div>
   </div>
 </div>
 
 <script>
+  const WATERMARK_LOGO_SRC = '/logo-jastipin-tan.png';
+
+  function renderWatermarkedPhotoHtml(src, alt, opts = {}) {
+    const cls = opts.className || 'prod-img';
+    const isLarge = !!opts.large;
+    const onErr = opts.onError || "this.onerror=null;this.src='/logo-jastipin-tan.png';";
+    return `
+      <div class="wm-wrap">
+        <img class="${cls}" src="${esc(src)}" alt="${esc(alt || '')}" onerror="${esc(onErr)}">
+        <img class="wm-logo ${isLarge ? 'wm-logo-lg' : ''}" src="${esc(WATERMARK_LOGO_SRC)}" alt="" aria-hidden="true" onerror="this.style.display='none'">
+      </div>
+    `;
+  }
+
+  async function buildWatermarkedShareBlob(photoUrl, productName = 'Produk') {
+    const loadImg = (url) => new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = url;
+    });
+
+    const baseImg = await loadImg(photoUrl);
+    const canvas = document.createElement('canvas');
+    canvas.width = baseImg.naturalWidth || baseImg.width || 900;
+    canvas.height = baseImg.naturalHeight || baseImg.height || 1600;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(baseImg, 0, 0, canvas.width, canvas.height);
+
+    try {
+      const logoImg = await loadImg(WATERMARK_LOGO_SRC);
+      const wmSize = Math.max(64, Math.round(Math.min(canvas.width, canvas.height) * 0.22));
+      const pad = Math.max(16, Math.round(wmSize * 0.22));
+      ctx.save();
+      ctx.globalAlpha = 0.48;
+      ctx.drawImage(logoImg, canvas.width - wmSize - pad, canvas.height - wmSize - pad, wmSize, wmSize);
+      ctx.restore();
+    } catch (_) {
+      // Fallback text watermark if logo CORS fails
+      ctx.save();
+      ctx.globalAlpha = 0.45;
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `bold ${Math.max(24, Math.round(canvas.width * 0.04))}px sans-serif`;
+      ctx.textAlign = 'right';
+      ctx.fillText('Jastipin_Tan', canvas.width - 24, canvas.height - 24);
+      ctx.restore();
+    }
+
+    return await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.88));
+  }
+
+  async function shareWatermarkedPhoto(photoUrl, productName = 'Produk') {
+    try {
+      const blob = await buildWatermarkedShareBlob(photoUrl, productName);
+      if (!blob) throw new Error('Gagal membuat gambar watermark');
+      const fileName = `${sanitizeProductFileName(productName, { name: 'foto.jpg', type: 'image/jpeg' }).cleanName}-WM.jpg`;
+      const file = new File([blob], fileName, { type: 'image/jpeg' });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ title: productName, text: productName, files: [file] });
+        return;
+      }
+      const dlUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = dlUrl;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(dlUrl), 4000);
+      showMsg('ok', `Foto ber-watermark "${fileName}" diunduh untuk di-share (foto asli di Storage tetap utuh).`);
+    } catch (err) {
+      showMsg('err', 'Gagal share foto watermark: ' + (err?.message || err));
+    }
+  }
+
   let me = null;
   let allProducts = [];
   // Each item: { id, previewUrl, remoteUrl, uploading, error }
@@ -610,6 +719,77 @@
   let uploadCounter = 0;
 
   const esc = (v) => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  function normalizePhotoUrl(url) {
+    if (!url || typeof url !== 'string') return '/logo-jastipin-tan.png';
+    return url.trim();
+  }
+  const signedUrlCache = new Map();
+  function parseStorageRef(url) {
+    if (!url || typeof url !== 'string') return null;
+    const raw = url.trim();
+    if (!raw || raw.startsWith('blob:') || raw.startsWith('/')) return null;
+    // Match Supabase public or object/sign storage URLs
+    const m = raw.match(/\/storage\/v1\/object\/(?:public|sign|authenticated)\/([^/?#]+)\/([^?#]+)/i);
+    if (m) {
+      return { bucket: decodeURIComponent(m[1]), path: decodeURIComponent(m[2]) };
+    }
+    // Also support shorthand "bucket:path" or "PRODUK/produk/..."
+    if (!raw.startsWith('http')) {
+      const parts = raw.split('/');
+      if (parts.length >= 2) {
+        return { bucket: parts[0], path: parts.slice(1).join('/') };
+      }
+    }
+    return null;
+  }
+
+  async function resolvePhotoUrl(url, seed = '') {
+    const clean = normalizePhotoUrl(url);
+    if (!clean || clean.startsWith('blob:') || clean.startsWith('/')) return clean;
+    const ref = parseStorageRef(clean);
+    if (!ref || !window.sb?.storage) return bustPhotoUrl(clean, seed);
+
+    const cacheKey = `${ref.bucket}/${ref.path}`;
+    const now = Date.now();
+    const cached = signedUrlCache.get(cacheKey);
+    if (cached && cached.expiresAt > now) {
+      return bustPhotoUrl(cached.url, seed);
+    }
+
+    try {
+      const { data, error } = await window.sb.storage
+        .from(ref.bucket)
+        .createSignedUrl(ref.path, 3600);
+      if (!error && data?.signedUrl) {
+        signedUrlCache.set(cacheKey, { url: data.signedUrl, expiresAt: now + 50 * 60 * 1000 });
+        return bustPhotoUrl(data.signedUrl, seed);
+      }
+    } catch (_) {}
+    return bustPhotoUrl(clean, seed);
+  }
+
+  async function hydrateProductPhotos(products) {
+    const list = Array.isArray(products) ? products : [];
+    await Promise.all(list.map(async (p) => {
+      const rawPhotos = Array.isArray(p.foto_gallery) ? p.foto_gallery : [];
+    const photos = Array.isArray(p._resolvedPhotos) && p._resolvedPhotos.length ? p._resolvedPhotos : rawPhotos;
+      if (!photos.length) {
+        p._resolvedPhotos = [];
+        return;
+      }
+      p._resolvedPhotos = await Promise.all(
+        photos.map((u) => resolvePhotoUrl(u, p.updated_at || p.id_produk || ''))
+      );
+    }));
+  }
+
+  function bustPhotoUrl(url, seed = '') {
+    const clean = normalizePhotoUrl(url);
+    if (!clean || clean.startsWith('blob:') || clean.startsWith('/')) return clean;
+    const sep = clean.includes('?') ? '&' : '?';
+    return `${clean}${sep}v=${encodeURIComponent(String(seed || '1'))}`;
+  }
+
   const slugify = (s) => String(s || 'produk').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 28) || 'produk';
   const parseList = (v) => Array.isArray(v) ? v : String(v || '').split(',').map((x) => x.trim()).filter(Boolean);
   const fmtDate = (d) => d ? new Date(d).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : '-';
@@ -667,9 +847,10 @@
       document.getElementById('catatanJastip').value = prod.catatan_jastip || '';
       document.getElementById('deskripsiProduk').value = prod.deskripsi_default || '';
       const existing = Array.isArray(prod.foto_gallery) ? prod.foto_gallery : [];
+      const resolvedExisting = Array.isArray(prod._resolvedPhotos) && prod._resolvedPhotos.length ? prod._resolvedPhotos : existing;
       fotoItems = existing.map((url, idx) => ({
         id: `ext_${idx}_${Date.now()}`,
-        previewUrl: url,
+        previewUrl: resolvedExisting[idx] || url,
         remoteUrl: url,
         uploading: false,
         error: ''
@@ -817,23 +998,25 @@
       let bucket = 'PRODUK';
       let { error } = await window.sb.storage.from(bucket).upload(path, item.file, {
         upsert: true,
+        cacheControl: '0',
         contentType: item.file.type || 'image/jpeg'
       });
       if (error && /bucket not found/i.test(error.message || '')) {
         bucket = 'produk';
         ({ error } = await window.sb.storage.from(bucket).upload(path, item.file, {
           upsert: true,
+          cacheControl: '0',
           contentType: item.file.type || 'image/jpeg'
         }));
       }
       if (error) {
         throw new Error(`Upload ${path} gagal: ${error.message}`);
       }
-      const { data } = window.sb.storage.from(bucket).getPublicUrl(path);
-      if (data?.publicUrl) {
-        item.remoteUrl = data.publicUrl;
-        finalUrls.push(data.publicUrl);
-      }
+      const canonicalRef = `${bucket}/${path}`;
+      const signedUrl = await resolvePhotoUrl(canonicalRef, Date.now());
+      item.remoteUrl = canonicalRef;
+      item.previewUrl = signedUrl || item.previewUrl;
+      finalUrls.push(canonicalRef);
     }
     return finalUrls;
   }
@@ -930,7 +1113,18 @@
   async function loadProduk() {
     const { data, error } = await window.sb.from('produk').select('*').order('created_at', { ascending: false });
     if (error) return showMsg('err', 'Gagal memuat: ' + error.message);
-    allProducts = data || [];
+    allProducts = (data || []).map((row) => {
+      let gallery = row.foto_gallery;
+      if (typeof gallery === 'string') {
+        try { gallery = JSON.parse(gallery); } catch (_) { gallery = []; }
+      }
+      if (!Array.isArray(gallery)) gallery = [];
+      gallery = gallery
+        .map((g) => typeof g === 'string' ? g : (g && (g.url || g.publicUrl || g.src) ? (g.url || g.publicUrl || g.src) : ''))
+        .filter(Boolean);
+      return { ...row, foto_gallery: gallery };
+    });
+    await hydrateProductPhotos(allProducts);
     updateKpiAndFilters();
     renderProduk();
   }
@@ -976,12 +1170,13 @@
     }
 
     el.innerHTML = rows.map((p) => {
-      const photos = Array.isArray(p.foto_gallery) ? p.foto_gallery : [];
+      const rawPhotos = Array.isArray(p.foto_gallery) ? p.foto_gallery : [];
+      const photos = Array.isArray(p._resolvedPhotos) && p._resolvedPhotos.length ? p._resolvedPhotos : rawPhotos;
       const img = photos[0] || '/logo-jastipin-tan.png';
       return `
         <article class="prod-card" onclick="openDetail('${esc(p.id_produk)}')">
           <div class="prod-media">
-            <img class="prod-img" src="${esc(img)}" alt="${esc(p.nama_produk)}" onerror="this.src='/logo-jastipin-tan.png'">
+            ${renderWatermarkedPhotoHtml(img, p.nama_produk, { className: 'prod-img' })}
           </div>
           <div class="prod-body">
             <div class="prod-meta">
@@ -1011,7 +1206,21 @@
 
     const galleryClass = photos.length > 1 ? 'modal-gallery-916 is-scroll' : 'modal-gallery-916';
     const galleryHtml = photos.length
-      ? `<div class="${galleryClass}">${photos.map((u) => `<img src="${esc(u)}" alt="" onclick="openLightbox('${esc(u)}')">`).join('')}</div>`
+      ? `<div class="${galleryClass}">${photos.map((u) => {
+          const dispUrl = bustPhotoUrl(u, p.updated_at || p.id_produk || '');
+          const rawUrl = normalizePhotoUrl(u);
+          return `
+            <div class="wm-tile-wrap" onclick="openLightbox('${esc(dispUrl)}')">
+              <img class="wm-photo" src="${esc(dispUrl)}" alt="${esc(p.nama_produk)}" onerror="this.onerror=null;this.src='${esc(rawUrl)}';">
+              <img class="wm-logo" src="${esc(WATERMARK_LOGO_SRC)}" alt="" aria-hidden="true" onerror="this.style.display='none'">
+            </div>
+          `;
+        }).join('')}</div>
+        <div style="display:flex;justify-content:flex-end;margin-bottom:10px">
+          <button type="button" class="btn-soft" onclick="shareWatermarkedPhoto('${esc(bustPhotoUrl(photos[0], p.updated_at || p.id_produk || ''))}','${esc(p.nama_produk)}')">
+            <i data-lucide="share-2" size="14"></i>Share Foto (Watermark)
+          </button>
+        </div>`
       : '';
 
     document.getElementById('detailContent').innerHTML = `
