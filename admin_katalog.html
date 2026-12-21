@@ -7,346 +7,78 @@
 <link rel="icon" type="image/png" href="/logo-jastipin-tan.png?v=20261220">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/logo-jastipin-tan.png">
-<title>Kelola Katalog - Jastipin_Tan</title>
+<title>Kelola Katalog &amp; Event Produk - Jastipin_Tan</title>
 <style>
-  html, body {
-    width: 100%;
-    min-height: 100%;
-    margin: 0;
-    padding: 0;
-  }
-
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 20px;
-    box-shadow: 0 6px 24px rgba(74, 50, 43, 0.06);
-  }
-
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin-bottom: 12px;
-  }
-
-  .field label {
-    font-size: 0.8rem;
-    color: var(--muted);
-    font-weight: 600;
-  }
-
-  .input {
-    width: 100%;
-    padding: 10px 14px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--bg);
-    color: var(--text);
-    box-sizing: border-box;
-  }
-
-  .input:focus {
-    outline: none;
-    border-color: var(--brand);
-  }
-
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 3px 10px;
-    border-radius: 999px;
-    font-size: 0.73rem;
-    font-weight: 600;
-    background: rgba(232, 122, 144, 0.16);
-    color: var(--text);
-    width: fit-content;
-  }
-
-  .badge-aktif {
-    background: #dcfce7;
-    color: #166534;
-  }
-
-  .badge-nonaktif {
-    background: #fee2e2;
-    color: #991b1b;
-  }
-
-  .admin-shell {
-    width: 100%;
-    max-width: none;
-    margin: 18px 0 0;
-    padding: 0 16px 48px;
-    display: block;
-    box-sizing: border-box;
-  }
-
+  html, body { width: 100%; min-height: 100%; margin: 0; padding: 0; }
+  .admin-shell { width: 100%; margin: 18px 0 0; padding: 0 16px 56px; display: block; box-sizing: border-box; }
   @media (min-width: 1024px) {
-    .admin-shell {
-      display: grid;
-      grid-template-columns: 255px minmax(0, 1fr);
-      gap: 22px;
-      align-items: start;
-      padding: 0 28px 56px;
-    }
+    .admin-shell { display: grid; grid-template-columns: 255px minmax(0, 1fr); gap: 22px; align-items: start; padding: 0 28px 64px; }
   }
-
-  .admin-sidebar {
-    display: none;
-  }
-
+  .admin-sidebar { display: none; }
   @media (min-width: 1024px) {
     .admin-sidebar {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 16px 12px;
-      box-shadow: 0 10px 30px rgba(74, 50, 43, 0.06);
-      position: sticky;
-      top: 92px;
+      display: flex; flex-direction: column; gap: 4px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      padding: 16px 12px; box-shadow: 0 10px 30px rgba(74, 50, 43, 0.06);
+      position: sticky; top: 92px;
     }
   }
-
-  .side-group {
-    font-size: 0.68rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    color: var(--muted);
-    text-transform: uppercase;
-    padding: 10px 12px 4px;
-  }
-
+  .side-group { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; padding: 10px 12px 4px; }
   .side-btn {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 10px 12px;
-    border-radius: 12px;
-    border: none;
-    background: none;
-    color: var(--muted);
-    text-align: left;
-    cursor: pointer;
-    font-size: 0.88rem;
-    font-weight: 600;
-    text-decoration: none;
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px;
+    border: none; background: none; color: var(--muted); text-align: left; cursor: pointer;
+    font-size: 0.88rem; font-weight: 600; text-decoration: none;
   }
-
-  .side-btn-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+  .side-btn.active, .side-btn:hover { background: var(--text); color: var(--bg); }
+  .admin-main { width: 100%; min-width: 0; }
+  .page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .input, select.input, textarea.input {
+    width: 100%; padding: 9px 13px; border: 1px solid var(--border); border-radius: 11px;
+    background: var(--bg); color: var(--text); font-size: 0.86rem; box-sizing: border-box;
   }
-
-  .side-btn.active,
-  .side-btn:hover {
-    background: var(--text);
-    color: var(--bg);
+  .input:focus, select.input:focus, textarea.input:focus { outline: none; border-color: var(--brand); }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+    padding: 18px; box-shadow: 0 8px 24px rgba(74, 50, 43, 0.06); margin-bottom: 18px;
   }
-
-  .admin-main {
-    width: 100%;
-    min-width: 0;
+  .mode-tabs { display: inline-flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+  .mode-btn {
+    padding: 8px 14px; border-radius: 11px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--muted); font-size: 0.84rem; font-weight: 700; cursor: pointer;
   }
-
-  .admin-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 18px;
+  .mode-btn.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 680px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 5px; }
+  .check-row { display: flex; align-items: center; gap: 8px; font-size: 0.86rem; font-weight: 700; cursor: pointer; }
+  .btn-ghost {
+    display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border-radius: 12px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    font-size: 0.85rem; font-weight: 700; text-decoration: none; cursor: pointer;
   }
-
-  .kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    margin-bottom: 18px;
+  .prod-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 640px) { .prod-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1180px) { .prod-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .prod-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+    overflow: hidden; display: flex; flex-direction: column;
   }
-
-  @media (min-width: 900px) {
-    .kpi-grid {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
+  .prod-img { width: 100%; aspect-ratio: 4/3; object-fit: cover; background: var(--bg); }
+  .prod-body { padding: 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .pill {
+    display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
+    font-size: 0.72rem; font-weight: 800; background: color-mix(in srgb, var(--brand) 16%, var(--bg)); color: var(--text);
   }
-
-  .kpi-val {
-    font-size: 1.35rem;
-    font-weight: 800;
-    margin-top: 6px;
-  }
-
-  .toolbar {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 10px;
-    margin-bottom: 16px;
-  }
-
-  @media (min-width: 768px) {
-    .toolbar {
-      grid-template-columns: 1.5fr 1fr 1fr auto;
-    }
-  }
-
-  .catalog-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 14px;
-  }
-
-  @media (min-width: 700px) {
-    .catalog-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (min-width: 1180px) {
-    .catalog-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  .item-card {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .item-thumb {
-    width: 100%;
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
-    border-radius: 12px;
-    background: rgba(232, 122, 144, 0.14);
-  }
-
-  .item-meta {
-    font-size: 0.83rem;
-    color: var(--muted);
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .item-actions {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    border-top: 1px solid var(--border);
-    padding-top: 10px;
-    margin-top: auto;
-  }
-
-  .icon-action {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background: var(--bg);
-    color: var(--text);
-    cursor: pointer;
-  }
-
-  .icon-action:hover {
-    border-color: var(--brand);
-    color: var(--brand);
-  }
-
-  .icon-action.danger:hover {
-    border-color: var(--danger);
-    color: var(--danger);
-  }
-
-  .admin-mobile-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-    margin-bottom: 12px;
-  }
-
-  @media (min-width: 1024px) {
-    .admin-mobile-grid {
-      display: none;
-    }
-  }
-
-  .admin-tile {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    padding: 7px 4px;
-    border-radius: 11px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    font-size: 0.66rem;
-    font-weight: 700;
-    color: var(--muted);
-    text-align: center;
-    line-height: 1.15;
-    text-decoration: none;
-  }
-
-  .admin-tile.active,
-  .admin-tile:hover {
-    background: var(--text);
-    color: var(--bg);
-    border-color: var(--text);
-  }
-
-  .admin-modal-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 95;
-    background: rgba(0, 0, 0, 0.52);
-    backdrop-filter: blur(3px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-  }
-
-  .admin-modal-backdrop.hidden {
-    display: none;
-  }
-
-  .admin-modal {
-    width: 100%;
-    max-width: 640px;
-    max-height: 92vh;
-    overflow-y: auto;
-    background: var(--surface);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 22px;
-    padding: 22px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
-  }
-
-  .form-grid-2 {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
-  @media (min-width: 640px) {
-    .form-grid-2 {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
+  .pill-ecer { background: #dcfce7; color: #166534; }
+  .pill-event { background: #fef9c3; color: #854d0e; }
+  .photo-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .photo-thumb { position: relative; width: 64px; height: 64px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+  .photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photo-thumb button { position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 999px; border: none; background: rgba(0,0,0,0.72); color: #fff; font-size: 11px; font-weight: 800; cursor: pointer; padding: 0; line-height: 1; }
+  .msg-ok { color: #166534; background: #dcfce7; padding: 10px 14px; border-radius: 12px; font-size: 0.85rem; font-weight: 700; margin-bottom: 12px; }
+  .msg-err { color: #991b1b; background: #fee2e2; padding: 10px 14px; border-radius: 12px; font-size: 0.85rem; font-weight: 700; margin-bottom: 12px; }
 </style>
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -363,340 +95,404 @@
       <div style="font-weight:800;font-size:0.92rem" data-store-name>Jastipin_Tan</div>
     </div>
     <div class="side-group">Kelola Admin</div>
-    <a href="/admin_dashboard.html" class="side-btn"><span class="side-btn-left"><i data-lucide="layout-dashboard" size="16"></i>Dashboard</span></a>
-    <a href="/admin_event.html" class="side-btn"><span class="side-btn-left"><i data-lucide="calendar" size="16"></i>Event</span></a>
-    <a href="/admin_katalog.html" class="side-btn active"><span class="side-btn-left"><i data-lucide="package" size="16"></i>Katalog</span></a>
-    <a href="/admin_keuangan.html" class="side-btn"><span class="side-btn-left"><i data-lucide="receipt" size="16"></i>Keuangan</span></a>
-    <a href="/admin_anggota.html" class="side-btn"><span class="side-btn-left"><i data-lucide="users" size="16"></i>Anggota</span></a>
-    <a href="/admin_role.html" class="side-btn" data-rbac="owner"><span class="side-btn-left"><i data-lucide="key-round" size="16"></i>Role</span></a>
-    <a href="/admin_profil_toko.html" class="side-btn"><span class="side-btn-left"><i data-lucide="store" size="16"></i>Profil Toko</span></a>
-    <a href="/admin_pengaturan.html" class="side-btn"><span class="side-btn-left"><i data-lucide="settings" size="16"></i>Pengaturan</span></a>
+    <a href="/admin_dashboard.html" class="side-btn"><i data-lucide="layout-dashboard" size="16"></i>Dashboard</a>
+    <a href="/admin_event.html" class="side-btn"><i data-lucide="calendar" size="16"></i>Kelola Event</a>
+    <a href="/admin_katalog.html" class="side-btn active"><i data-lucide="package" size="16"></i>Kelola Katalog</a>
+    <a href="/admin_keuangan.html" class="side-btn"><i data-lucide="receipt" size="16"></i>Keuangan &amp; Order</a>
+    <a href="/admin_anggota.html" class="side-btn"><i data-lucide="users" size="16"></i>Anggota</a>
+    <a href="/admin_role.html" class="side-btn" data-rbac="owner"><i data-lucide="key-round" size="16"></i>Role</a>
+    <a href="/admin_profil_toko.html" class="side-btn"><i data-lucide="store" size="16"></i>Profil Toko</a>
+    <a href="/admin_pengaturan.html" class="side-btn"><i data-lucide="settings" size="16"></i>Pengaturan</a>
     <button type="button" class="side-btn" onclick="logoutMember()" style="color:var(--danger);margin-top:8px">
-      <span class="side-btn-left"><i data-lucide="log-out" size="16"></i>Keluar</span>
+      <i data-lucide="log-out" size="16"></i>Keluar
     </button>
   </aside>
 
   <main class="admin-main">
-    <div class="admin-mobile-grid">
-      <a href="/admin_dashboard.html" class="admin-tile"><i data-lucide="layout-dashboard" size="15"></i><span>Dashboard</span></a>
-      <a href="/admin_event.html" class="admin-tile"><i data-lucide="calendar" size="15"></i><span>Event</span></a>
-      <a href="/admin_katalog.html" class="admin-tile active"><i data-lucide="package" size="15"></i><span>Katalog</span></a>
-      <a href="/admin_keuangan.html" class="admin-tile"><i data-lucide="receipt" size="15"></i><span>Keuangan</span></a>
-      <a href="/admin_anggota.html" class="admin-tile"><i data-lucide="users" size="15"></i><span>Anggota</span></a>
-      <a href="/admin_role.html" class="admin-tile" data-rbac="owner"><i data-lucide="key-round" size="15"></i><span>Role</span></a>
-      <a href="/admin_profil_toko.html" class="admin-tile"><i data-lucide="store" size="15"></i><span>Profil Toko</span></a>
-      <a href="/admin_pengaturan.html" class="admin-tile"><i data-lucide="settings" size="15"></i><span>Pengaturan</span></a>
-      <a href="/" class="admin-tile"><i data-lucide="home" size="15"></i><span>Beranda</span></a>
-    </div>
-
-    <div class="admin-head">
-      <h1 style="font-size:1.35rem;font-weight:800;margin:0">Kelola Katalog</h1>
-      <button type="button" class="portal-btn" onclick="openItemModal()"><i data-lucide="plus" size="16"></i>Produk</button>
-    </div>
-
-    <div class="kpi-grid">
-      <div class="card">
-        <div style="font-size:0.78rem;color:var(--muted)">Total Barang</div>
-        <div class="kpi-val" id="kpiTotal">0</div>
+    <div class="page-head">
+      <div>
+        <h1 style="margin:0;font-size:1.35rem;font-weight:800">Kelola Katalog &amp; Event Produk</h1>
+        <div id="eventContextBanner" style="font-size:0.82rem;color:var(--muted);margin-top:2px">Master <code>produk</code> + relasi <code>event_produk</code> • Bucket: <code>PRODUK</code></div>
       </div>
-      <div class="card">
-        <div style="font-size:0.78rem;color:var(--muted)">Barang Aktif</div>
-        <div class="kpi-val" id="kpiAktif">0</div>
-      </div>
-      <div class="card">
-        <div style="font-size:0.78rem;color:var(--muted)">Total Stok</div>
-        <div class="kpi-val" id="kpiStok">0</div>
-      </div>
-      <div class="card">
-        <div style="font-size:0.78rem;color:var(--muted)">Batas Paket Awal</div>
-        <div class="kpi-val">5 / event</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a id="backEventBtn" href="/admin_event.html" class="btn-ghost"><i data-lucide="arrow-left" size="15"></i>Kembali</a>
+        <button type="button" class="portal-btn" onclick="toggleFormPanel(true)"><i data-lucide="plus" size="15"></i>Tambah / Join Produk</button>
       </div>
     </div>
 
-    <div class="toolbar">
-      <input type="text" id="qSearch" class="input" placeholder="Cari nama produk, SKU, varian..." oninput="renderCatalog()">
-      <select id="fEvent" class="input" onchange="renderCatalog()">
-        <option value="">Semua Event</option>
-      </select>
-      <select id="fStatus" class="input" onchange="renderCatalog()">
-        <option value="">Semua Status</option>
-        <option value="aktif">aktif</option>
-        <option value="non aktif">non aktif</option>
-      </select>
-      <button type="button" class="btn" onclick="resetFilters()">Reset</button>
-    </div>
+    <div id="feedbackBox"></div>
 
-    <div id="catalogCards" class="catalog-grid">
-      <div class="card" style="color:var(--muted)">Memuat...</div>
-    </div>
+    <section id="formPanel" class="card hidden">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">
+        <h2 style="margin:0;font-size:1.05rem;font-weight:800">Form Produk &amp; Penawaran Event</h2>
+        <button type="button" class="btn-ghost" onclick="toggleFormPanel(false)">Tutup</button>
+      </div>
 
-    <div id="itemModal" class="admin-modal-backdrop hidden" onclick="if (event.target === this) closeItemModal();">
-      <div class="admin-modal">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px">
-          <h2 id="itemModalTitle" style="font-size:1.2rem;font-weight:800;margin:0">Tambah Produk</h2>
-          <button type="button" class="icon-action" onclick="closeItemModal()" aria-label="Tutup"><i data-lucide="x" size="16"></i></button>
+      <div class="mode-tabs">
+        <button type="button" id="tabNew" class="mode-btn active" onclick="setFormMode('new')">1. Produk Baru</button>
+        <button type="button" id="tabExisting" class="mode-btn" onclick="setFormMode('existing')">2. Join Produk Lama ke Event</button>
+      </div>
+
+      <form id="fProduk" onsubmit="handleSave(event)">
+        <div id="sectionNew">
+          <div class="grid-2">
+            <div class="field">
+              <label>Nama Barang *</label>
+              <input type="text" id="pNama" class="input" placeholder="Contoh: Bagelan Keju">
+            </div>
+            <div class="field">
+              <label>Kategori</label>
+              <input type="text" id="pKategori" class="input" placeholder="Makanan / Skincare / Fashion">
+            </div>
+          </div>
+          <div class="field">
+            <label>Deskripsi Default</label>
+            <textarea id="pDesc" class="input" rows="2" placeholder="Deskripsi utama untuk katalog"></textarea>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label class="check-row"><input type="checkbox" id="pJualEcer"> Jual Ecer / Ready Stock (muncul di Katalog)</label>
+            </div>
+            <div class="field">
+              <label>Harga Ecer (IDR)</label>
+              <input type="number" id="pHargaEcer" class="input" min="0" step="100" value="0">
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Stok Ecer (kosongkan = unlimited)</label>
+              <input type="number" id="pStokEcer" class="input" min="0" step="1" placeholder="Opsional">
+            </div>
+            <div class="field">
+              <label>Upload Foto ke Bucket <code>PRODUK</code></label>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                <button type="button" class="btn-ghost" onclick="document.getElementById('pFileInput').click()"><i data-lucide="upload" size="14"></i>Pilih Foto</button>
+                <button type="button" class="btn-ghost" onclick="document.getElementById('pCameraInput').click()"><i data-lucide="camera" size="14"></i>Kamera</button>
+                <span id="uploadStatus" style="font-size:0.78rem;color:var(--muted)"></span>
+                <input type="file" id="pFileInput" accept="image/*" multiple class="hidden" onchange="uploadPhotos(event)">
+                <input type="file" id="pCameraInput" accept="image/*" capture="environment" class="hidden" onchange="uploadPhotos(event)">
+              </div>
+              <div id="fotoList" class="photo-list"></div>
+            </div>
+          </div>
         </div>
-        <form id="fItem" onsubmit="saveItem(event)">
-          <input type="hidden" id="itemEditMode" value="0">
-          <input type="hidden" id="itemId">
-          <div class="form-grid-2">
-            <div class="field"><label>Event *</label><select id="itemEvent" class="input" required></select></div>
-            <div class="field"><label>Status *</label>
-              <select id="itemStatus" class="input">
-                <option value="aktif">aktif</option>
-                <option value="non aktif">non aktif</option>
+
+        <div id="sectionExisting" class="hidden">
+          <div class="field">
+            <label>Pilih Produk Master *</label>
+            <select id="pExistingId" class="input"></select>
+          </div>
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:14px 0">
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Hubungkan ke Event (opsional jika hanya ecer)</label>
+            <select id="epEventId" class="input"></select>
+          </div>
+          <div class="field">
+            <label>Harga Jual di Event (IDR)</label>
+            <input type="number" id="epHargaIdr" class="input" min="0" step="100" value="0">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Harga Asal &amp; Mata Uang</label>
+            <div style="display:grid;grid-template-columns:1fr 96px;gap:8px">
+              <input type="number" id="epHargaAsal" class="input" min="0" step="0.01" value="0">
+              <select id="epMataUang" class="input">
+                <option value="IDR">IDR</option>
+                <option value="SGD">SGD</option>
+                <option value="JPY">JPY</option>
+                <option value="KRW">KRW</option>
+                <option value="USD">USD</option>
               </select>
             </div>
           </div>
-          <div class="form-grid-2">
-            <div class="field"><label>Nama Produk *</label><input type="text" id="itemNama" class="input" required></div>
-            <div class="field"><label>Varian</label><input type="text" id="itemVarian" class="input" placeholder="Contoh: Size M / Hitam"></div>
+          <div class="field">
+            <label>Kuota Event (kosongkan = unlimited)</label>
+            <input type="number" id="epKuota" class="input" min="0" step="1" placeholder="Opsional">
           </div>
-          <div class="form-grid-2">
-            <div class="field"><label>Harga Jual (Rp) *</label><input type="number" id="itemHarga" class="input" min="0" step="100" required></div>
-            <div class="field"><label>Stok *</label><input type="number" id="itemStok" class="input" min="0" value="0" required></div>
-          </div>
-          <div class="field"><label>URL Foto Produk</label><input type="url" id="itemFoto" class="input" placeholder="https://..."></div>
-          <div class="field"><label>Catatan / Deskripsi</label><input type="text" id="itemDesk" class="input" placeholder="Detail PO, estimasi berat, atau ketentuan"></div>
-          <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px">
-            <button type="button" class="btn" style="padding:10px 18px" onclick="closeItemModal()">Batal</button>
-            <button type="submit" class="portal-btn" style="padding:10px 20px">Simpan</button>
-          </div>
-        </form>
+        </div>
+
+        <div class="field">
+          <label>Catatan Khusus Event</label>
+          <input type="text" id="epCatatan" class="input" placeholder="Contoh: Max 2 box per orang">
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:12px">
+          <button type="button" class="btn-ghost" onclick="toggleFormPanel(false)">Batal</button>
+          <button type="submit" id="btnSaveProduk" class="portal-btn" style="padding:10px 18px">Simpan</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="toolbar">
+      <div style="flex:1 1 240px">
+        <input type="text" id="qSearch" class="input" placeholder="Cari nama produk, kategori, ID..." oninput="renderList()">
       </div>
-    </div>
+      <div style="min-width:220px">
+        <select id="filterEvent" class="input" onchange="onFilterEventChange()">
+          <option value="">Semua Katalog (Master Produk)</option>
+          <option value="__ECER__">Hanya Ecer / Ready Stock</option>
+        </select>
+      </div>
+    </section>
+
+    <section id="listGrid" class="prod-grid">
+      <div class="card" style="color:var(--muted)">Memuat data...</div>
+    </section>
   </main>
 </div>
 
 <script>
   let me = null;
+  let allProducts = [];
   let allEvents = [];
-  let allItems = [];
-  let eventMap = {};
+  let eventProducts = [];
+  let photoUrls = [];
+  let isUploading = false;
+  let formMode = 'new';
+  const queryParams = new URLSearchParams(location.search);
+  let activeEventFilter = queryParams.get('event') || '';
 
-  function escapeHtml(value) {
-    return String(value ?? '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+  function esc(v) {
+    return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
-
-  function formatRupiah(num) {
-    const n = Number(num || 0);
-    return 'Rp ' + n.toLocaleString('id-ID');
+  function fmtRp(n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); }
+  function showFeedback(type, msg) {
+    document.getElementById('feedbackBox').innerHTML = `<div class="${type === 'ok' ? 'msg-ok' : 'msg-err'}">${esc(msg)}</div>`;
   }
+  function toggleFormPanel(show) {
+    document.getElementById('formPanel').classList.toggle('hidden', !show);
+    if (show && activeEventFilter && activeEventFilter !== '__ECER__') {
+      document.getElementById('epEventId').value = activeEventFilter;
+    }
+  }
+  function setFormMode(mode) {
+    formMode = mode === 'existing' ? 'existing' : 'new';
+    document.getElementById('tabNew').classList.toggle('active', formMode === 'new');
+    document.getElementById('tabExisting').classList.toggle('active', formMode === 'existing');
+    document.getElementById('sectionNew').classList.toggle('hidden', formMode !== 'new');
+    document.getElementById('sectionExisting').classList.toggle('hidden', formMode !== 'existing');
+  }
+  async function uploadPhotos(event) {
+    const files = Array.from(event.target.files || []);
+    if (!files.length) return;
+    const statusEl = document.getElementById('uploadStatus');
+    isUploading = true;
+    document.getElementById('btnSaveProduk').disabled = true;
+    statusEl.textContent = `Mengupload ${files.length} foto...`;
 
-  function normalizeStatus(st) {
-    const clean = String(st || 'aktif').trim().toLowerCase().replace(/\s+/g, ' ');
-    return (clean === 'nonaktif' || clean === 'non aktif') ? 'non aktif' : 'aktif';
+    for (const file of files) {
+      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const path = `produk/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { error } = await window.sb.storage.from('PRODUK').upload(path, file, { upsert: false, contentType: file.type || 'image/jpeg' });
+      if (error) {
+        showFeedback('err', 'Gagal upload foto: ' + error.message);
+        continue;
+      }
+      const { data: pub } = window.sb.storage.from('PRODUK').getPublicUrl(path);
+      if (pub?.publicUrl) photoUrls.push(pub.publicUrl);
+    }
+
+    isUploading = false;
+    document.getElementById('btnSaveProduk').disabled = false;
+    statusEl.textContent = photoUrls.length ? `${photoUrls.length} foto siap` : '';
+    event.target.value = '';
+    renderFotoThumbs();
+  }
+  function removeFotoUrl(idx) {
+    photoUrls.splice(idx, 1);
+    document.getElementById('uploadStatus').textContent = photoUrls.length ? `${photoUrls.length} foto siap` : '';
+    renderFotoThumbs();
+  }
+  function renderFotoThumbs() {
+    document.getElementById('fotoList').innerHTML = photoUrls.map((u, i) => `
+      <div class="photo-thumb">
+        <img src="${esc(u)}" alt="Foto ${i + 1}">
+        <button type="button" onclick="removeFotoUrl(${i})" aria-label="Hapus foto">×</button>
+      </div>
+    `).join('');
+  }
+  function genId(prefix) {
+    return `${prefix}-${Date.now().toString(36).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`;
   }
 
   (async function () {
-    if (window.lucide && typeof window.lucide.createIcons === 'function') {
-      window.lucide.createIcons();
-    }
+    if (window.lucide) window.lucide.createIcons();
     await loadStoreProfile();
-
     const member = getMemberSession();
     if (!member || !window.RBAC || !window.RBAC.isAdminRole(member.role)) {
       location.href = '/';
       return;
     }
-
     me = member;
-    if (window.RBAC.applyRbacVisibility) {
-      window.RBAC.applyRbacVisibility(member.role);
-    }
-
     document.getElementById('admAvatar').textContent = getInitials(member);
-    if (window.initAdminPage) {
-      await window.initAdminPage();
+    if (activeEventFilter && activeEventFilter !== '__ECER__') {
+      document.getElementById('backEventBtn').href = `/admin_event_detail.html?event=${encodeURIComponent(activeEventFilter)}`;
+      document.getElementById('eventContextBanner').innerHTML = `Filter aktif: Event <strong>${esc(activeEventFilter)}</strong> • Bucket: <code>PRODUK</code>`;
     }
+    await loadAll();
+    if (queryParams.get('mode') === 'create') toggleFormPanel(true);
   })();
 
-  window.initAdminPage = async function () {
-    const [evRes, itemRes] = await Promise.all([
-      window.sb.from('event').select('id_event,nama_event').order('created_at', { ascending: false }),
-      window.sb.from('produk').select('*').order('created_at', { ascending: false })
+  async function loadAll() {
+    const [prodRes, evRes, epRes] = await Promise.all([
+      window.sb.from('produk').select('*').order('created_at', { ascending: false }),
+      window.sb.from('event').select('id_event, nama_event').order('tanggal_mulai', { ascending: false }),
+      window.sb.from('event_produk').select('*')
     ]);
-
+    allProducts = prodRes.data || [];
     allEvents = evRes.data || [];
-    eventMap = {};
-    const fEvent = document.getElementById('fEvent');
-    const itemEvent = document.getElementById('itemEvent');
-    fEvent.innerHTML = '<option value="">Semua Event</option>';
-    itemEvent.innerHTML = '';
+    eventProducts = epRes.data || [];
 
-    allEvents.forEach((ev) => {
-      eventMap[ev.id_event] = ev.nama_event || ev.id_event;
-      fEvent.innerHTML += `<option value="${escapeHtml(ev.id_event)}">${escapeHtml(ev.nama_event || ev.id_event)}</option>`;
-      itemEvent.innerHTML += `<option value="${escapeHtml(ev.id_event)}">${escapeHtml(ev.nama_event || ev.id_event)}</option>`;
-    });
+    const selEvent = document.getElementById('epEventId');
+    const filterEv = document.getElementById('filterEvent');
+    const selExisting = document.getElementById('pExistingId');
 
-    if (itemRes.error) {
-      allItems = [];
-      document.getElementById('catalogCards').innerHTML = `<div class="card" style="color:var(--danger)">Gagal memuat katalog: ${escapeHtml(itemRes.error.message)}</div>`;
-      updateKpi();
-      return;
-    }
+    selEvent.innerHTML = '<option value="">-- Tidak di-join ke event (Ecer saja) --</option>' +
+      allEvents.map((e) => `<option value="${esc(e.id_event)}">${esc(e.nama_event || e.id_event)} (${esc(e.id_event)})</option>`).join('');
+    filterEv.innerHTML = '<option value="">Semua Katalog (Master Produk)</option><option value="__ECER__">Hanya Ecer / Ready Stock</option>' +
+      allEvents.map((e) => `<option value="${esc(e.id_event)}">${esc(e.nama_event || e.id_event)}</option>`).join('');
+    if (activeEventFilter) filterEv.value = activeEventFilter;
+    selExisting.innerHTML = allProducts.map((p) =>
+      `<option value="${esc(p.id_produk)}">${esc(p.nama_barang)} (${esc(p.id_produk)})</option>`
+    ).join('');
 
-    allItems = itemRes.data || [];
-    updateKpi();
-    renderCatalog();
-  };
-
-  function updateKpi() {
-    const total = allItems.length;
-    const aktif = allItems.filter((x) => normalizeStatus(x.status) === 'aktif').length;
-    const stok = allItems.reduce((sum, x) => sum + Number(x.stok || 0), 0);
-    document.getElementById('kpiTotal').textContent = String(total);
-    document.getElementById('kpiAktif').textContent = String(aktif);
-    document.getElementById('kpiStok').textContent = String(stok);
+    renderList();
   }
 
-  function resetFilters() {
-    document.getElementById('qSearch').value = '';
-    document.getElementById('fEvent').value = '';
-    document.getElementById('fStatus').value = '';
-    renderCatalog();
+  function onFilterEventChange() {
+    activeEventFilter = document.getElementById('filterEvent').value;
+    renderList();
   }
 
-  function renderCatalog() {
-    const q = (document.getElementById('qSearch').value || '').toLowerCase().trim();
-    const evFilter = document.getElementById('fEvent').value;
-    const stFilter = document.getElementById('fStatus').value;
-
-    const rows = allItems.filter((x) => {
-      const st = normalizeStatus(x.status);
-      if (evFilter && String(x.id_event || '') !== evFilter) return false;
-      if (stFilter && st !== stFilter) return false;
-      if (!q) return true;
-      return [x.id_produk, x.nama_produk, x.varian, x.deskripsi, eventMap[x.id_event]]
-        .some((v) => String(v || '').toLowerCase().includes(q));
-    });
-
-    const target = document.getElementById('catalogCards');
-    if (!rows.length) {
-      target.innerHTML = '<div class="card" style="color:var(--muted)">Belum ada produk yang cocok.</div>';
-      return;
-    }
-
-    target.innerHTML = rows.map((x) => {
-      const st = normalizeStatus(x.status);
-      const isAktif = st === 'aktif';
-      const foto = x.foto_url || '/logo-jastipin-tan.png';
-      return `
-        <article class="card item-card">
-          <img src="${escapeHtml(foto)}" alt="${escapeHtml(x.nama_produk || 'Produk')}" class="item-thumb" onerror="this.src='/logo-jastipin-tan.png'">
-          <div style="display:flex;justify-content:space-between;align-items:start;gap:8px">
-            <div>
-              <div style="font-size:0.74rem;color:var(--muted);font-weight:700">${escapeHtml(eventMap[x.id_event] || x.id_event || '-')}</div>
-              <h3 style="font-size:1.02rem;font-weight:800;margin:0">${escapeHtml(x.nama_produk || '-')}</h3>
-            </div>
-            <span class="badge ${isAktif ? 'badge-aktif' : 'badge-nonaktif'}">${escapeHtml(st)}</span>
-          </div>
-          <div class="item-meta">
-            <span>Harga: <strong>${escapeHtml(formatRupiah(x.harga_jual))}</strong></span>
-            <span>Stok: <strong>${escapeHtml(String(x.stok ?? 0))}</strong> · Varian: ${escapeHtml(x.varian || '-')}</span>
-          </div>
-          <div class="item-actions">
-            <span style="font-size:0.75rem;color:var(--muted)">${escapeHtml(x.id_produk || '')}</span>
-            <div style="display:flex;gap:6px">
-              <button type="button" class="icon-action" title="Edit" onclick="editItem('${escapeHtml(x.id_produk)}')">
-                <i data-lucide="pencil" size="15"></i>
-              </button>
-              <button type="button" class="icon-action danger" title="Nonaktifkan" onclick="nonaktifkanItem('${escapeHtml(x.id_produk)}')">
-                <i data-lucide="eye-off" size="15"></i>
-              </button>
-            </div>
-          </div>
-        </article>
-      `;
-    }).join('');
-
-    if (window.lucide) window.lucide.createIcons();
-  }
-
-  function openItemModal() {
-    if (!allEvents.length) {
-      alert('Buat event terlebih dahulu di menu Event.');
-      return;
-    }
-    document.getElementById('itemEditMode').value = '0';
-    document.getElementById('itemId').value = '';
-    document.getElementById('itemModalTitle').textContent = 'Tambah Produk';
-    document.getElementById('fItem').reset();
-    document.getElementById('itemStatus').value = 'aktif';
-    document.getElementById('itemStok').value = '0';
-    document.getElementById('itemModal').classList.remove('hidden');
-    if (window.lucide) window.lucide.createIcons();
-  }
-
-  function editItem(id) {
-    const x = allItems.find((row) => String(row.id_produk) === String(id));
-    if (!x) return;
-    document.getElementById('itemEditMode').value = '1';
-    document.getElementById('itemId').value = x.id_produk;
-    document.getElementById('itemModalTitle').textContent = 'Edit Produk';
-    document.getElementById('itemEvent').value = x.id_event || '';
-    document.getElementById('itemStatus').value = normalizeStatus(x.status);
-    document.getElementById('itemNama').value = x.nama_produk || '';
-    document.getElementById('itemVarian').value = x.varian || '';
-    document.getElementById('itemHarga').value = Number(x.harga_jual || 0);
-    document.getElementById('itemStok').value = Number(x.stok || 0);
-    document.getElementById('itemFoto').value = x.foto_url || '';
-    document.getElementById('itemDesk').value = x.deskripsi || '';
-    document.getElementById('itemModal').classList.remove('hidden');
-    if (window.lucide) window.lucide.createIcons();
-  }
-
-  function closeItemModal() {
-    document.getElementById('itemModal').classList.add('hidden');
-  }
-
-  async function saveItem(e) {
+  async function handleSave(e) {
     e.preventDefault();
-    const isEdit = document.getElementById('itemEditMode').value === '1';
-    const idProduk = isEdit ? document.getElementById('itemId').value : ('PRD-' + Date.now());
-    const payload = {
-      id_produk: idProduk,
-      id_event: document.getElementById('itemEvent').value,
-      nama_produk: document.getElementById('itemNama').value.trim(),
-      varian: document.getElementById('itemVarian').value.trim() || null,
-      harga_jual: Number(document.getElementById('itemHarga').value || 0),
-      stok: Number(document.getElementById('itemStok').value || 0),
-      foto_url: document.getElementById('itemFoto').value.trim() || null,
-      deskripsi: document.getElementById('itemDesk').value.trim() || null,
-      status: normalizeStatus(document.getElementById('itemStatus').value),
-      updated_by: me.id_anggota,
-      updated_at: new Date().toISOString()
-    };
+    if (isUploading) return showFeedback('err', 'Tunggu upload foto selesai dulu.');
+    const actor = me?.id_anggota || me?.username || null;
+    const eventId = document.getElementById('epEventId').value.trim();
+    const hargaEvent = Number(document.getElementById('epHargaIdr').value || 0);
+    const hargaAsal = Number(document.getElementById('epHargaAsal').value || 0);
+    const mataUang = document.getElementById('epMataUang').value || 'IDR';
+    const kuotaRaw = document.getElementById('epKuota').value.trim();
+    const kuotaEvent = kuotaRaw === '' ? null : Number(kuotaRaw);
+    const catatanEvent = document.getElementById('epCatatan').value.trim() || null;
 
-    if (!isEdit) payload.created_by = me.id_anggota;
+    let idProduk = '';
+    if (formMode === 'new') {
+      const nama = document.getElementById('pNama').value.trim();
+      if (!nama) return showFeedback('err', 'Nama barang wajib diisi.');
+      idProduk = genId('PRD');
+      const jualEcer = document.getElementById('pJualEcer').checked;
+      const hargaEcer = Number(document.getElementById('pHargaEcer').value || 0);
+      const stokRaw = document.getElementById('pStokEcer').value.trim();
+      const stokEcer = stokRaw === '' ? null : Number(stokRaw);
 
-    const res = isEdit
-      ? await window.sb.from('produk').update(payload).eq('id_produk', idProduk)
-      : await window.sb.from('produk').insert(payload);
+      const { error: pErr } = await window.sb.from('produk').insert({
+        id_produk: idProduk, nama_barang: nama,
+        kategori: document.getElementById('pKategori').value.trim() || null,
+        deskripsi_default: document.getElementById('pDesc').value.trim() || null,
+        foto_gallery: photoUrls, jual_ecer: jualEcer,
+        harga_ecer_idr: hargaEcer, stok_ecer: stokEcer,
+        status: 'aktif', created_by: actor, updated_by: actor
+      });
+      if (pErr) return showFeedback('err', 'Gagal simpan produk: ' + pErr.message);
+    } else {
+      idProduk = document.getElementById('pExistingId').value;
+      if (!idProduk) return showFeedback('err', 'Pilih produk master terlebih dahulu.');
+      if (!eventId) return showFeedback('err', 'Pilih event untuk join produk lama.');
+    }
 
-    if (res.error) return alert(res.error.message);
-    closeItemModal();
-    await window.initAdminPage();
+    if (eventId) {
+      const { error: epErr } = await window.sb.from('event_produk').upsert({
+        id_event_produk: genId('EP'), id_event: eventId, id_produk: idProduk,
+        harga_asal: hargaAsal, mata_uang: mataUang, harga_idr: hargaEvent,
+        kuota_event: kuotaEvent, catatan_event: catatanEvent,
+        aktif_di_event: true, created_by: actor, updated_by: actor
+      }, { onConflict: 'id_event,id_produk' });
+      if (epErr) return showFeedback('err', 'Gagal join ke event: ' + epErr.message);
+    }
+
+    photoUrls = [];
+    document.getElementById('uploadStatus').textContent = '';
+    renderFotoThumbs();
+    document.getElementById('fProduk').reset();
+    toggleFormPanel(false);
+    showFeedback('ok', eventId ? `Produk tersimpan di katalog dan terhubung ke event ${eventId}.` : 'Produk ecer tersimpan di katalog.');
+    await loadAll();
   }
 
-  async function nonaktifkanItem(id) {
-    if (!confirm('Nonaktifkan produk ' + id + ' (status menjadi non aktif)?')) return;
-    const { error } = await window.sb
-      .from('produk')
-      .update({
-        status: 'non aktif',
-        updated_by: me.id_anggota,
-        updated_at: new Date().toISOString()
-      })
-      .eq('id_produk', id);
-    if (error) return alert(error.message);
-    await window.initAdminPage();
+  async function toggleEcer(idProduk, nextVal) {
+    const actor = me?.id_anggota || me?.username || null;
+    const { error } = await window.sb.from('produk').update({ jual_ecer: nextVal, updated_by: actor }).eq('id_produk', idProduk);
+    if (error) return showFeedback('err', error.message);
+    await loadAll();
+  }
+
+  function renderList() {
+    const q = (document.getElementById('qSearch').value || '').toLowerCase().trim();
+    const evMap = Object.fromEntries(allEvents.map((e) => [e.id_event, e.nama_event || e.id_event]));
+    const prodMap = Object.fromEntries(allProducts.map((p) => [p.id_produk, p]));
+
+    let cards = [];
+    if (activeEventFilter && activeEventFilter !== '__ECER__') {
+      cards = eventProducts
+        .filter((ep) => ep.id_event === activeEventFilter && ep.aktif_di_event !== false)
+        .map((ep) => {
+          const p = prodMap[ep.id_produk] || {};
+          return {
+            id_produk: ep.id_produk, nama: p.nama_barang || ep.id_produk, kategori: p.kategori || '-',
+            foto: Array.isArray(p.foto_gallery) && p.foto_gallery[0] ? p.foto_gallery[0] : '/logo-jastipin-tan.png',
+            harga: ep.harga_idr, badge: `Event: ${evMap[ep.id_event] || ep.id_event}`,
+            sub: ep.catatan_event || p.deskripsi_default || '-', jual_ecer: !!p.jual_ecer
+          };
+        });
+    } else {
+      cards = allProducts
+        .filter((p) => activeEventFilter !== '__ECER__' || !!p.jual_ecer)
+        .map((p) => {
+          const joinedCount = eventProducts.filter((ep) => ep.id_produk === p.id_produk && ep.aktif_di_event !== false).length;
+          return {
+            id_produk: p.id_produk, nama: p.nama_barang, kategori: p.kategori || '-',
+            foto: Array.isArray(p.foto_gallery) && p.foto_gallery[0] ? p.foto_gallery[0] : '/logo-jastipin-tan.png',
+            harga: p.harga_ecer_idr, badge: p.jual_ecer ? 'Ecer Aktif' : 'Non-Ecer',
+            sub: `${joinedCount} event terhubung • ${p.deskripsi_default || '-'}`, jual_ecer: !!p.jual_ecer
+          };
+        });
+    }
+
+    if (q) cards = cards.filter((c) => [c.nama, c.kategori, c.id_produk, c.sub].some((x) => String(x || '').toLowerCase().includes(q)));
+
+    const grid = document.getElementById('listGrid');
+    if (!cards.length) {
+      grid.innerHTML = '<div class="card" style="color:var(--muted)">Belum ada data produk yang sesuai.</div>';
+      return;
+    }
+
+    grid.innerHTML = cards.map((c) => `
+      <article class="prod-card">
+        <img class="prod-img" src="${esc(c.foto)}" alt="${esc(c.nama)}" onerror="this.src='/logo-jastipin-tan.png'">
+        <div class="prod-body">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <span class="pill ${c.jual_ecer ? 'pill-ecer' : 'pill-event'}">${esc(c.badge)}</span>
+            <span style="font-size:0.72rem;color:var(--muted)">${esc(c.id_produk)}</span>
+          </div>
+          <div style="font-weight:800;font-size:1rem">${esc(c.nama)}</div>
+          <div style="font-size:0.78rem;color:var(--muted)">${esc(c.kategori)} • ${esc(c.sub)}</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:8px;border-top:1px solid var(--border)">
+            <strong style="color:var(--brand)">${fmtRp(c.harga)}</strong>
+            <button type="button" class="btn-ghost" style="padding:5px 10px;font-size:0.76rem" onclick="toggleEcer('${esc(c.id_produk)}', ${!c.jual_ecer})">
+              ${c.jual_ecer ? 'Matikan Ecer' : 'Aktifkan Ecer'}
+            </button>
+          </div>
+        </div>
+      </article>
+    `).join('');
+    if (window.lucide) window.lucide.createIcons();
   }
 </script>
 </body>

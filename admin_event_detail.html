@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4A322B">
+<link rel="icon" type="image/png" href="/logo-jastipin-tan.png?v=20261220">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/logo-jastipin-tan.png">
+<title>Detail Event - Jastipin_Tan</title>
+<style>
+  html, body { width: 100%; min-height: 100%; margin: 0; padding: 0; }
+  .shell { width: 100%; max-width: none; margin: 20px 0 0; padding: 0 16px 64px; box-sizing: border-box; }
+  @media (min-width: 1024px) { .shell { padding: 0 28px 64px; } }
+  .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 22px; box-shadow: 0 8px 24px rgba(74, 50, 43, 0.06); margin-bottom: 20px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+  @media (min-width: 900px) { .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .kv { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; }
+  .kv .k { font-size: 0.75rem; color: var(--muted); }
+  .kv .v { font-size: 0.94rem; font-weight: 800; margin-top: 4px; }
+  .btn-ghost { display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.85rem; font-weight: 700; text-decoration: none; cursor: pointer; }
+  .prod-grid { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 14px; }
+  @media (min-width: 640px) { .prod-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) { .prod-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .prod-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+  .prod-img { width: 100%; aspect-ratio: 4/3; object-fit: cover; background: var(--bg); }
+  .prod-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .pill { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; background: #fef9c3; color: #854d0e; }
+</style>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/rbac.js"></script>
+<script src="/statusbar.js"></script>
+</head>
+<body>
+<script>renderStatusBar({ mode: 'admin', activeTab: 'admin' });</script>
+<main class="shell">
+  <div class="topbar">
+    <a href="/admin_event.html" class="btn-ghost"><i data-lucide="arrow-left" size="16"></i>Kembali ke Kelola Event</a>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a id="btnAddItem" href="/admin_katalog.html?mode=create" class="portal-btn"><i data-lucide="plus" size="15"></i>Tambah Barang</a>
+      <a id="btnKatalog" href="/admin_katalog.html" class="btn-ghost"><i data-lucide="package" size="15"></i>Kelola Katalog</a>
+    </div>
+  </div>
+  <section class="card" id="eventSummary"><div style="color:var(--muted)">Memuat detail event...</div></section>
+  <section class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <h2 style="font-size:1.05rem;font-weight:800;margin:0">Barang di Event Ini</h2>
+      <span id="itemCount" style="font-size:0.82rem;color:var(--muted);font-weight:700">0 item</span>
+    </div>
+    <div id="itemsGrid" class="prod-grid"></div>
+  </section>
+</main>
+<script>
+function esc(v) {
+  return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+(async function () {
+  if (window.lucide) window.lucide.createIcons();
+  await loadStoreProfile();
+  const member = getMemberSession();
+  if (!member || !window.RBAC || !window.RBAC.isAdminRole(member.role)) { location.href = '/'; return; }
+  const eventId = new URLSearchParams(location.search).get('event') || '';
+  if (!eventId) { document.getElementById('eventSummary').innerHTML = 'ID event tidak ditemukan.'; return; }
+  document.getElementById('btnAddItem').href = `/admin_katalog.html?event=${encodeURIComponent(eventId)}&mode=create`;
+  document.getElementById('btnKatalog').href = `/admin_katalog.html?event=${encodeURIComponent(eventId)}`;
+
+  const [{ data: evRows }, { data: items, error }] = await Promise.all([
+    window.sb.from('event').select('*').eq('id_event', eventId).limit(1),
+    window.sb.from('v_event_katalog').select('*').eq('id_event', eventId)
+  ]);
+  const ev = (evRows && evRows[0]) || null;
+  if (!ev) { document.getElementById('eventSummary').innerHTML = 'Event tidak ditemukan.'; return; }
+
+  document.getElementById('eventSummary').innerHTML = `
+    <h1 style="margin:0;font-size:1.45rem;font-weight:800">${esc(ev.nama_event || '-')}</h1>
+    <div style="color:var(--muted);font-size:0.85rem;margin-top:4px">${esc(ev.id_event)} • ${esc(ev.deskripsi || '-')}</div>
+    <div class="grid-4">
+      <div class="kv"><div class="k">Lokasi</div><div class="v">${esc(ev.lokasi || '-')}</div></div>
+      <div class="kv"><div class="k">Periode</div><div class="v">${esc(ev.tanggal_mulai || '-')} s/d ${esc(ev.tanggal_selesai || '-')}</div></div>
+      <div class="kv"><div class="k">Close PO</div><div class="v">${esc(ev.close_po || '-')}</div></div>
+      <div class="kv"><div class="k">Tanggal Ready</div><div class="v">${esc(ev.tanggal_ready || '-')}</div></div>
+    </div>
+  `;
+
+  if (error) {
+    document.getElementById('itemsGrid').innerHTML = `<div style="color:var(--danger)">Gagal memuat barang: ${esc(error.message)}</div>`;
+    return;
+  }
+
+  const list = items || [];
+  document.getElementById('itemCount').textContent = `${list.length} item`;
+  document.getElementById('itemsGrid').innerHTML = list.length
+    ? list.map((p) => {
+        const foto = Array.isArray(p.foto_gallery) && p.foto_gallery[0] ? p.foto_gallery[0] : '/logo-jastipin-tan.png';
+        const kuotaTxt = p.kuota_event === null || p.kuota_event === undefined ? 'Unlimited' : `Kuota: ${p.kuota_event}`;
+        return `
+        <article class="prod-card">
+          <img class="prod-img" src="${esc(foto)}" alt="${esc(p.nama_barang || 'Produk')}" onerror="this.src='/logo-jastipin-tan.png'">
+          <div class="prod-body">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+              <span class="pill">${esc(kuotaTxt)}</span>
+              <span style="font-size:0.7rem;color:var(--muted)">${esc(p.id_produk || '')}</span>
+            </div>
+            <div style="font-weight:800">${esc(p.nama_barang || '-')}</div>
+            <div style="font-size:0.78rem;color:var(--muted)">${esc(p.kategori || '-')} • ${esc(p.deskripsi_tampil || '-')}</div>
+            <div style="font-weight:800;color:var(--brand);margin-top:auto;padding-top:6px">Rp ${Number(p.harga_idr || 0).toLocaleString('id-ID')}</div>
+          </div>
+        </article>`;
+      }).join('')
+    : '<div style="color:var(--muted)">Belum ada barang pada event ini.</div>';
+  if (window.lucide) window.lucide.createIcons();
+})();
+</script>
+</body>
+</html>
