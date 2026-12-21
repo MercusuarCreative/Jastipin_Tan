@@ -571,11 +571,17 @@
     </div>
 
     <div class="filter-bar">
-      <div class="seg-tabs" id="statusTabs">
-        <button type="button" class="seg-btn active" data-tab="semua" onclick="setStatusTab('semua')">Semua</button>
-        <button type="button" class="seg-btn" data-tab="berlangsung" onclick="setStatusTab('berlangsung')">Berlangsung</button>
-        <button type="button" class="seg-btn" data-tab="akandatang" onclick="setStatusTab('akandatang')">Akan Datang</button>
-        <button type="button" class="seg-btn" data-tab="kadaluarsa" onclick="setStatusTab('kadaluarsa')">Kadaluarsa</button>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+        <div class="seg-tabs" id="statusTabs">
+          <button type="button" class="seg-btn active" data-tab="semua" onclick="setStatusTab('semua')">Semua</button>
+          <button type="button" class="seg-btn" data-tab="berlangsung" onclick="setStatusTab('berlangsung')">Berlangsung</button>
+          <button type="button" class="seg-btn" data-tab="menunggu" onclick="setStatusTab('menunggu')">Menunggu</button>
+          <button type="button" class="seg-btn" data-tab="selesai" onclick="setStatusTab('selesai')">Selesai</button>
+        </div>
+        <div class="seg-tabs" id="viewTabs" aria-label="Mode tampilan">
+          <button type="button" class="seg-btn active" data-view="card" onclick="setViewMode('card')"><i data-lucide="layout-grid" size="13" style="vertical-align:-2px;margin-right:4px"></i>ViewCard</button>
+          <button type="button" class="seg-btn" data-view="table" onclick="setViewMode('table')"><i data-lucide="table" size="13" style="vertical-align:-2px;margin-right:4px"></i>Tabel</button>
+        </div>
       </div>
       <div class="search-box">
         <input type="text" id="qSearch" class="input" oninput="renderEvents()">
@@ -586,7 +592,7 @@
       <div class="ev-card" style="color:var(--muted)">Memuat event...</div>
     </div>
 
-    <div class="table-card">
+    <div class="table-card hidden" id="tableSection">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
         <h2 style="font-size:1rem;font-weight:800;margin:0">Daftar Tabel Event</h2>
         <span id="tableCount" style="font-size:0.78rem;color:var(--muted);font-weight:700">0 data</span>
@@ -646,18 +652,12 @@
 
       <div class="form-row-2">
         <div class="field">
-          <label>Mulai *</label>
-          <div class="range-wrap">
-            <input type="date" id="fMulai" class="input" required>
-            <span style="color:var(--muted);font-weight:700">-</span>
-            <input type="date" id="fSelesai" class="input" required>
-          </div>
+          <label>Tanggal Mulai *</label>
+          <input type="date" id="fMulai" class="input" required onchange="syncDateConstraints()">
         </div>
         <div class="field">
-          <label>Selesai *</label>
-          <div style="font-size:0.78rem;color:var(--muted);padding:10px 12px;border:1px dashed var(--border);border-radius:11px;background:var(--bg)">
-            Periode event tersinkron ke tanggal mulai &amp; selesai.
-          </div>
+          <label>Tanggal Selesai *</label>
+          <input type="date" id="fSelesai" class="input" required onchange="syncDateConstraints()">
         </div>
       </div>
 
@@ -669,7 +669,7 @@
           </div>
           <div class="field" style="margin-bottom:0">
             <label>Tanggal Ready</label>
-            <input type="date" id="fTglReady" class="input">
+            <input type="date" id="fTglReady" class="input" onchange="syncDateConstraints()">
           </div>
         </div>
       </div>
@@ -714,6 +714,7 @@
   let allEvents = [];
   let catalogCounts = {};
   let activeTab = 'semua';
+  let activeView = 'card';
   let activeDetailId = null;
 
   function esc(v) {
@@ -755,13 +756,23 @@
 
   function computePhase(ev) {
     const st = String(ev.status || '').toLowerCase().trim();
-    if (st === 'non aktif' || st === 'nonaktif') return { key: 'kadaluarsa', label: 'Non Aktif', cls: 'pill-nonaktif' };
+    if (st === 'non aktif' || st === 'nonaktif') return { key: 'selesai', rank: 2, label: 'Non Aktif', cls: 'pill-nonaktif' };
     const today = new Date().toISOString().slice(0, 10);
     const mulai = (ev.tanggal_mulai || '').slice(0, 10);
     const selesai = (ev.tanggal_selesai || '').slice(0, 10);
-    if (selesai && selesai < today) return { key: 'kadaluarsa', label: 'Kadaluarsa', cls: 'pill-kadaluarsa' };
-    if (mulai && mulai > today) return { key: 'akandatang', label: 'Akan Datang', cls: 'pill-akandatang' };
-    return { key: 'berlangsung', label: 'Berlangsung', cls: 'pill-berlangsung' };
+    if (selesai && selesai < today) return { key: 'selesai', rank: 2, label: 'Selesai', cls: 'pill-kadaluarsa' };
+    if (mulai && mulai > today) return { key: 'menunggu', rank: 1, label: 'Menunggu', cls: 'pill-akandatang' };
+    return { key: 'berlangsung', rank: 0, label: 'Berlangsung', cls: 'pill-berlangsung' };
+  }
+
+  function setViewMode(view) {
+    activeView = view === 'table' ? 'table' : 'card';
+    document.querySelectorAll('#viewTabs .seg-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.view === activeView);
+    });
+    document.getElementById('eventGrid')?.classList.toggle('hidden', activeView !== 'card');
+    document.getElementById('tableSection')?.classList.toggle('hidden', activeView !== 'table');
+    if (window.lucide) window.lucide.createIcons();
   }
 
   function setStatusTab(tab) {
@@ -819,13 +830,26 @@
 
   function renderEvents() {
     const q = (document.getElementById('qSearch').value || '').toLowerCase().trim();
-    const filtered = allEvents.filter((ev) => {
-      const phase = computePhase(ev);
-      if (activeTab !== 'semua' && phase.key !== activeTab) return false;
-      if (!q) return true;
-      return [ev.id_event, ev.nama_event, ev.kota, ev.negara, ev.lokasi, ev.deskripsi, ev.created_by, ev.updated_by]
-        .some((x) => String(x || '').toLowerCase().includes(q));
-    });
+    const filtered = allEvents
+      .filter((ev) => {
+        const phase = computePhase(ev);
+        if (activeTab !== 'semua' && phase.key !== activeTab) return false;
+        if (!q) return true;
+        return [ev.id_event, ev.nama_event, ev.kota, ev.negara, ev.lokasi, ev.deskripsi, ev.created_by, ev.updated_by]
+          .some((x) => String(x || '').toLowerCase().includes(q));
+      })
+      .sort((a, b) => {
+        const pa = computePhase(a);
+        const pb = computePhase(b);
+        if (pa.rank !== pb.rank) return pa.rank - pb.rank;
+        const ma = String(a.tanggal_mulai || '9999-12-31');
+        const mb = String(b.tanggal_mulai || '9999-12-31');
+        if (ma !== mb) return ma.localeCompare(mb);
+        const sa = String(a.tanggal_selesai || '9999-12-31');
+        const sb = String(b.tanggal_selesai || '9999-12-31');
+        if (sa !== sb) return sa.localeCompare(sb);
+        return String(a.nama_event || '').localeCompare(String(b.nama_event || ''));
+      });
 
     if (!filtered.length) {
       eventGrid.innerHTML = '<div class="ev-card" style="color:var(--muted)">Belum ada event pada filter ini.</div>';
@@ -908,6 +932,7 @@
     modalTitle.textContent = 'Buat Event Baru';
     fEvent.reset();
     fIdEvent.value = nextEventId();
+    syncDateConstraints();
     eventModal.classList.remove('hidden');
     if (window.lucide) window.lucide.createIcons();
     fNamaEvent.focus();
@@ -926,6 +951,7 @@
     fClosePo.value = ev.close_po ? String(ev.close_po).slice(0, 16) : '';
     fTglReady.value = (ev.tanggal_ready || '').slice(0, 10);
     fDeskripsi.value = capText(ev.deskripsi || '');
+    syncDateConstraints();
     eventModal.classList.remove('hidden');
     if (window.lucide) window.lucide.createIcons();
   }
@@ -981,8 +1007,68 @@
     closeDetailModal();
   }
 
+  function syncDateConstraints() {
+    const mulaiEl = document.getElementById('fMulai');
+    const selesaiEl = document.getElementById('fSelesai');
+    const closePoEl = document.getElementById('fClosePo');
+    const readyEl = document.getElementById('fTglReady');
+
+    const mulai = mulaiEl.value || '';
+    const selesai = selesaiEl.value || '';
+
+    if (mulai) {
+      selesaiEl.min = mulai;
+      if (selesai && selesai < mulai) {
+        selesaiEl.value = mulai;
+      }
+      closePoEl.min = `${mulai}T00:00`;
+    } else {
+      selesaiEl.removeAttribute('min');
+      closePoEl.removeAttribute('min');
+    }
+
+    const effectiveSelesai = selesaiEl.value || '';
+    if (effectiveSelesai) {
+      closePoEl.max = `${effectiveSelesai}T23:59`;
+      readyEl.min = effectiveSelesai;
+      if (readyEl.value && readyEl.value < effectiveSelesai) {
+        readyEl.value = effectiveSelesai;
+      }
+    } else {
+      closePoEl.removeAttribute('max');
+      readyEl.removeAttribute('min');
+    }
+  }
+
+  function validateEventDates() {
+    const mulai = document.getElementById('fMulai').value;
+    const selesai = document.getElementById('fSelesai').value;
+    const closePo = document.getElementById('fClosePo').value;
+    const ready = document.getElementById('fTglReady').value;
+
+    if (!mulai || !selesai) {
+      return 'Tanggal mulai dan tanggal selesai wajib diisi.';
+    }
+    if (selesai < mulai) {
+      return 'Tanggal akhir tidak boleh kurang dari tanggal mulai.';
+    }
+    if (closePo) {
+      const closeDate = closePo.slice(0, 10);
+      if (closeDate < mulai || closeDate > selesai) {
+        return 'Tanggal Close PO harus di antara tanggal mulai dan tanggal selesai.';
+      }
+    }
+    if (ready && ready < selesai) {
+      return 'Tanggal ready minimal sama seperti tanggal akhir.';
+    }
+    return '';
+  }
+
   async function saveEvent(e) {
     e.preventDefault();
+    syncDateConstraints();
+    const errMsg = validateEventDates();
+    if (errMsg) return alert(errMsg);
     const isEdit = editMode.value === '1';
     const id = (fIdEvent.value || nextEventId()).toUpperCase();
     const actor = me?.id_anggota || me?.nama || null;
