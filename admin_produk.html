@@ -772,13 +772,12 @@
     const list = Array.isArray(products) ? products : [];
     await Promise.all(list.map(async (p) => {
       const rawPhotos = Array.isArray(p.foto_gallery) ? p.foto_gallery : [];
-    const photos = Array.isArray(p._resolvedPhotos) && p._resolvedPhotos.length ? p._resolvedPhotos : rawPhotos;
-      if (!photos.length) {
+      if (!rawPhotos.length) {
         p._resolvedPhotos = [];
         return;
       }
       p._resolvedPhotos = await Promise.all(
-        photos.map((u) => resolvePhotoUrl(u, p.updated_at || p.id_produk || ''))
+        rawPhotos.map((u) => resolvePhotoUrl(u, p.updated_at || p.id_produk || ''))
       );
     }));
   }
@@ -786,6 +785,7 @@
   function bustPhotoUrl(url, seed = '') {
     const clean = normalizePhotoUrl(url);
     if (!clean || clean.startsWith('blob:') || clean.startsWith('/')) return clean;
+    if (clean.includes('token=')) return clean;
     const sep = clean.includes('?') ? '&' : '?';
     return `${clean}${sep}v=${encodeURIComponent(String(seed || '1'))}`;
   }
@@ -1200,24 +1200,25 @@
   function openDetail(id) {
     const p = allProducts.find((x) => x.id_produk === id);
     if (!p) return;
-    const photos = Array.isArray(p.foto_gallery) ? p.foto_gallery : [];
+    const rawPhotos = Array.isArray(p.foto_gallery) ? p.foto_gallery : [];
+    const photos = Array.isArray(p._resolvedPhotos) && p._resolvedPhotos.length ? p._resolvedPhotos : rawPhotos;
     const variants = parseList(p.varian_default);
     const tags = parseList(p.tags);
 
     const galleryClass = photos.length > 1 ? 'modal-gallery-916 is-scroll' : 'modal-gallery-916';
     const galleryHtml = photos.length
-      ? `<div class="${galleryClass}">${photos.map((u) => {
-          const dispUrl = bustPhotoUrl(u, p.updated_at || p.id_produk || '');
-          const rawUrl = normalizePhotoUrl(u);
+      ? `<div class="${galleryClass}">${photos.map((u, idx) => {
+          const dispUrl = normalizePhotoUrl(u);
+          const fallbackUrl = normalizePhotoUrl(rawPhotos[idx] || '/logo-jastipin-tan.png');
           return `
             <div class="wm-tile-wrap" onclick="openLightbox('${esc(dispUrl)}')">
-              <img class="wm-photo" src="${esc(dispUrl)}" alt="${esc(p.nama_produk)}" onerror="this.onerror=null;this.src='${esc(rawUrl)}';">
+              <img class="wm-photo" src="${esc(dispUrl)}" alt="" onerror="this.onerror=null;this.src='${esc(fallbackUrl)}';">
               <img class="wm-logo" src="${esc(WATERMARK_LOGO_SRC)}" alt="" aria-hidden="true" onerror="this.style.display='none'">
             </div>
           `;
         }).join('')}</div>
         <div style="display:flex;justify-content:flex-end;margin-bottom:10px">
-          <button type="button" class="btn-soft" onclick="shareWatermarkedPhoto('${esc(bustPhotoUrl(photos[0], p.updated_at || p.id_produk || ''))}','${esc(p.nama_produk)}')">
+          <button type="button" class="btn-soft" onclick="shareWatermarkedPhoto('${esc(normalizePhotoUrl(photos[0]))}','${esc(p.nama_produk)}')">
             <i data-lucide="share-2" size="14"></i>Share Foto (Watermark)
           </button>
         </div>`
