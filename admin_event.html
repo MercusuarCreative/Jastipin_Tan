@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" href="/logo-jastipin-tan.png?v=20261220">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/logo-jastipin-tan.png">
-<title>Event - Jastipin_Tan</title>
+<title>Kelola Event - Jastipin_Tan</title>
 <style>
   html, body {
     width: 100%;
@@ -16,73 +16,8 @@
     padding: 0;
   }
 
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 18px;
-    box-shadow: 0 6px 24px rgba(74, 50, 43, 0.06);
-  }
-
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin-bottom: 12px;
-  }
-
-  .field label {
-    font-size: 0.8rem;
-    color: var(--muted);
-    font-weight: 600;
-  }
-
-  .input {
-    width: 100%;
-    padding: 10px 14px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--bg);
-    color: var(--text);
-    box-sizing: border-box;
-  }
-
-  .input:focus {
-    outline: none;
-    border-color: var(--brand);
-  }
-
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 3px 10px;
-    border-radius: 999px;
-    font-size: 0.72rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    background: rgba(232, 122, 144, 0.16);
-    color: var(--text);
-    flex-shrink: 0;
-  }
-
-  .badge-aktif, .badge-buka, .badge-open {
-    background: #dcfce7;
-    color: #166534;
-  }
-
-  .badge-nonaktif, .badge-tutup, .badge-closed {
-    background: #fee2e2;
-    color: #991b1b;
-  }
-
-  .badge-draft, .badge-menunggu, .badge-pending {
-    background: #fef9c3;
-    color: #854d0e;
-  }
-
   .admin-shell {
     width: 100%;
-    max-width: none;
     margin: 18px 0 0;
     padding: 0 16px 48px;
     display: block;
@@ -161,15 +96,6 @@
     min-width: 0;
   }
 
-  .admin-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 16px;
-  }
-
   .admin-mobile-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -208,101 +134,208 @@
     border-color: var(--text);
   }
 
-  .toolbar {
-    display: grid;
-    grid-template-columns: 1fr;
+  .event-top-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .event-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .chip-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 8px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .head-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--brand);
+  }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
     gap: 10px;
     margin-bottom: 16px;
   }
 
-  @media (min-width: 768px) {
-    .toolbar {
-      grid-template-columns: 1.5fr 1fr;
-    }
-  }
-
-  .search-wrap {
-    position: relative;
-    display: flex;
-    align-items: center;
-  }
-
-  .search-wrap .input {
-    padding-right: 34px;
-  }
-
-  .clear-x {
-    position: absolute;
-    right: 8px;
-    top: 50%;
-    transform: translateY(-50%);
-    border: none;
-    background: none;
-    color: var(--muted);
-    cursor: pointer;
+  .seg-tabs {
     display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 4px;
-    border-radius: 999px;
+    flex-wrap: wrap;
+    gap: 6px;
   }
 
-  .event-grid {
+  .seg-btn {
+    padding: 7px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .seg-btn.active {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+
+  .search-box {
+    position: relative;
+    min-width: 220px;
+    flex: 0 1 300px;
+  }
+
+  .input {
+    width: 100%;
+    padding: 9px 13px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 0.86rem;
+    box-sizing: border-box;
+  }
+
+  .input:focus {
+    outline: none;
+    border-color: var(--brand);
+  }
+
+  .event-cards-grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 14px;
+    gap: 16px;
+    margin-bottom: 20px;
   }
 
-  @media (min-width: 700px) {
-    .event-grid {
+  @media (min-width: 760px) {
+    .event-cards-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
-  @media (min-width: 1100px) {
-    .event-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  .event-card {
-    cursor: pointer;
-    transition: transform 0.14s ease, border-color 0.14s ease;
+  .ev-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
+    cursor: pointer;
+    transition: transform 0.14s ease, border-color 0.14s ease;
   }
 
-  .event-card:hover {
+  .ev-card:hover {
     transform: translateY(-2px);
     border-color: var(--brand);
   }
 
-  .event-banner {
-    width: 100%;
-    height: 150px;
-    object-fit: cover;
-    border-radius: 12px;
-    background: var(--bg);
-    border: 1px solid var(--border);
-  }
-
-  .event-top {
+  .ev-card-head {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
     gap: 10px;
   }
 
-  .event-meta {
-    font-size: 0.83rem;
-    color: var(--muted);
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    flex-shrink: 0;
   }
 
-  .event-actions {
+  .pill-kadaluarsa, .pill-tutup {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+
+  .pill-berlangsung, .pill-aktif {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  .pill-akandatang {
+    background: #fef9c3;
+    color: #854d0e;
+  }
+
+  .ev-kv {
+    display: grid;
+    grid-template-columns: 115px minmax(0, 1fr);
+    gap: 5px 10px;
+    font-size: 0.82rem;
+  }
+
+  .ev-kv .k {
+    color: var(--muted);
+  }
+
+  .ev-kv .v {
+    font-weight: 700;
+    text-align: right;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ready-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 7px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    background: rgba(216, 187, 127, 0.25);
+    color: var(--text);
+  }
+
+  .ev-card-foot {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -310,85 +343,163 @@
     border-top: 1px solid var(--border);
     padding-top: 10px;
     margin-top: auto;
-    font-size: 0.78rem;
   }
 
-  .icon-action {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
+  .icon-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
     border: 1px solid var(--border);
     background: var(--bg);
     color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
   }
 
-  .icon-action:hover {
+  .icon-btn:hover {
     border-color: var(--brand);
-    color: var(--brand);
   }
 
-  .icon-action.danger:hover {
+  .icon-btn.danger:hover {
     border-color: var(--danger);
     color: var(--danger);
   }
 
-  .admin-modal-backdrop {
+  .ev-summary-strip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .ev-summary-stats {
+    display: flex;
+    gap: 22px;
+    align-items: center;
+  }
+
+  .ev-summary-stats .lbl {
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  .ev-summary-stats .val {
+    font-size: 0.92rem;
+    font-weight: 800;
+  }
+
+  .modal-backdrop {
     position: fixed;
     inset: 0;
     z-index: 9999;
-    background: rgba(0, 0, 0, 0.52);
-    backdrop-filter: blur(3px);
+    background: rgba(15, 23, 42, 0.56);
+    backdrop-filter: blur(2px);
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 16px;
   }
 
-  .admin-modal {
+  .modal-panel {
     width: 100%;
-    max-width: 620px;
+    max-width: 780px;
     max-height: 92vh;
     overflow-y: auto;
     background: var(--surface);
     color: var(--text);
     border: 1px solid var(--border);
-    border-radius: 22px;
-    padding: 22px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+    border-radius: 20px;
+    padding: 22px 24px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.32);
   }
 
-  .form-grid-2 {
+  .modal-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .form-row-2 {
     display: grid;
     grid-template-columns: 1fr;
     gap: 12px;
+    margin-bottom: 12px;
   }
 
-  @media (min-width: 600px) {
-    .form-grid-2 {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  @media (min-width: 640px) {
+    .form-row-2 {
+      grid-template-columns: 1fr 1fr;
     }
   }
 
-  .detail-row {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 8px 0;
-    border-bottom: 1px solid var(--border);
-    font-size: 0.88rem;
-  }
-
-  .detail-row span:first-child {
-    color: var(--muted);
-  }
-
-  .detail-row span:last-child {
+  .field label {
+    display: block;
+    font-size: 0.8rem;
     font-weight: 700;
-    text-align: right;
+    color: var(--text);
+    margin-bottom: 5px;
+  }
+
+  .range-wrap {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .po-box {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    background: var(--bg);
+    margin-bottom: 12px;
+  }
+
+  .po-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    align-items: end;
+  }
+
+  @media (min-width: 640px) {
+    .po-grid {
+      grid-template-columns: 1.2fr auto 1fr;
+    }
+  }
+
+  .ready-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .modal-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
   }
 </style>
 <script src="https://unpkg.com/lucide@latest"></script>
@@ -407,9 +518,9 @@
     </div>
     <div class="side-group">Kelola Admin</div>
     <a href="/admin_dashboard.html" class="side-btn"><span class="side-btn-left"><i data-lucide="layout-dashboard" size="16"></i>Dashboard</span></a>
-    <a href="/admin_event.html" class="side-btn active"><span class="side-btn-left"><i data-lucide="calendar" size="16"></i>Event</span></a>
-    <a href="/admin_katalog.html" class="side-btn"><span class="side-btn-left"><i data-lucide="package" size="16"></i>Katalog</span></a>
-    <a href="/admin_keuangan.html" class="side-btn"><span class="side-btn-left"><i data-lucide="receipt" size="16"></i>Keuangan</span></a>
+    <a href="/admin_event" class="side-btn active"><span class="side-btn-left"><i data-lucide="calendar" size="16"></i>Kelola Event</span></a>
+    <a href="/admin_katalog.html" class="side-btn"><span class="side-btn-left"><i data-lucide="package" size="16"></i>Kelola Katalog</span></a>
+    <a href="/admin_keuangan.html" class="side-btn"><span class="side-btn-left"><i data-lucide="receipt" size="16"></i>Keuangan &amp; Order</span></a>
     <a href="/admin_anggota.html" class="side-btn"><span class="side-btn-left"><i data-lucide="users" size="16"></i>Anggota</span></a>
     <a href="/admin_role.html" class="side-btn" data-rbac="owner"><span class="side-btn-left"><i data-lucide="key-round" size="16"></i>Role</span></a>
     <a href="/admin_profil_toko.html" class="side-btn"><span class="side-btn-left"><i data-lucide="store" size="16"></i>Profil Toko</span></a>
@@ -422,7 +533,7 @@
   <main class="admin-main">
     <div class="admin-mobile-grid">
       <a href="/admin_dashboard.html" class="admin-tile"><i data-lucide="layout-dashboard" size="15"></i><span>Dashboard</span></a>
-      <a href="/admin_event.html" class="admin-tile active"><i data-lucide="calendar" size="15"></i><span>Event</span></a>
+      <a href="/admin_event" class="admin-tile active"><i data-lucide="calendar" size="15"></i><span>Event</span></a>
       <a href="/admin_katalog.html" class="admin-tile"><i data-lucide="package" size="15"></i><span>Katalog</span></a>
       <a href="/admin_keuangan.html" class="admin-tile"><i data-lucide="receipt" size="15"></i><span>Keuangan</span></a>
       <a href="/admin_anggota.html" class="admin-tile"><i data-lucide="users" size="15"></i><span>Anggota</span></a>
@@ -432,92 +543,122 @@
       <a href="/" class="admin-tile"><i data-lucide="home" size="15"></i><span>Beranda</span></a>
     </div>
 
-    <div class="admin-head">
-      <h1 style="font-size:1.35rem;font-weight:800;margin:0">Event</h1>
-      <button type="button" class="portal-btn" onclick="openEventModal()"><i data-lucide="plus" size="16"></i>Event</button>
-    </div>
-
-    <div class="toolbar">
-      <div class="search-wrap">
-        <input type="text" id="qSearch" class="input" placeholder="Cari ID, nama event, negara, kota, status..." oninput="toggleClear('qSearch','clrSearch');renderEvents()">
-        <button type="button" id="clrSearch" class="clear-x hidden" onclick="clearSearch()" aria-label="Hapus pencarian"><i data-lucide="x" size="15"></i></button>
+    <div class="event-top-head">
+      <div>
+        <div class="event-title-row">
+          <h1 style="font-size:1.35rem;font-weight:800;margin:0">Kelola Event</h1>
+          <span class="chip-tag">Supabase</span>
+        </div>
+        <div style="font-size:0.84rem;color:var(--muted);margin-top:3px">
+          <span data-store-name>Jastipin_Tan</span> &bull; Klik event untuk melihat &amp; mengelola daftar barang
+        </div>
       </div>
-      <select id="fStatusFilter" class="input" onchange="renderEvents()">
-        <option value="semua">Status: SEMUA</option>
-        <option value="aktif">AKTIF</option>
-        <option value="buka">BUKA</option>
-        <option value="tutup">TUTUP</option>
-        <option value="draft">DRAFT</option>
-        <option value="non aktif">NON AKTIF</option>
-      </select>
+      <div class="head-actions">
+        <a href="/admin_dashboard.html" class="btn-ghost"><i data-lucide="layout-dashboard" size="15"></i>Dashboard</a>
+        <button type="button" class="portal-btn" onclick="openEventModal()"><i data-lucide="plus" size="15"></i>Event Baru</button>
+      </div>
     </div>
 
-    <div id="eventCards" class="event-grid">
-      <div class="card" style="color:var(--muted)">Memuat event...</div>
+    <div class="filter-bar">
+      <div class="seg-tabs" id="statusTabs">
+        <button type="button" class="seg-btn active" data-tab="semua" onclick="setStatusTab('semua')">Semua</button>
+        <button type="button" class="seg-btn" data-tab="berlangsung" onclick="setStatusTab('berlangsung')">Berlangsung</button>
+        <button type="button" class="seg-btn" data-tab="akandatang" onclick="setStatusTab('akandatang')">Akan Datang</button>
+        <button type="button" class="seg-btn" data-tab="kadaluarsa" onclick="setStatusTab('kadaluarsa')">Kadaluarsa</button>
+      </div>
+      <div class="search-box">
+        <input type="text" id="qSearch" class="input" placeholder="Cari event / lokasi... (F2)" oninput="renderEvents()">
+      </div>
     </div>
+
+    <div id="eventGrid" class="event-cards-grid">
+      <div class="ev-card" style="color:var(--muted)">Memuat event...</div>
+    </div>
+
+    <div id="eventSummaryList"></div>
   </main>
 </div>
 
-<div id="eventModal" class="admin-modal-backdrop hidden" onclick="if (event.target === this) closeEventModal();">
-  <div class="admin-modal">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
-      <h2 id="eventModalTitle" style="font-size:1.2rem;font-weight:800;margin:0">Tambah Event</h2>
-      <button type="button" class="icon-action" onclick="closeEventModal()" aria-label="Tutup"><i data-lucide="x" size="16"></i></button>
+<div id="eventModal" class="modal-backdrop hidden" onclick="if (event.target === this) closeEventModal();">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <div>
+        <h2 id="modalTitle" style="font-size:1.22rem;font-weight:800;margin:0">Buat Event Baru</h2>
+        <div style="font-size:0.82rem;color:var(--muted);margin-top:2px">Isi jadwal &amp; kesiapan barang event</div>
+      </div>
+      <button type="button" class="icon-btn" onclick="closeEventModal()" aria-label="Tutup"><i data-lucide="x" size="16"></i></button>
     </div>
+
     <form id="fEvent" onsubmit="saveEvent(event)">
       <input type="hidden" id="editMode" value="0">
-      <div class="form-grid-2">
-        <div class="field"><label>ID Event *</label><input type="text" id="fIdEvent" class="input" readonly required></div>
-        <div class="field"><label>Status *</label>
-          <select id="fStatus" class="input">
-            <option value="aktif">AKTIF</option>
-            <option value="buka">BUKA</option>
-            <option value="tutup">TUTUP</option>
-            <option value="draft">DRAFT</option>
-            <option value="non aktif">NON AKTIF</option>
-          </select>
+      <input type="hidden" id="fIdEvent">
+
+      <div class="form-row-2">
+        <div class="field">
+          <label>Nama Event *</label>
+          <input type="text" id="fNamaEvent" class="input" placeholder="Contoh: Jastip Bali Des 2026" required>
+        </div>
+        <div class="field">
+          <label>Lokasi *</label>
+          <input type="text" id="fLokasi" class="input" placeholder="Contoh: Surabaya / Denpasar" required>
         </div>
       </div>
-      <div class="field"><label>Nama Event *</label><input type="text" id="fNamaEvent" class="input" required></div>
-      <div class="form-grid-2">
-        <div class="field"><label>Negara / Wilayah</label><input type="text" id="fNegara" class="input"></div>
-        <div class="field"><label>Kota / Lokasi</label><input type="text" id="fKota" class="input"></div>
+
+      <div class="form-row-2">
+        <div class="field">
+          <label>Mulai *</label>
+          <div class="range-wrap">
+            <input type="date" id="fMulai" class="input" required>
+            <span style="color:var(--muted);font-weight:700">-</span>
+            <input type="date" id="fSelesai" class="input" required>
+          </div>
+        </div>
+        <div class="field">
+          <label>Selesai *</label>
+          <div style="font-size:0.78rem;color:var(--muted);padding:10px 12px;border:1px dashed var(--border);border-radius:11px;background:var(--bg)">
+            Periode event otomatis tersinkron ke kolom tanggal mulai &amp; selesai.
+          </div>
+        </div>
       </div>
-      <div class="form-grid-2">
-        <div class="field"><label>Tanggal Mulai</label><input type="date" id="fTglMulai" class="input"></div>
-        <div class="field"><label>Tanggal Selesai</label><input type="date" id="fTglSelesai" class="input"></div>
+
+      <div class="po-box">
+        <div class="po-grid">
+          <div class="field" style="margin-bottom:0">
+            <label>Close PO *</label>
+            <input type="datetime-local" id="fClosePo" class="input" required>
+          </div>
+          <label class="ready-check">
+            <input type="checkbox" id="fReady">
+            <span>Ready</span>
+          </label>
+          <div class="field" style="margin-bottom:0">
+            <label>Tanggal Ready</label>
+            <input type="date" id="fTglReady" class="input">
+          </div>
+        </div>
       </div>
-      <div class="field"><label>URL Banner / Foto</label><input type="text" id="fBanner" class="input" placeholder="https://..."></div>
-      <div class="field"><label>Catatan / Deskripsi</label><textarea id="fDeskripsi" class="input" rows="3"></textarea></div>
-      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px">
-        <button type="button" class="btn" style="padding:10px 18px" onclick="closeEventModal()">Batal</button>
-        <button type="submit" class="portal-btn" style="padding:10px 20px">Simpan</button>
+
+      <div class="field">
+        <label>Deskripsi</label>
+        <input type="text" id="fDeskripsi" class="input" placeholder="Catatan jadwal keberangkatan / ketentuan PO">
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" class="btn-ghost" onclick="closeEventModal()">Batal</button>
+        <button type="submit" class="portal-btn" style="padding:10px 18px">Simpan Event</button>
       </div>
     </form>
-  </div>
-</div>
-
-<div id="detailModal" class="admin-modal-backdrop hidden" onclick="if (event.target === this) closeDetailModal();">
-  <div class="admin-modal">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">
-      <h2 style="font-size:1.15rem;font-weight:800;margin:0">Detail Event</h2>
-      <div style="display:flex;align-items:center;gap:6px">
-        <button type="button" class="icon-action" title="Edit" onclick="closeDetailModal();editEvent(currentDetailId)"><i data-lucide="pencil" size="15"></i></button>
-        <button type="button" class="icon-action danger" title="Nonaktifkan" onclick="closeDetailModal();nonaktifkanEvent(currentDetailId)"><i data-lucide="trash-2" size="15"></i></button>
-        <button type="button" class="icon-action" title="Tutup" onclick="closeDetailModal()" aria-label="Tutup"><i data-lucide="x" size="16"></i></button>
-      </div>
-    </div>
-    <div id="detailBody"></div>
   </div>
 </div>
 
 <script>
   let me = null;
   let allEvents = [];
-  let currentDetailId = null;
+  let catalogCounts = {};
+  let activeTab = 'semua';
 
-  function escapeHtml(value) {
-    return String(value ?? '')
+  function esc(v) {
+    return String(v ?? '')
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
@@ -525,38 +666,55 @@
       .replace(/'/g, '&#39;');
   }
 
-  function toTitleCase(str) {
-    return String(str || '').trim().toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+  function toTitle(s) {
+    return String(s || '').trim().toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
   }
 
-  function toUpperSafe(str) {
-    return String(str || '').trim().toUpperCase();
+  function fmtDateId(d) {
+    if (!d) return '-';
+    const dt = new Date(String(d).slice(0, 10) + 'T00:00:00');
+    if (Number.isNaN(dt.getTime())) return String(d);
+    return dt.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
   }
 
-  function normalizeStatus(st) {
-    const clean = String(st || 'aktif').trim().toLowerCase().replace(/\s+/g, ' ');
-    return clean || 'aktif';
+  function fmtClosePo(val) {
+    if (!val) return '-';
+    const dt = new Date(val);
+    if (Number.isNaN(dt.getTime())) return String(val);
+    return dt.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) + ', ' +
+      dt.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
   }
 
-  function statusBadgeClass(st) {
-    const s = normalizeStatus(st);
-    if (s === 'aktif' || s === 'buka' || s === 'open') return 'badge-aktif';
-    if (s === 'non aktif' || s === 'nonaktif' || s === 'tutup' || s === 'closed') return 'badge-nonaktif';
-    return 'badge-draft';
+  function computePhase(ev) {
+    const today = new Date().toISOString().slice(0, 10);
+    const mulai = (ev.tanggal_mulai || '').slice(0, 10);
+    const selesai = (ev.tanggal_selesai || '').slice(0, 10);
+    if (selesai && selesai < today) return { key: 'kadaluarsa', label: 'Kadaluarsa', cls: 'pill-kadaluarsa' };
+    if (mulai && mulai > today) return { key: 'akandatang', label: 'Akan Datang', cls: 'pill-akandatang' };
+    return { key: 'berlangsung', label: 'Berlangsung', cls: 'pill-berlangsung' };
   }
 
-  function getEventId(ev) {
-    return ev.id_event ?? ev.id ?? '';
+  function setStatusTab(tab) {
+    activeTab = tab;
+    document.querySelectorAll('#statusTabs .seg-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.tab === tab);
+    });
+    renderEvents();
   }
 
-  function getEventName(ev) {
-    return ev.nama_event ?? ev.judul_event ?? ev.nama ?? '-';
-  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'F2') {
+      e.preventDefault();
+      document.getElementById('qSearch')?.focus();
+    } else if (e.key === 'Escape') {
+      closeEventModal();
+    } else if (e.key === 'n' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+      openEventModal();
+    }
+  });
 
   (async function () {
-    if (window.lucide && typeof window.lucide.createIcons === 'function') {
-      window.lucide.createIcons();
-    }
+    if (window.lucide) window.lucide.createIcons();
     await loadStoreProfile();
 
     const member = getMemberSession();
@@ -564,132 +722,140 @@
       location.href = '/';
       return;
     }
-
     me = member;
-    if (window.RBAC.applyRbacVisibility) {
-      window.RBAC.applyRbacVisibility(member.role);
-    }
-
+    if (window.RBAC.applyRbacVisibility) window.RBAC.applyRbacVisibility(member.role);
     document.getElementById('admAvatar').textContent = getInitials(member);
-    await loadEvents();
+    await loadData();
   })();
 
-  function nextEventId() {
-    const prefix = 'EVT-';
-    let maxNum = 0;
-    allEvents.forEach((ev) => {
-      const s = String(getEventId(ev) || '');
-      if (s.startsWith(prefix)) {
-        const n = parseInt(s.slice(prefix.length), 10);
-        if (!Number.isNaN(n) && n > maxNum) maxNum = n;
-      }
-    });
-    return prefix + String(maxNum + 1).padStart(4, '0');
-  }
-
-  async function loadEvents() {
-    const { data, error } = await window.sb.from('event').select('*').order('created_at', { ascending: false });
+  async function loadData() {
+    const [{ data: evData, error }, { data: catData }] = await Promise.all([
+      window.sb.from('event').select('*').order('tanggal_mulai', { ascending: false }),
+      window.sb.from('katalog').select('id_event')
+    ]);
     if (error) {
-      eventCards.innerHTML = `<div class="card" style="color:var(--danger)">Gagal memuat tabel event: ${escapeHtml(error.message)}</div>`;
+      eventGrid.innerHTML = `<div class="ev-card" style="color:var(--danger)">Gagal memuat event: ${esc(error.message)}</div>`;
       return;
     }
-    allEvents = data || [];
-    renderEvents();
-  }
-
-  function toggleClear(inputId, btnId) {
-    const v = document.getElementById(inputId).value.trim();
-    document.getElementById(btnId).classList.toggle('hidden', !v);
-  }
-
-  function clearSearch() {
-    qSearch.value = '';
-    clrSearch.classList.add('hidden');
+    allEvents = evData || [];
+    catalogCounts = {};
+    (catData || []).forEach((row) => {
+      const k = String(row.id_event || '');
+      if (k) catalogCounts[k] = (catalogCounts[k] || 0) + 1;
+    });
     renderEvents();
   }
 
   function renderEvents() {
-    const q = (qSearch.value || '').toLowerCase().trim();
-    const stFilter = fStatusFilter.value;
-
-    const rows = allEvents.filter((ev) => {
-      const st = normalizeStatus(ev.status);
-      if (stFilter !== 'semua' && st !== stFilter) return false;
+    const q = (document.getElementById('qSearch').value || '').toLowerCase().trim();
+    const filtered = allEvents.filter((ev) => {
+      const phase = computePhase(ev);
+      if (activeTab !== 'semua' && phase.key !== activeTab) return false;
       if (!q) return true;
-      return [
-        getEventId(ev),
-        getEventName(ev),
-        ev.negara,
-        ev.kota,
-        ev.status,
-        ev.deskripsi
-      ].some((x) => String(x || '').toLowerCase().includes(q));
+      return [ev.id_event, ev.nama_event, ev.kota, ev.negara, ev.lokasi, ev.deskripsi]
+        .some((x) => String(x || '').toLowerCase().includes(q));
     });
 
-    if (!rows.length) {
-      eventCards.innerHTML = '<div class="card" style="color:var(--muted)">Tidak ada data event yang cocok.</div>';
+    if (!filtered.length) {
+      eventGrid.innerHTML = '<div class="ev-card" style="color:var(--muted)">Belum ada event pada filter ini.</div>';
+      eventSummaryList.innerHTML = '';
       return;
     }
 
-    eventCards.innerHTML = rows.map((ev) => {
-      const id = getEventId(ev);
-      const st = normalizeStatus(ev.status).toUpperCase();
-      const banner = ev.banner_url || ev.foto_url || ev.gambar || '';
-      const lokasi = [ev.kota, ev.negara].filter(Boolean).map(toTitleCase).join(', ') || '-';
-      const periode = [ev.tanggal_mulai, ev.tanggal_selesai].filter(Boolean).join(' s/d ') || '-';
+    eventGrid.innerHTML = filtered.map((ev) => {
+      const id = ev.id_event || ev.id;
+      const phase = computePhase(ev);
+      const lokasi = ev.lokasi || [ev.kota, ev.negara].filter(Boolean).join(' / ') || '-';
+      const countBrg = catalogCounts[String(id)] || 0;
+      const isReady = Boolean(ev.is_ready ?? ev.ready);
+      const readyText = isReady ? 'Ready' : 'PO / Titipan';
 
       return `
-        <article class="card event-card" onclick="openDetail('${escapeHtml(id)}')">
-          ${banner ? `<img src="${escapeHtml(banner)}" alt="${escapeHtml(getEventName(ev))}" class="event-banner" onerror="this.style.display='none'">` : ''}
-          <div class="event-top">
-            <div style="min-width:0">
-              <div style="font-size:0.74rem;font-weight:700;color:var(--muted)">${escapeHtml(toUpperSafe(id))}</div>
-              <h3 style="font-size:1.02rem;font-weight:800;margin:0">${escapeHtml(toTitleCase(getEventName(ev)))}</h3>
+        <article class="ev-card" onclick="location.href='/admin_katalog.html?event=${encodeURIComponent(id)}'">
+          <div class="ev-card-head">
+            <div>
+              <h3 style="font-size:1.05rem;font-weight:800;margin:0">${esc(ev.nama_event || '-')}</h3>
+              <div style="font-size:0.76rem;color:var(--muted);margin-top:2px">Klik kartu untuk lihat &amp; tambah barang</div>
             </div>
-            <span class="badge ${statusBadgeClass(st)}">${escapeHtml(st)}</span>
+            <span class="status-pill ${phase.cls}">&bull; ${esc(phase.label)}</span>
           </div>
-          <div class="event-meta">
-            <span>Lokasi: <strong>${escapeHtml(lokasi)}</strong></span>
-            <span>Periode: ${escapeHtml(periode)}</span>
+          <div class="ev-kv">
+            <span class="k">Periode</span><span class="v">${esc(fmtDateId(ev.tanggal_mulai))} - ${esc(fmtDateId(ev.tanggal_selesai))}</span>
+            <span class="k">Close PO</span><span class="v">${esc(fmtClosePo(ev.close_po))}</span>
+            <span class="k">Lokasi</span><span class="v">${esc(lokasi)}</span>
+            <span class="k">Ready</span><span class="v"><span class="ready-badge">${esc(readyText)}</span></span>
+            <span class="k">Tanggal Ready</span><span class="v">${esc(fmtDateId(ev.tanggal_ready))}</span>
           </div>
-          <div class="event-actions">
-            <span style="color:var(--muted)">${escapeHtml(ev.deskripsi ? String(ev.deskripsi).slice(0, 55) : 'Klik untuk detail')}</span>
+          <div class="ev-card-foot" onclick="event.stopPropagation()">
+            <span style="font-size:0.82rem;font-weight:800">${countBrg} barang</span>
+            <div style="display:flex;gap:6px">
+              <button type="button" class="icon-btn" title="Edit" onclick="editEvent('${esc(id)}')"><i data-lucide="pencil" size="14"></i></button>
+              <button type="button" class="icon-btn danger" title="Hapus / Nonaktifkan" onclick="deleteEvent('${esc(id)}')"><i data-lucide="trash-2" size="14"></i></button>
+            </div>
           </div>
         </article>
       `;
     }).join('');
 
-    if (window.lucide && typeof window.lucide.createIcons === 'function') {
-      window.lucide.createIcons();
-    }
+    eventSummaryList.innerHTML = filtered.map((ev) => {
+      const id = ev.id_event || ev.id;
+      const phase = computePhase(ev);
+      const countBrg = catalogCounts[String(id)] || 0;
+      return `
+        <div class="ev-summary-strip" onclick="location.href='/admin_katalog.html?event=${encodeURIComponent(id)}'" style="cursor:pointer">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <strong>${esc(ev.nama_event || '-')}</strong>
+            <span class="status-pill ${phase.cls}">${esc(phase.label)}</span>
+          </div>
+          <div class="ev-summary-stats">
+            <div><div class="lbl">Periode</div><div class="val">${esc(fmtDateId(ev.tanggal_mulai))} - ${esc(fmtDateId(ev.tanggal_selesai))}</div></div>
+            <div><div class="lbl">Total Barang</div><div class="val">${countBrg} barang</div></div>
+            <div onclick="event.stopPropagation()" style="display:flex;gap:6px">
+              <a href="/admin_katalog.html?event=${encodeURIComponent(id)}" class="btn-ghost" style="padding:7px 11px;font-size:0.78rem">+ Tambah Barang</a>
+              <button type="button" class="icon-btn" onclick="editEvent('${esc(id)}')"><i data-lucide="pencil" size="14"></i></button>
+              <button type="button" class="icon-btn danger" onclick="deleteEvent('${esc(id)}')"><i data-lucide="trash-2" size="14"></i></button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    if (window.lucide) window.lucide.createIcons();
+  }
+
+  function nextEventId() {
+    let maxN = 0;
+    allEvents.forEach((ev) => {
+      const m = String(ev.id_event || '').match(/(\d+)$/);
+      if (m) maxN = Math.max(maxN, parseInt(m[1], 10));
+    });
+    return 'EVT-' + String(maxN + 1).padStart(4, '0');
   }
 
   function openEventModal() {
     editMode.value = '0';
-    eventModalTitle.textContent = 'Tambah Event';
+    modalTitle.textContent = 'Buat Event Baru';
     fEvent.reset();
-    fIdEvent.readOnly = true;
     fIdEvent.value = nextEventId();
-    fStatus.value = 'aktif';
     eventModal.classList.remove('hidden');
     if (window.lucide) window.lucide.createIcons();
+    fNamaEvent.focus();
   }
 
   function editEvent(id) {
-    const ev = allEvents.find((x) => String(getEventId(x)) === String(id));
+    const ev = allEvents.find((x) => String(x.id_event || x.id) === String(id));
     if (!ev) return;
     editMode.value = '1';
-    eventModalTitle.textContent = 'Edit Event';
-    fIdEvent.readOnly = true;
-    fIdEvent.value = getEventId(ev);
-    fNamaEvent.value = getEventName(ev);
-    fNegara.value = ev.negara || '';
-    fKota.value = ev.kota || '';
-    fTglMulai.value = (ev.tanggal_mulai || '').slice(0, 10);
-    fTglSelesai.value = (ev.tanggal_selesai || '').slice(0, 10);
-    fBanner.value = ev.banner_url || ev.foto_url || ev.gambar || '';
+    modalTitle.textContent = 'Edit Event';
+    fIdEvent.value = ev.id_event || ev.id;
+    fNamaEvent.value = ev.nama_event || '';
+    fLokasi.value = ev.lokasi || [ev.kota, ev.negara].filter(Boolean).join(' / ');
+    fMulai.value = (ev.tanggal_mulai || '').slice(0, 10);
+    fSelesai.value = (ev.tanggal_selesai || '').slice(0, 10);
+    fClosePo.value = ev.close_po ? String(ev.close_po).slice(0, 16) : '';
+    fReady.checked = Boolean(ev.is_ready ?? ev.ready);
+    fTglReady.value = (ev.tanggal_ready || '').slice(0, 10);
     fDeskripsi.value = ev.deskripsi || '';
-    fStatus.value = normalizeStatus(ev.status);
     eventModal.classList.remove('hidden');
     if (window.lucide) window.lucide.createIcons();
   }
@@ -701,17 +867,18 @@
   async function saveEvent(e) {
     e.preventDefault();
     const isEdit = editMode.value === '1';
-    const id = toUpperSafe(fIdEvent.value);
+    const id = (fIdEvent.value || nextEventId()).toUpperCase();
     const payload = {
       id_event: id,
-      nama_event: toTitleCase(fNamaEvent.value),
-      negara: fNegara.value.trim() ? toTitleCase(fNegara.value) : null,
-      kota: fKota.value.trim() ? toTitleCase(fKota.value) : null,
-      tanggal_mulai: fTglMulai.value || null,
-      tanggal_selesai: fTglSelesai.value || null,
-      banner_url: fBanner.value.trim() || null,
+      nama_event: toTitle(fNamaEvent.value),
+      lokasi: fLokasi.value.trim() || null,
+      tanggal_mulai: fMulai.value || null,
+      tanggal_selesai: fSelesai.value || null,
+      close_po: fClosePo.value ? new Date(fClosePo.value).toISOString() : null,
+      is_ready: fReady.checked,
+      tanggal_ready: fTglReady.value || null,
       deskripsi: fDeskripsi.value.trim() || null,
-      status: normalizeStatus(fStatus.value),
+      status: 'aktif',
       updated_by: me?.id_anggota || null,
       updated_at: new Date().toISOString()
     };
@@ -723,47 +890,17 @@
 
     if (res.error) return alert(res.error.message);
     closeEventModal();
-    await loadEvents();
+    await loadData();
   }
 
-  async function nonaktifkanEvent(id) {
+  async function deleteEvent(id) {
     if (!confirm('Nonaktifkan event ' + id + '?')) return;
     const { error } = await window.sb
       .from('event')
-      .update({
-        status: 'non aktif',
-        updated_by: me?.id_anggota || null,
-        updated_at: new Date().toISOString()
-      })
+      .update({ status: 'non aktif', updated_by: me?.id_anggota || null, updated_at: new Date().toISOString() })
       .eq('id_event', id);
     if (error) return alert(error.message);
-    await loadEvents();
-  }
-
-  function openDetail(id) {
-    const ev = allEvents.find((x) => String(getEventId(x)) === String(id));
-    if (!ev) return;
-    currentDetailId = id;
-    const st = normalizeStatus(ev.status).toUpperCase();
-    const banner = ev.banner_url || ev.foto_url || ev.gambar || '';
-
-    detailBody.innerHTML = `
-      ${banner ? `<img src="${escapeHtml(banner)}" alt="${escapeHtml(getEventName(ev))}" class="event-banner" style="margin-bottom:12px">` : ''}
-      <div class="detail-row"><span>ID Event</span><span>${escapeHtml(toUpperSafe(getEventId(ev)))}</span></div>
-      <div class="detail-row"><span>Nama Event</span><span>${escapeHtml(toTitleCase(getEventName(ev)))}</span></div>
-      <div class="detail-row"><span>Negara</span><span>${escapeHtml(ev.negara || '-')}</span></div>
-      <div class="detail-row"><span>Kota</span><span>${escapeHtml(ev.kota || '-')}</span></div>
-      <div class="detail-row"><span>Tanggal Mulai</span><span>${escapeHtml((ev.tanggal_mulai || '').slice(0, 10) || '-')}</span></div>
-      <div class="detail-row"><span>Tanggal Selesai</span><span>${escapeHtml((ev.tanggal_selesai || '').slice(0, 10) || '-')}</span></div>
-      <div class="detail-row"><span>Status</span><span class="badge ${statusBadgeClass(st)}">${escapeHtml(st)}</span></div>
-      <div class="detail-row"><span>Deskripsi</span><span>${escapeHtml(ev.deskripsi || '-')}</span></div>
-    `;
-    detailModal.classList.remove('hidden');
-    if (window.lucide) window.lucide.createIcons();
-  }
-
-  function closeDetailModal() {
-    detailModal.classList.add('hidden');
+    await loadData();
   }
 </script>
 </body>
