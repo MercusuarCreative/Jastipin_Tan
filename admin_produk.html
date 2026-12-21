@@ -121,7 +121,6 @@
     box-shadow: 0 8px 20px rgba(74, 50, 43, 0.18);
   }
 
-  /* Summary KPI Section */
   .kpi-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -171,7 +170,6 @@
     margin-bottom: 10px;
   }
 
-  /* Dropzone */
   .dropzone {
     border: 2px dashed var(--border);
     border-radius: 16px;
@@ -209,7 +207,6 @@
   }
   .icon-btn.danger { color: #991b1b; border-color: #fecaca; background: #fef2f2; }
 
-  /* Preview foto 9:16 */
   .thumbs-916 {
     display: flex;
     gap: 10px;
@@ -219,9 +216,7 @@
     scroll-snap-type: x proximity;
     -webkit-overflow-scrolling: touch;
   }
-  .thumbs-916.single-photo .thumb-916 {
-    flex: 0 0 112px;
-  }
+  .thumbs-916.single-photo .thumb-916 { flex: 0 0 112px; }
   .thumb-916 {
     position: relative;
     flex: 0 0 96px;
@@ -249,11 +244,20 @@
     justify-content: center;
     cursor: pointer;
   }
+  .thumb-badge {
+    position: absolute;
+    left: 5px;
+    bottom: 5px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: rgba(0,0,0,0.72);
+    color: #fff;
+    font-size: 0.62rem;
+    font-weight: 700;
+  }
 
-  /* Toolbar */
   .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
 
-  /* ViewCard */
   .prod-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(195px, 240px));
@@ -316,7 +320,6 @@
     margin-top: auto;
   }
 
-  /* Modal */
   .modal-backdrop {
     position: fixed;
     inset: 0;
@@ -349,9 +352,7 @@
     scroll-snap-type: x proximity;
     -webkit-overflow-scrolling: touch;
   }
-  .modal-gallery-916.is-scroll img {
-    flex: 0 0 132px;
-  }
+  .modal-gallery-916.is-scroll img { flex: 0 0 132px; }
   .modal-gallery-916 img {
     flex: 0 0 160px;
     aspect-ratio: 9 / 16;
@@ -457,7 +458,6 @@
       </button>
     </div>
 
-    <!-- Section Ringkasan -->
     <section class="kpi-grid">
       <div class="kpi-card"><div class="kpi-label">Total Produk</div><div class="kpi-val" id="kpiTotal">0</div></div>
       <div class="kpi-card"><div class="kpi-label">Aktif</div><div class="kpi-val" id="kpiAktif">0</div></div>
@@ -467,7 +467,6 @@
 
     <div id="msg"></div>
 
-    <!-- Section Filter -->
     <section class="toolbar">
       <input type="text" id="qSearch" class="input" style="flex:1 1 220px" placeholder="Cari nama, SKU, kategori, brand, tag..." oninput="renderProduk()">
       <select id="fKategori" class="input" style="width:auto;min-width:150px" onchange="renderProduk()">
@@ -481,12 +480,10 @@
       </select>
     </section>
 
-    <!-- Section ViewCard -->
     <section id="daftarProduk" class="prod-grid"></section>
   </main>
 </div>
 
-<!-- Popup Form Tambah / Edit -->
 <div id="formModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeFormModal()">
   <div class="modal-card">
     <div class="modal-top">
@@ -563,7 +560,6 @@
             <label>Satuan</label>
             <input type="text" id="satuanProduk" class="input" value="pcs" placeholder="pcs / set / box">
           </div>
-
         </div>
         <div class="grid-2">
           <div class="field">
@@ -593,12 +589,10 @@
   </div>
 </div>
 
-<!-- Popup Detail -->
 <div id="detailModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeDetail()">
   <div class="modal-card" id="detailContent"></div>
 </div>
 
-<!-- Lightbox -->
 <div id="lightboxModal" class="lightbox-backdrop hidden" onclick="if(event.target===this)closeLightbox()">
   <div class="lightbox-box">
     <button type="button" class="lightbox-close" title="Tutup" aria-label="Tutup" onclick="closeLightbox()">
@@ -611,8 +605,9 @@
 <script>
   let me = null;
   let allProducts = [];
-  let fotoUrls = [];
-  let isUploading = false;
+  // Each item: { id, previewUrl, remoteUrl, uploading, error }
+  let fotoItems = [];
+  let uploadCounter = 0;
 
   const esc = (v) => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   const slugify = (s) => String(s || 'produk').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 28) || 'produk';
@@ -622,8 +617,17 @@
     document.getElementById('msg').innerHTML = `<div class="${type === 'ok' ? 'msg-ok' : 'msg-err'}">${esc(text)}</div>`;
   };
 
-  function buildPhotoPath(file, index = 0) {
-    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+  function clearLocalPreviews() {
+    fotoItems.forEach((item) => {
+      if (item.previewUrl && item.previewUrl.startsWith('blob:')) {
+        try { URL.revokeObjectURL(item.previewUrl); } catch (_) {}
+      }
+    });
+    fotoItems = [];
+  }
+
+  function buildPhotoPath(file, seqNum) {
+    const ext = (file.type === 'image/jpeg' ? 'jpg' : (file.name.split('.').pop() || 'jpg')).toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
     const baseName = slugify(document.getElementById('namaProduk').value || file.name.replace(/\.[^.]+$/, ''));
     const now = new Date();
     const stamp = [
@@ -635,8 +639,8 @@
       String(now.getMinutes()).padStart(2, '0'),
       String(now.getSeconds()).padStart(2, '0')
     ].join('');
-    const seq = String(fotoUrls.length + index + 1).padStart(2, '0');
-    const rand = Math.random().toString(36).slice(2, 5);
+    const seq = String(seqNum).padStart(2, '0');
+    const rand = Math.random().toString(36).slice(2, 7);
     return `produk/${baseName}_${stamp}_${seq}_${rand}.${ext}`;
   }
 
@@ -649,6 +653,7 @@
   function closeLightbox() { document.getElementById('lightboxModal').classList.add('hidden'); }
 
   function openFormModal(prod = null) {
+    clearLocalPreviews();
     if (prod) {
       document.getElementById('formTitle').textContent = `Edit Produk: ${prod.nama_produk}`;
       document.getElementById('editIdProduk').value = prod.id_produk;
@@ -663,7 +668,14 @@
       document.getElementById('tagsProduk').value = parseList(prod.tags).join(', ');
       document.getElementById('catatanJastip').value = prod.catatan_jastip || '';
       document.getElementById('deskripsiProduk').value = prod.deskripsi_default || '';
-      fotoUrls = Array.isArray(prod.foto_gallery) ? [...prod.foto_gallery] : [];
+      const existing = Array.isArray(prod.foto_gallery) ? prod.foto_gallery : [];
+      fotoItems = existing.map((url, idx) => ({
+        id: `ext_${idx}_${Date.now()}`,
+        previewUrl: url,
+        remoteUrl: url,
+        uploading: false,
+        error: ''
+      }));
     } else {
       document.getElementById('formTitle').textContent = 'Tambah Produk';
       document.getElementById('editIdProduk').value = '';
@@ -671,13 +683,16 @@
         .forEach((id) => { document.getElementById(id).value = ''; });
       document.getElementById('satuanProduk').value = 'pcs';
       document.getElementById('statusProduk').value = 'aktif';
-      fotoUrls = [];
+      fotoItems = [];
     }
     renderThumbs();
     document.getElementById('formModal').classList.remove('hidden');
     if (window.lucide) window.lucide.createIcons();
   }
-  function closeFormModal() { document.getElementById('formModal').classList.add('hidden'); }
+  function closeFormModal() {
+    clearLocalPreviews();
+    document.getElementById('formModal').classList.add('hidden');
+  }
 
   function handleDrop(e) {
     e.preventDefault();
@@ -763,65 +778,100 @@
   }
 
   async function processFiles(files) {
-    isUploading = true;
     document.getElementById('btnSubmit').disabled = true;
     let errCount = 0;
 
-    for (let i = 0; i < files.length; i++) {
-      const compressed = await compressImage(files[i], 1200, 0.74);
-      const uploadFile = compressed && compressed.size ? compressed : files[i];
-      const path = buildPhotoPath(uploadFile, i);
+    // Create local preview entries immediately so the exact uploaded/captured photo is visible
+    const queued = files.map((file) => {
+      const id = `photo_${++uploadCounter}_${Date.now()}`;
+      const previewUrl = URL.createObjectURL(file);
+      const entry = { id, file, previewUrl, remoteUrl: '', uploading: true, error: '' };
+      fotoItems.push(entry);
+      return entry;
+    });
+    renderThumbs();
 
+    for (let i = 0; i < queued.length; i++) {
+      const entry = queued[i];
+      const compressed = await compressImage(entry.file, 1200, 0.74);
+      const uploadFile = compressed && compressed.size ? compressed : entry.file;
+
+      // Update local preview to compressed image if valid
+      if (uploadFile !== entry.file) {
+        try {
+          const nextPreview = URL.createObjectURL(uploadFile);
+          if (entry.previewUrl && entry.previewUrl.startsWith('blob:')) URL.revokeObjectURL(entry.previewUrl);
+          entry.previewUrl = nextPreview;
+          renderThumbs();
+        } catch (_) {}
+      }
+
+      const path = buildPhotoPath(uploadFile, fotoItems.indexOf(entry) + 1);
       let bucket = 'PRODUK';
       let { error } = await uploadToBucket(bucket, path, uploadFile);
       if (error && /bucket not found/i.test(error.message || '')) {
         bucket = 'produk';
         ({ error } = await uploadToBucket(bucket, path, uploadFile));
       }
-      if (error && uploadFile !== files[i]) {
-        ({ error } = await uploadToBucket(bucket, path, files[i]));
+      if (error && uploadFile !== entry.file) {
+        ({ error } = await uploadToBucket(bucket, path, entry.file));
       }
       if (error) {
         errCount++;
+        entry.uploading = false;
+        entry.error = error.message;
         showMsg('err', 'Upload gagal: ' + error.message);
+        renderThumbs();
         continue;
       }
       const { data } = window.sb.storage.from(bucket).getPublicUrl(path);
       if (data?.publicUrl) {
-        fotoUrls.push(data.publicUrl);
-        renderThumbs();
+        entry.remoteUrl = data.publicUrl;
       }
+      entry.uploading = false;
+      renderThumbs();
     }
 
-    isUploading = false;
-    document.getElementById('btnSubmit').disabled = false;
+    const stillUploading = fotoItems.some((x) => x.uploading);
+    document.getElementById('btnSubmit').disabled = stillUploading;
+    if (errCount === 0 && !stillUploading) document.getElementById('msg').innerHTML = '';
+  }
+
+  function removePhotoAt(idx) {
+    const item = fotoItems[idx];
+    if (item && item.previewUrl && item.previewUrl.startsWith('blob:')) {
+      try { URL.revokeObjectURL(item.previewUrl); } catch (_) {}
+    }
+    fotoItems.splice(idx, 1);
     renderThumbs();
-    if (errCount === 0) document.getElementById('msg').innerHTML = '';
   }
 
   function renderThumbs() {
     const el = document.getElementById('thumbs');
-    el.classList.toggle('single-photo', fotoUrls.length === 1);
-    el.innerHTML = fotoUrls.map((u, idx) => {
-      const src = typeof u === 'string' ? u : (u.preview || u.url || '');
+    el.classList.toggle('single-photo', fotoItems.length === 1);
+    el.innerHTML = fotoItems.map((item, idx) => {
+      const src = item.previewUrl || item.remoteUrl || '/logo-jastipin-tan.png';
+      const badge = item.uploading ? '<span class="thumb-badge">Upload...</span>' : (item.error ? '<span class="thumb-badge">Gagal</span>' : '');
       return `
-      <div class="thumb-916" onclick="openLightbox('${esc(src)}')">
-        <img src="${esc(src)}" alt="" onerror="this.onerror=null;this.src='/logo-jastipin-tan.png';">
-        <button type="button" class="del-photo" title="Hapus foto" onclick="event.stopPropagation();fotoUrls.splice(${idx},1);renderThumbs()">×</button>
-      </div>
-    `;
+        <div class="thumb-916" onclick="openLightbox('${esc(src)}')">
+          <img src="${esc(src)}" alt="" onerror="this.onerror=null;this.src='/logo-jastipin-tan.png';">
+          ${badge}
+          <button type="button" class="del-photo" title="Hapus foto" onclick="event.stopPropagation();removePhotoAt(${idx})">×</button>
+        </div>
+      `;
     }).join('');
   }
 
   async function submitProduk(e) {
     e.preventDefault();
-    if (isUploading) return showMsg('err', 'Tunggu upload foto selesai.');
+    if (fotoItems.some((x) => x.uploading)) return showMsg('err', 'Tunggu upload foto selesai.');
     const nama = document.getElementById('namaProduk').value.trim();
     if (!nama) return showMsg('err', 'Nama produk wajib diisi.');
 
     const editId = document.getElementById('editIdProduk').value.trim();
     const skuInput = document.getElementById('skuDefault').value.trim();
     const beratVal = document.getElementById('beratGram').value;
+    const fotoUrls = fotoItems.map((x) => x.remoteUrl || '').filter(Boolean);
 
     const payload = {
       id_produk: editId || ('PRD-' + Date.now().toString(36).toUpperCase()),
@@ -835,7 +885,7 @@
       tags: parseList(document.getElementById('tagsProduk').value),
       catatan_jastip: document.getElementById('catatanJastip').value.trim() || null,
       deskripsi_default: document.getElementById('deskripsiProduk').value.trim() || null,
-      foto_gallery: fotoUrls.map((u) => typeof u === 'string' ? u : (u.url || u.preview || '')).filter(Boolean),
+      foto_gallery: fotoUrls,
       status: document.getElementById('statusProduk').value || 'aktif',
       updated_at: new Date().toISOString()
     };
