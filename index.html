@@ -486,23 +486,7 @@
 <script>renderStatusBar({ mode: 'app', activeTab: 'home' });</script>
 
 <main class="container">
-  <section class="hero">
-    <div>
-      <div class="hero-tag"><i data-lucide="sparkles" size="13"></i>Etalase Jastip</div>
-      <h1 style="font-size:1.5rem;font-weight:800;margin:8px 0 0">Titip Barang Pilihan Lebih Praktis</h1>
-      <p style="font-size:0.9rem;opacity:0.92;margin:4px 0 0;max-width:560px">
-        Pantau jadwal PO aktif, kategori titipan, dan promo toko sebelum checkout.
-      </p>
-    </div>
-    <div class="hero-actions">
-      <a href="/event.html" class="hero-btn" style="text-decoration:none">
-        <i data-lucide="calendar" size="15"></i>Lihat Event
-      </a>
-      <button type="button" class="hero-btn hero-btn-ghost" onclick="openAuthModal('login')">
-        Masuk / Daftar
-      </button>
-    </div>
-  </section>
+
 
   <div class="pill-row">
     <span class="chip active">Semua Event</span>
@@ -604,27 +588,73 @@
       `).join('');
     }
 
-    const { data: events } = await window.sb
-      .from('event')
-      .select('*')
-      .eq('status', 'aktif')
-      .order('urutan');
+    const [{ data: events, error: evErr }, { data: catRows }] = await Promise.all([
+      window.sb.from('event').select('*').order('tanggal_mulai', { ascending: true }),
+      window.sb.from('katalog').select('id_event')
+    ]);
 
     const eventEl = document.getElementById('eventList');
-    if (!events || !events.length) {
-      eventEl.innerHTML = '<div class="card" style="color:var(--muted)">Belum ada event aktif.</div>';
+    if (evErr) {
+      eventEl.innerHTML = `<div class="card" style="color:var(--danger)">Gagal memuat event: ${escapeHtml(evErr.message)}</div>`;
       return;
     }
 
-    eventEl.innerHTML = events.map((ev) => {
-      const evId = encodeURIComponent(ev.id_event || ev.id || '');
-      const href = evId ? `/event.html?event=${evId}` : '/event.html';
+    const countMap = {};
+    (catRows || []).forEach((r) => {
+      const k = String(r.id_event || '');
+      if (k) countMap[k] = (countMap[k] || 0) + 1;
+    });
+
+    const today = new Date().toISOString().slice(0, 10);
+    const fmtDate = (d) => {
+      if (!d) return '-';
+      const dt = new Date(String(d).slice(0, 10) + 'T00:00:00');
+      return Number.isNaN(dt.getTime()) ? String(d) : dt.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+    };
+    const getPhase = (ev) => {
+      const st = String(ev.status || '').toLowerCase().trim();
+      if (st === 'non aktif' || st === 'nonaktif') return null;
+      const mulai = String(ev.tanggal_mulai || '').slice(0, 10);
+      const selesai = String(ev.tanggal_selesai || '').slice(0, 10);
+      if (selesai && selesai < today) return { key: 'selesai', rank: 2, label: 'Selesai', cls: 'badge-nonaktif' };
+      if (mulai && mulai > today) return { key: 'menunggu', rank: 1, label: 'Menunggu', cls: 'badge' };
+      return { key: 'berlangsung', rank: 0, label: 'Berlangsung', cls: 'badge-aktif' };
+    };
+
+    const visibleEvents = (events || [])
+      .map((ev) => ({ ev, phase: getPhase(ev) }))
+      .filter((x) => x.phase !== null)
+      .sort((a, b) => {
+        if (a.phase.rank !== b.phase.rank) return a.phase.rank - b.phase.rank;
+        return String(a.ev.tanggal_mulai || '9999-12-31').localeCompare(String(b.ev.tanggal_mulai || '9999-12-31'));
+      });
+
+    if (!visibleEvents.length) {
+      eventEl.innerHTML = '<div class="card" style="color:var(--muted)">Belum ada event tersedia.</div>';
+      return;
+    }
+
+    eventEl.innerHTML = visibleEvents.map(({ ev, phase }) => {
+      const rawId = ev.id_event || ev.id || '';
+      const href = rawId ? `/event.html?event=${encodeURIComponent(rawId)}` : '/event.html';
+      const lokasi = ev.lokasi || [ev.kota, ev.negara].filter(Boolean).join(' / ') || '-';
+      const totalBrg = countMap[String(rawId)] || 0;
       return `
-      <a href="${href}" class="card" style="text-decoration:none;color:inherit;display:block">
-        ${ev.cover_url ? `<img src="${escapeHtml(ev.cover_url)}" class="cover" alt="">` : '<div class="cover"></div>'}
-        <span class="badge badge-aktif" style="margin-bottom:8px">Aktif</span>
-        <h3 style="font-size:1.03rem;color:var(--text);margin:0">${escapeHtml(ev.nama_event)}</h3>
-        <p style="color:var(--muted);font-size:0.87rem;margin:4px 0 0">${escapeHtml(ev.deskripsi || '')}</p>
+      <a href="${href}" class="card" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:10px">
+        ${ev.cover_url ? `<img src="${escapeHtml(ev.cover_url)}" class="cover" alt="">` : ''}
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+          <div>
+            <div style="font-size:0.72rem;font-weight:700;color:var(--muted)">${escapeHtml(String(rawId).toUpperCase())}</div>
+            <h3 style="font-size:1.05rem;font-weight:800;color:var(--text);margin:2px 0 0">${escapeHtml(ev.nama_event || '-')}</h3>
+          </div>
+          <span class="badge ${phase.cls}">${escapeHtml(phase.label)}</span>
+        </div>
+        <div class="event-meta">
+          <div class="event-meta-row"><span>Periode</span><span>${escapeHtml(fmtDate(ev.tanggal_mulai))} - ${escapeHtml(fmtDate(ev.tanggal_selesai))}</span></div>
+          <div class="event-meta-row"><span>Lokasi</span><span>${escapeHtml(lokasi)}</span></div>
+          <div class="event-meta-row"><span>Tgl Ready</span><span>${escapeHtml(fmtDate(ev.tanggal_ready))}</span></div>
+          <div class="event-meta-row"><span>Barang</span><span>${totalBrg} barang</span></div>
+        </div>
       </a>
     `;
     }).join('');
