@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" href="/logo-jastipin-tan.png?v=20261220">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/logo-jastipin-tan.png">
-<title>Anggota - Jastipin_Tan</title>
+<title>Event - Jastipin_Tan</title>
 <style>
   html, body {
     width: 100%;
@@ -57,23 +57,25 @@
     align-items: center;
     padding: 3px 10px;
     border-radius: 999px;
-    font-size: 0.73rem;
-    font-weight: 600;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
     background: rgba(232, 122, 144, 0.16);
     color: var(--text);
+    flex-shrink: 0;
   }
 
-  .badge-aktif {
+  .badge-aktif, .badge-buka, .badge-open {
     background: #dcfce7;
     color: #166534;
   }
 
-  .badge-nonaktif {
+  .badge-nonaktif, .badge-tutup, .badge-closed {
     background: #fee2e2;
     color: #991b1b;
   }
 
-  .badge-menunggu {
+  .badge-draft, .badge-menunggu, .badge-pending {
     background: #fef9c3;
     color: #854d0e;
   }
@@ -215,7 +217,7 @@
 
   @media (min-width: 768px) {
     .toolbar {
-      grid-template-columns: 1.4fr 1fr 1fr;
+      grid-template-columns: 1.5fr 1fr;
     }
   }
 
@@ -245,90 +247,25 @@
     border-radius: 999px;
   }
 
-  .clear-x:hover {
-    color: var(--text);
-    background: rgba(74, 50, 43, 0.08);
-  }
-
-  .dd {
-    position: relative;
-  }
-
-  .dd-btn {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 10px 12px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--bg);
-    color: var(--text);
-    font-size: 0.88rem;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  .dd-menu {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: calc(100% + 6px);
-    z-index: 60;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.16);
-    padding: 8px;
-  }
-
-  .dd-list {
-    max-height: 210px;
-    overflow-y: auto;
-    margin-top: 6px;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .dd-opt {
-    width: 100%;
-    text-align: left;
-    padding: 8px 10px;
-    border: none;
-    border-radius: 10px;
-    background: none;
-    color: var(--text);
-    font-size: 0.85rem;
-    cursor: pointer;
-  }
-
-  .dd-opt:hover,
-  .dd-opt.active {
-    background: var(--text);
-    color: var(--bg);
-  }
-
-  .member-grid {
+  .event-grid {
     display: grid;
     grid-template-columns: 1fr;
     gap: 14px;
   }
 
   @media (min-width: 700px) {
-    .member-grid {
+    .event-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
   @media (min-width: 1100px) {
-    .member-grid {
+    .event-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 
-  .member-card {
+  .event-card {
     cursor: pointer;
     transition: transform 0.14s ease, border-color 0.14s ease;
     display: flex;
@@ -336,27 +273,36 @@
     gap: 10px;
   }
 
-  .member-card:hover {
+  .event-card:hover {
     transform: translateY(-2px);
     border-color: var(--brand);
   }
 
-  .member-top {
+  .event-banner {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+
+  .event-top {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
     gap: 10px;
   }
 
-  .member-meta {
+  .event-meta {
     font-size: 0.83rem;
     color: var(--muted);
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 4px;
   }
 
-  .member-actions {
+  .event-actions {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -364,6 +310,7 @@
     border-top: 1px solid var(--border);
     padding-top: 10px;
     margin-top: auto;
+    font-size: 0.78rem;
   }
 
   .icon-action {
@@ -403,7 +350,7 @@
 
   .admin-modal {
     width: 100%;
-    max-width: 600px;
+    max-width: 620px;
     max-height: 92vh;
     overflow-y: auto;
     background: var(--surface);
@@ -460,10 +407,10 @@
     </div>
     <div class="side-group">Kelola Admin</div>
     <a href="/admin_dashboard.html" class="side-btn"><span class="side-btn-left"><i data-lucide="layout-dashboard" size="16"></i>Dashboard</span></a>
-    <a href="/admin_event.html" class="side-btn"><span class="side-btn-left"><i data-lucide="calendar" size="16"></i>Event</span></a>
+    <a href="/admin_event.html" class="side-btn active"><span class="side-btn-left"><i data-lucide="calendar" size="16"></i>Event</span></a>
     <a href="/admin_katalog.html" class="side-btn"><span class="side-btn-left"><i data-lucide="package" size="16"></i>Katalog</span></a>
     <a href="/admin_keuangan.html" class="side-btn"><span class="side-btn-left"><i data-lucide="receipt" size="16"></i>Keuangan</span></a>
-    <a href="/admin_anggota.html" class="side-btn active"><span class="side-btn-left"><i data-lucide="users" size="16"></i>Anggota</span></a>
+    <a href="/admin_anggota.html" class="side-btn"><span class="side-btn-left"><i data-lucide="users" size="16"></i>Anggota</span></a>
     <a href="/admin_role.html" class="side-btn" data-rbac="owner"><span class="side-btn-left"><i data-lucide="key-round" size="16"></i>Role</span></a>
     <a href="/admin_profil_toko.html" class="side-btn"><span class="side-btn-left"><i data-lucide="store" size="16"></i>Profil Toko</span></a>
     <a href="/admin_pengaturan.html" class="side-btn"><span class="side-btn-left"><i data-lucide="settings" size="16"></i>Pengaturan</span></a>
@@ -475,10 +422,10 @@
   <main class="admin-main">
     <div class="admin-mobile-grid">
       <a href="/admin_dashboard.html" class="admin-tile"><i data-lucide="layout-dashboard" size="15"></i><span>Dashboard</span></a>
-      <a href="/admin_event.html" class="admin-tile"><i data-lucide="calendar" size="15"></i><span>Event</span></a>
+      <a href="/admin_event.html" class="admin-tile active"><i data-lucide="calendar" size="15"></i><span>Event</span></a>
       <a href="/admin_katalog.html" class="admin-tile"><i data-lucide="package" size="15"></i><span>Katalog</span></a>
       <a href="/admin_keuangan.html" class="admin-tile"><i data-lucide="receipt" size="15"></i><span>Keuangan</span></a>
-      <a href="/admin_anggota.html" class="admin-tile active"><i data-lucide="users" size="15"></i><span>Anggota</span></a>
+      <a href="/admin_anggota.html" class="admin-tile"><i data-lucide="users" size="15"></i><span>Anggota</span></a>
       <a href="/admin_role.html" class="admin-tile" data-rbac="owner"><i data-lucide="key-round" size="15"></i><span>Role</span></a>
       <a href="/admin_profil_toko.html" class="admin-tile"><i data-lucide="store" size="15"></i><span>Profil Toko</span></a>
       <a href="/admin_pengaturan.html" class="admin-tile"><i data-lucide="settings" size="15"></i><span>Pengaturan</span></a>
@@ -486,95 +433,64 @@
     </div>
 
     <div class="admin-head">
-      <h1 style="font-size:1.35rem;font-weight:800;margin:0">Anggota</h1>
-      <button type="button" class="portal-btn" onclick="openAnggotaModal()"><i data-lucide="plus" size="16"></i>Anggota</button>
+      <h1 style="font-size:1.35rem;font-weight:800;margin:0">Event</h1>
+      <button type="button" class="portal-btn" onclick="openEventModal()"><i data-lucide="plus" size="16"></i>Event</button>
     </div>
 
     <div class="toolbar">
       <div class="search-wrap">
-        <input type="text" id="qSearch" class="input" placeholder="Cari ID, nama, username, HP, email..." oninput="toggleClear('qSearch','clrSearch');renderAnggota()">
-        <button type="button" id="clrSearch" class="clear-x hidden" onclick="clearField('qSearch','clrSearch')" aria-label="Hapus pencarian"><i data-lucide="x" size="15"></i></button>
+        <input type="text" id="qSearch" class="input" placeholder="Cari ID, nama event, negara, kota, status..." oninput="toggleClear('qSearch','clrSearch');renderEvents()">
+        <button type="button" id="clrSearch" class="clear-x hidden" onclick="clearSearch()" aria-label="Hapus pencarian"><i data-lucide="x" size="15"></i></button>
       </div>
-
-      <div class="dd" id="ddStatus">
-        <button type="button" class="dd-btn" onclick="toggleDd('statusMenu')">
-          <span id="statusLabel">Status: Semua</span>
-          <i data-lucide="chevron-down" size="16"></i>
-        </button>
-        <div id="statusMenu" class="dd-menu hidden">
-          <div class="search-wrap">
-            <input type="text" id="statusFilterSearch" class="input" placeholder="Cari status..." oninput="toggleClear('statusFilterSearch','clrStatusFilter');renderStatusOptions()">
-            <button type="button" id="clrStatusFilter" class="clear-x hidden" onclick="clearFilterSearch('status')" aria-label="Hapus filter status"><i data-lucide="x" size="14"></i></button>
-          </div>
-          <div id="statusOptions" class="dd-list"></div>
-        </div>
-      </div>
-
-      <div class="dd" id="ddRole">
-        <button type="button" class="dd-btn" onclick="toggleDd('roleMenu')">
-          <span id="roleLabel">Role: Semua</span>
-          <i data-lucide="chevron-down" size="16"></i>
-        </button>
-        <div id="roleMenu" class="dd-menu hidden">
-          <div class="search-wrap">
-            <input type="text" id="roleFilterSearch" class="input" placeholder="Cari role..." oninput="toggleClear('roleFilterSearch','clrRoleFilter');renderRoleOptions()">
-            <button type="button" id="clrRoleFilter" class="clear-x hidden" onclick="clearFilterSearch('role')" aria-label="Hapus filter role"><i data-lucide="x" size="14"></i></button>
-          </div>
-          <div id="roleOptions" class="dd-list"></div>
-        </div>
-      </div>
+      <select id="fStatusFilter" class="input" onchange="renderEvents()">
+        <option value="semua">Status: SEMUA</option>
+        <option value="aktif">AKTIF</option>
+        <option value="buka">BUKA</option>
+        <option value="tutup">TUTUP</option>
+        <option value="draft">DRAFT</option>
+        <option value="non aktif">NON AKTIF</option>
+      </select>
     </div>
 
-    <div id="memberCards" class="member-grid">
-      <div class="card" style="color:var(--muted)">Memuat...</div>
+    <div id="eventCards" class="event-grid">
+      <div class="card" style="color:var(--muted)">Memuat event...</div>
     </div>
   </main>
 </div>
 
-<div id="anggotaModal" class="admin-modal-backdrop hidden" onclick="if (event.target === this) closeAnggotaModal();">
+<div id="eventModal" class="admin-modal-backdrop hidden" onclick="if (event.target === this) closeEventModal();">
   <div class="admin-modal">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
-      <h2 id="anggotaModalTitle" style="font-size:1.2rem;font-weight:800;margin:0">Tambah Anggota</h2>
-      <button type="button" class="icon-action" onclick="closeAnggotaModal()" aria-label="Tutup"><i data-lucide="x" size="16"></i></button>
+      <h2 id="eventModalTitle" style="font-size:1.2rem;font-weight:800;margin:0">Tambah Event</h2>
+      <button type="button" class="icon-action" onclick="closeEventModal()" aria-label="Tutup"><i data-lucide="x" size="16"></i></button>
     </div>
-    <form id="fAnggota" onsubmit="saveAnggota(event)">
+    <form id="fEvent" onsubmit="saveEvent(event)">
       <input type="hidden" id="editMode" value="0">
       <div class="form-grid-2">
-        <div class="field"><label>ID Anggota *</label><input type="text" id="fId" class="input" readonly required></div>
-        <div class="field"><label>Status Akun *</label>
+        <div class="field"><label>ID Event *</label><input type="text" id="fIdEvent" class="input" readonly required></div>
+        <div class="field"><label>Status *</label>
           <select id="fStatus" class="input">
-            <option value="aktif">aktif</option>
-            <option value="non aktif">non aktif</option>
-            <option value="menunggu">menunggu</option>
+            <option value="aktif">AKTIF</option>
+            <option value="buka">BUKA</option>
+            <option value="tutup">TUTUP</option>
+            <option value="draft">DRAFT</option>
+            <option value="non aktif">NON AKTIF</option>
           </select>
         </div>
       </div>
+      <div class="field"><label>Nama Event *</label><input type="text" id="fNamaEvent" class="input" required></div>
       <div class="form-grid-2">
-        <div class="field"><label>Nama Anggota *</label><input type="text" id="fNama" class="input" required></div>
-        <div class="field"><label>Username *</label><input type="text" id="fUser" class="input" required></div>
+        <div class="field"><label>Negara / Wilayah</label><input type="text" id="fNegara" class="input"></div>
+        <div class="field"><label>Kota / Lokasi</label><input type="text" id="fKota" class="input"></div>
       </div>
       <div class="form-grid-2">
-        <div class="field"><label>No. HP / WA *</label><input type="tel" id="fHp" class="input" required></div>
-        <div class="field"><label>Email *</label><input type="email" id="fEmail" class="input" required></div>
+        <div class="field"><label>Tanggal Mulai</label><input type="date" id="fTglMulai" class="input"></div>
+        <div class="field"><label>Tanggal Selesai</label><input type="date" id="fTglSelesai" class="input"></div>
       </div>
-      <div class="form-grid-2">
-        <div class="field"><label>Role *</label><select id="fRole" class="input" required></select></div>
-        <div class="field"><label>Tanggal Join</label><input type="date" id="fJoin" class="input"></div>
-      </div>
-      <div class="form-grid-2">
-        <div class="field"><label>Jenis Kelamin</label>
-          <select id="fJk" class="input">
-            <option value="">-</option>
-            <option value="L">L</option>
-            <option value="P">P</option>
-          </select>
-        </div>
-        <div class="field"><label>Tanggal Lahir</label><input type="date" id="fLahir" class="input"></div>
-      </div>
-      <div class="field"><label>Alamat</label><input type="text" id="fAlamat" class="input" placeholder="Alamat lengkap"></div>
-      <div class="field"><label>Password <span id="passHint" style="font-weight:400">(wajib untuk anggota baru)</span></label><input type="password" id="fPass" class="input" minlength="4"></div>
+      <div class="field"><label>URL Banner / Foto</label><input type="text" id="fBanner" class="input" placeholder="https://..."></div>
+      <div class="field"><label>Catatan / Deskripsi</label><textarea id="fDeskripsi" class="input" rows="3"></textarea></div>
       <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px">
-        <button type="button" class="btn" style="padding:10px 18px" onclick="closeAnggotaModal()">Batal</button>
+        <button type="button" class="btn" style="padding:10px 18px" onclick="closeEventModal()">Batal</button>
         <button type="submit" class="portal-btn" style="padding:10px 20px">Simpan</button>
       </div>
     </form>
@@ -584,12 +500,11 @@
 <div id="detailModal" class="admin-modal-backdrop hidden" onclick="if (event.target === this) closeDetailModal();">
   <div class="admin-modal">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">
-      <h2 style="font-size:1.15rem;font-weight:800;margin:0">Detail Anggota</h2>
+      <h2 style="font-size:1.15rem;font-weight:800;margin:0">Detail Event</h2>
       <div style="display:flex;align-items:center;gap:6px">
-        <button type="button" class="icon-action" title="Edit" onclick="closeDetailModal();editAnggota(currentDetailId)"><i data-lucide="pencil" size="15"></i></button>
-        <button type="button" class="icon-action" title="Print" onclick="printAnggota(currentDetailId)"><i data-lucide="printer" size="15"></i></button>
-        <button type="button" class="icon-action danger" title="Nonaktifkan" onclick="closeDetailModal();nonaktifkanAnggota(currentDetailId)"><i data-lucide="user-x" size="15"></i></button>
-        <button type="button" class="icon-action" onclick="closeDetailModal()" aria-label="Tutup"><i data-lucide="x" size="16"></i></button>
+        <button type="button" class="icon-action" title="Edit" onclick="closeDetailModal();editEvent(currentDetailId)"><i data-lucide="pencil" size="15"></i></button>
+        <button type="button" class="icon-action danger" title="Nonaktifkan" onclick="closeDetailModal();nonaktifkanEvent(currentDetailId)"><i data-lucide="trash-2" size="15"></i></button>
+        <button type="button" class="icon-action" title="Tutup" onclick="closeDetailModal()" aria-label="Tutup"><i data-lucide="x" size="16"></i></button>
       </div>
     </div>
     <div id="detailBody"></div>
@@ -598,11 +513,7 @@
 
 <script>
   let me = null;
-  let allAnggota = [];
-  let rolesMap = {};
-  let rolesList = [];
-  let selectedStatus = 'semua';
-  let selectedRole = 'semua';
+  let allEvents = [];
   let currentDetailId = null;
 
   function escapeHtml(value) {
@@ -622,22 +533,24 @@
     return String(str || '').trim().toUpperCase();
   }
 
-  function toLowerSafe(str) {
-    return String(str || '').trim().toLowerCase();
-  }
-
   function normalizeStatus(st) {
     const clean = String(st || 'aktif').trim().toLowerCase().replace(/\s+/g, ' ');
-    if (clean === 'nonaktif' || clean === 'non aktif') return 'non aktif';
-    if (clean === 'menunggu') return 'menunggu';
-    return 'aktif';
+    return clean || 'aktif';
   }
 
   function statusBadgeClass(st) {
     const s = normalizeStatus(st);
-    if (s === 'aktif') return 'badge-aktif';
-    if (s === 'non aktif') return 'badge-nonaktif';
-    return 'badge-menunggu';
+    if (s === 'aktif' || s === 'buka' || s === 'open') return 'badge-aktif';
+    if (s === 'non aktif' || s === 'nonaktif' || s === 'tutup' || s === 'closed') return 'badge-nonaktif';
+    return 'badge-draft';
+  }
+
+  function getEventId(ev) {
+    return ev.id_event ?? ev.id ?? '';
+  }
+
+  function getEventName(ev) {
+    return ev.nama_event ?? ev.judul_event ?? ev.nama ?? '-';
   }
 
   (async function () {
@@ -658,26 +571,14 @@
     }
 
     document.getElementById('admAvatar').textContent = getInitials(member);
-    await loadRoles();
-    await loadAnggota();
-
-    document.addEventListener('click', (e) => {
-      if (!e.target.closest('.dd')) {
-        document.querySelectorAll('.dd-menu').forEach((m) => m.classList.add('hidden'));
-      }
-    });
+    await loadEvents();
   })();
 
-  function getStorePrefix() {
-    const raw = (window.__storeName || 'Jastipin_Tan').trim().replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
-    return raw || 'Jastipin_Tan';
-  }
-
-  function nextAnggotaId() {
-    const prefix = getStorePrefix() + '-';
+  function nextEventId() {
+    const prefix = 'EVT-';
     let maxNum = 0;
-    allAnggota.forEach((a) => {
-      const s = String(a.id_anggota || '');
+    allEvents.forEach((ev) => {
+      const s = String(getEventId(ev) || '');
       if (s.startsWith(prefix)) {
         const n = parseInt(s.slice(prefix.length), 10);
         if (!Number.isNaN(n) && n > maxNum) maxNum = n;
@@ -686,44 +587,14 @@
     return prefix + String(maxNum + 1).padStart(4, '0');
   }
 
-  async function loadRoles() {
-    const { data } = await window.sb.from('role').select('*').order('id_role');
-    rolesList = data || [];
-    rolesMap = {};
-    const sel = document.getElementById('fRole');
-    sel.innerHTML = '';
-
-    const entries = rolesList.length
-      ? rolesList.map((r) => [String(r.id_role), `${r.id_role} - ${r.nama_role || r.id_role}`])
-      : [
-          ['0', '0 - super_admin'],
-          ['1', '1 - owner'],
-          ['2', '2 - admin'],
-          ['3', '3 - reseller'],
-          ['4', '4 - member']
-        ];
-
-    entries.forEach(([id, label]) => {
-      rolesMap[id] = label;
-      const opt = document.createElement('option');
-      opt.value = id;
-      opt.textContent = label;
-      sel.appendChild(opt);
-    });
-
-    renderStatusOptions();
-    renderRoleOptions();
-  }
-
-  async function loadAnggota() {
-    const { data } = await window.sb.from('anggota').select('*').order('created_at', { ascending: false });
-    allAnggota = data || [];
-    renderAnggota();
-  }
-
-  function formatRoleLabel(role) {
-    const key = String(role ?? '');
-    return rolesMap[key] || (key || '-');
+  async function loadEvents() {
+    const { data, error } = await window.sb.from('event').select('*').order('created_at', { ascending: false });
+    if (error) {
+      eventCards.innerHTML = `<div class="card" style="color:var(--danger)">Gagal memuat tabel event: ${escapeHtml(error.message)}</div>`;
+      return;
+    }
+    allEvents = data || [];
+    renderEvents();
   }
 
   function toggleClear(inputId, btnId) {
@@ -731,237 +602,161 @@
     document.getElementById(btnId).classList.toggle('hidden', !v);
   }
 
-  function clearField(inputId, btnId) {
-    document.getElementById(inputId).value = '';
-    document.getElementById(btnId).classList.add('hidden');
-    renderAnggota();
+  function clearSearch() {
+    qSearch.value = '';
+    clrSearch.classList.add('hidden');
+    renderEvents();
   }
 
-  function toggleDd(menuId) {
-    const m = document.getElementById(menuId);
-    const willOpen = m.classList.contains('hidden');
-    document.querySelectorAll('.dd-menu').forEach((x) => x.classList.add('hidden'));
-    if (willOpen) {
-      m.classList.remove('hidden');
-      if (window.lucide) window.lucide.createIcons();
-    }
-  }
-
-  function clearFilterSearch(type) {
-    if (type === 'status') {
-      statusFilterSearch.value = '';
-      clrStatusFilter.classList.add('hidden');
-      selectedStatus = 'semua';
-      statusLabel.textContent = 'Status: Semua';
-      renderStatusOptions();
-    } else {
-      roleFilterSearch.value = '';
-      clrRoleFilter.classList.add('hidden');
-      selectedRole = 'semua';
-      roleLabel.textContent = 'Role: Semua';
-      renderRoleOptions();
-    }
-    renderAnggota();
-  }
-
-  function renderStatusOptions() {
-    const q = (statusFilterSearch.value || '').toLowerCase().trim();
-    const opts = [
-      { v: 'semua', l: 'Semua' },
-      { v: 'aktif', l: 'aktif' },
-      { v: 'non aktif', l: 'non aktif' },
-      { v: 'menunggu', l: 'menunggu' }
-    ].filter((o) => o.l.toLowerCase().includes(q));
-
-    statusOptions.innerHTML = opts
-      .map((o) => `<button type="button" class="dd-opt ${selectedStatus === o.v ? 'active' : ''}" onclick="pickStatus('${o.v}','${o.l}')">${escapeHtml(o.l)}</button>`)
-      .join('');
-  }
-
-  function pickStatus(v, l) {
-    selectedStatus = v;
-    statusLabel.textContent = 'Status: ' + l;
-    statusMenu.classList.add('hidden');
-    renderStatusOptions();
-    renderAnggota();
-  }
-
-  function renderRoleOptions() {
-    const q = (roleFilterSearch.value || '').toLowerCase().trim();
-    const opts = [
-      { v: 'semua', l: 'Semua' },
-      ...Object.entries(rolesMap).map(([v, l]) => ({ v, l }))
-    ].filter((o) => o.l.toLowerCase().includes(q));
-
-    roleOptions.innerHTML = opts
-      .map((o) => `<button type="button" class="dd-opt ${selectedRole === o.v ? 'active' : ''}" onclick="pickRole('${o.v}','${o.l}')">${escapeHtml(o.l)}</button>`)
-      .join('');
-  }
-
-  function pickRole(v, l) {
-    selectedRole = v;
-    roleLabel.textContent = 'Role: ' + l;
-    roleMenu.classList.add('hidden');
-    renderRoleOptions();
-    renderAnggota();
-  }
-
-  function renderAnggota() {
+  function renderEvents() {
     const q = (qSearch.value || '').toLowerCase().trim();
-    const rows = allAnggota.filter((a) => {
-      const st = normalizeStatus(a.status_akun);
-      if (selectedStatus !== 'semua' && st !== selectedStatus) return false;
-      if (selectedRole !== 'semua' && String(a.role || '') !== selectedRole) return false;
+    const stFilter = fStatusFilter.value;
+
+    const rows = allEvents.filter((ev) => {
+      const st = normalizeStatus(ev.status);
+      if (stFilter !== 'semua' && st !== stFilter) return false;
       if (!q) return true;
-      return [a.id_anggota, a.nama_anggota, a.username, a.hp, a.email, formatRoleLabel(a.role)]
-        .some((x) => String(x || '').toLowerCase().includes(q));
+      return [
+        getEventId(ev),
+        getEventName(ev),
+        ev.negara,
+        ev.kota,
+        ev.status,
+        ev.deskripsi
+      ].some((x) => String(x || '').toLowerCase().includes(q));
     });
 
     if (!rows.length) {
-      memberCards.innerHTML = '<div class="card" style="color:var(--muted)">Tidak ada data anggota yang cocok.</div>';
+      eventCards.innerHTML = '<div class="card" style="color:var(--muted)">Tidak ada data event yang cocok.</div>';
       return;
     }
 
-    memberCards.innerHTML = rows.map((a) => {
-      const st = normalizeStatus(a.status_akun);
+    eventCards.innerHTML = rows.map((ev) => {
+      const id = getEventId(ev);
+      const st = normalizeStatus(ev.status).toUpperCase();
+      const banner = ev.banner_url || ev.foto_url || ev.gambar || '';
+      const lokasi = [ev.kota, ev.negara].filter(Boolean).map(toTitleCase).join(', ') || '-';
+      const periode = [ev.tanggal_mulai, ev.tanggal_selesai].filter(Boolean).join(' s/d ') || '-';
+
       return `
-        <article class="card member-card" onclick="openDetail('${escapeHtml(a.id_anggota)}')">
-          <div class="member-top">
-            <div>
-              <div style="font-size:0.76rem;font-weight:700;color:var(--muted)">${escapeHtml(a.id_anggota)}</div>
-              <h3 style="font-size:1.02rem;font-weight:800;margin:0">${escapeHtml(a.nama_anggota || '-')}</h3>
+        <article class="card event-card" onclick="openDetail('${escapeHtml(id)}')">
+          ${banner ? `<img src="${escapeHtml(banner)}" alt="${escapeHtml(getEventName(ev))}" class="event-banner" onerror="this.style.display='none'">` : ''}
+          <div class="event-top">
+            <div style="min-width:0">
+              <div style="font-size:0.74rem;font-weight:700;color:var(--muted)">${escapeHtml(toUpperSafe(id))}</div>
+              <h3 style="font-size:1.02rem;font-weight:800;margin:0">${escapeHtml(toTitleCase(getEventName(ev)))}</h3>
             </div>
             <span class="badge ${statusBadgeClass(st)}">${escapeHtml(st)}</span>
           </div>
-          <div class="member-meta">
-            <span>Role: <strong>${escapeHtml(formatRoleLabel(a.role))}</strong></span>
-            <span>HP: ${escapeHtml(a.hp || '-')}</span>
-            <span>Email: ${escapeHtml(a.email || '-')}</span>
+          <div class="event-meta">
+            <span>Lokasi: <strong>${escapeHtml(lokasi)}</strong></span>
+            <span>Periode: ${escapeHtml(periode)}</span>
           </div>
-          <div class="member-actions">
-            <span style="font-size:0.75rem;color:var(--muted)">@${escapeHtml(a.username || '-')}</span>
-            <span style="font-size:0.74rem;color:var(--muted)">Klik untuk detail</span>
+          <div class="event-actions">
+            <span style="color:var(--muted)">${escapeHtml(ev.deskripsi ? String(ev.deskripsi).slice(0, 55) : 'Klik untuk detail')}</span>
           </div>
         </article>
       `;
     }).join('');
+
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      window.lucide.createIcons();
+    }
   }
 
-  function openAnggotaModal() {
+  function openEventModal() {
     editMode.value = '0';
-    anggotaModalTitle.textContent = 'Tambah Anggota';
-    passHint.textContent = '(wajib untuk anggota baru)';
-    fAnggota.reset();
-    fId.readOnly = true;
-    fId.value = toUpperSafe(nextAnggotaId());
+    eventModalTitle.textContent = 'Tambah Event';
+    fEvent.reset();
+    fIdEvent.readOnly = true;
+    fIdEvent.value = nextEventId();
     fStatus.value = 'aktif';
-    fJoin.value = new Date().toISOString().slice(0, 10);
-    fPass.required = true;
-    anggotaModal.classList.remove('hidden');
+    eventModal.classList.remove('hidden');
     if (window.lucide) window.lucide.createIcons();
   }
 
-  function editAnggota(id) {
-    const a = allAnggota.find((x) => String(x.id_anggota) === String(id));
-    if (!a) return;
+  function editEvent(id) {
+    const ev = allEvents.find((x) => String(getEventId(x)) === String(id));
+    if (!ev) return;
     editMode.value = '1';
-    anggotaModalTitle.textContent = 'Edit Anggota';
-    passHint.textContent = '(kosongkan jika tidak diubah)';
-    fId.readOnly = true;
-    fId.value = a.id_anggota;
-    fNama.value = toTitleCase(a.nama_anggota || '');
-    fUser.value = a.username || '';
-    fHp.value = a.hp || '';
-    fEmail.value = a.email || '';
-    fRole.value = String(a.role ?? '');
-    fStatus.value = normalizeStatus(a.status_akun);
-    fJoin.value = (a.tanggal_join || '').slice(0, 10);
-    fJk.value = a.jeniskelamin || '';
-    fLahir.value = (a.tanggal_lahir || '').slice(0, 10);
-    fAlamat.value = a.alamat || '';
-    fPass.value = '';
-    fPass.required = false;
-    anggotaModal.classList.remove('hidden');
+    eventModalTitle.textContent = 'Edit Event';
+    fIdEvent.readOnly = true;
+    fIdEvent.value = getEventId(ev);
+    fNamaEvent.value = getEventName(ev);
+    fNegara.value = ev.negara || '';
+    fKota.value = ev.kota || '';
+    fTglMulai.value = (ev.tanggal_mulai || '').slice(0, 10);
+    fTglSelesai.value = (ev.tanggal_selesai || '').slice(0, 10);
+    fBanner.value = ev.banner_url || ev.foto_url || ev.gambar || '';
+    fDeskripsi.value = ev.deskripsi || '';
+    fStatus.value = normalizeStatus(ev.status);
+    eventModal.classList.remove('hidden');
     if (window.lucide) window.lucide.createIcons();
   }
 
-  function closeAnggotaModal() {
-    anggotaModal.classList.add('hidden');
+  function closeEventModal() {
+    eventModal.classList.add('hidden');
   }
 
-  async function saveAnggota(e) {
+  async function saveEvent(e) {
     e.preventDefault();
     const isEdit = editMode.value === '1';
+    const id = toUpperSafe(fIdEvent.value);
     const payload = {
-      id_anggota: toUpperSafe(fId.value),
-      nama_anggota: toTitleCase(fNama.value),
-      alamat: fAlamat.value.trim() || null,
-      hp: fHp.value.trim() || null,
-      email: toLowerSafe(fEmail.value) || null,
-      jeniskelamin: fJk.value || null,
-      tanggal_lahir: fLahir.value || null,
-      status_akun: normalizeStatus(fStatus.value),
-      tanggal_join: fJoin.value || new Date().toISOString().slice(0, 10),
-      role: String(fRole.value || '').trim(),
-      username: fUser.value.trim() || null,
+      id_event: id,
+      nama_event: toTitleCase(fNamaEvent.value),
+      negara: fNegara.value.trim() ? toTitleCase(fNegara.value) : null,
+      kota: fKota.value.trim() ? toTitleCase(fKota.value) : null,
+      tanggal_mulai: fTglMulai.value || null,
+      tanggal_selesai: fTglSelesai.value || null,
+      banner_url: fBanner.value.trim() || null,
+      deskripsi: fDeskripsi.value.trim() || null,
+      status: normalizeStatus(fStatus.value),
       updated_by: me?.id_anggota || null,
       updated_at: new Date().toISOString()
     };
-
     if (!isEdit) payload.created_by = me?.id_anggota || null;
-    if (fPass.value.trim()) payload.password = fPass.value;
 
-    let res;
-    if (isEdit) {
-      res = await window.sb.from('anggota').update(payload).eq('id_anggota', payload.id_anggota);
-    } else {
-      if (!payload.password) return alert('Password wajib diisi.');
-      res = await window.sb.from('anggota').insert(payload);
-    }
+    const res = isEdit
+      ? await window.sb.from('event').update(payload).eq('id_event', id)
+      : await window.sb.from('event').insert(payload);
 
     if (res.error) return alert(res.error.message);
-    closeAnggotaModal();
-    await loadAnggota();
+    closeEventModal();
+    await loadEvents();
   }
 
-  async function nonaktifkanAnggota(id) {
-    if (!confirm('Nonaktifkan anggota ' + id + ' (status menjadi non aktif)?')) return;
+  async function nonaktifkanEvent(id) {
+    if (!confirm('Nonaktifkan event ' + id + '?')) return;
     const { error } = await window.sb
-      .from('anggota')
+      .from('event')
       .update({
-        status_akun: 'non aktif',
+        status: 'non aktif',
         updated_by: me?.id_anggota || null,
         updated_at: new Date().toISOString()
       })
-      .eq('id_anggota', id);
+      .eq('id_event', id);
     if (error) return alert(error.message);
-    await loadAnggota();
+    await loadEvents();
   }
 
   function openDetail(id) {
-    document.querySelectorAll('.dd-menu').forEach((x) => x.classList.add('hidden'));
-    const a = allAnggota.find((x) => String(x.id_anggota) === String(id));
-    if (!a) return;
+    const ev = allEvents.find((x) => String(getEventId(x)) === String(id));
+    if (!ev) return;
     currentDetailId = id;
-    const st = normalizeStatus(a.status_akun);
+    const st = normalizeStatus(ev.status).toUpperCase();
+    const banner = ev.banner_url || ev.foto_url || ev.gambar || '';
 
     detailBody.innerHTML = `
-      <div class="detail-row"><span>ID Anggota</span><span>${escapeHtml(toUpperSafe(a.id_anggota))}</span></div>
-      <div class="detail-row"><span>Nama Anggota</span><span>${escapeHtml(toTitleCase(a.nama_anggota) || '-')}</span></div>
-      <div class="detail-row"><span>No. HP</span><span>${escapeHtml(a.hp || '-')}</span></div>
-      <div class="detail-row"><span>Email</span><span>${escapeHtml(toLowerSafe(a.email) || '-')}</span></div>
-      <div class="detail-row"><span>Jenis Kelamin</span><span>${escapeHtml(a.jeniskelamin || '-')}</span></div>
-      <div class="detail-row"><span>Tanggal Lahir</span><span>${escapeHtml((a.tanggal_lahir || '').slice(0, 10) || '-')}</span></div>
-      <div class="detail-row"><span>Alamat</span><span>${escapeHtml(a.alamat || '-')}</span></div>
-      <div class="detail-row"><span>Role</span><span>${escapeHtml(formatRoleLabel(a.role))}</span></div>
-      <div class="detail-row"><span>Status Akun</span><span class="badge ${statusBadgeClass(st)}">${escapeHtml(st)}</span></div>
-      <div class="detail-row"><span>Username</span><span>@${escapeHtml(a.username || '-')}</span></div>
-      <div class="detail-row"><span>Tanggal Join</span><span>${escapeHtml((a.tanggal_join || '').slice(0, 10) || '-')}</span></div>
-      <div class="detail-row"><span>Created By</span><span>${escapeHtml(a.created_by || '-')}</span></div>
-      <div class="detail-row"><span>Created At</span><span>${escapeHtml(a.created_at || '-')}</span></div>
-      <div class="detail-row"><span>Updated By</span><span>${escapeHtml(a.updated_by || '-')}</span></div>
-      <div class="detail-row"><span>Updated At</span><span>${escapeHtml(a.updated_at || '-')}</span></div>
-      <div class="detail-row"><span>Auth User ID</span><span>${escapeHtml(a.auth_user_id || '-')}</span></div>
+      ${banner ? `<img src="${escapeHtml(banner)}" alt="${escapeHtml(getEventName(ev))}" class="event-banner" style="margin-bottom:12px">` : ''}
+      <div class="detail-row"><span>ID Event</span><span>${escapeHtml(toUpperSafe(getEventId(ev)))}</span></div>
+      <div class="detail-row"><span>Nama Event</span><span>${escapeHtml(toTitleCase(getEventName(ev)))}</span></div>
+      <div class="detail-row"><span>Negara</span><span>${escapeHtml(ev.negara || '-')}</span></div>
+      <div class="detail-row"><span>Kota</span><span>${escapeHtml(ev.kota || '-')}</span></div>
+      <div class="detail-row"><span>Tanggal Mulai</span><span>${escapeHtml((ev.tanggal_mulai || '').slice(0, 10) || '-')}</span></div>
+      <div class="detail-row"><span>Tanggal Selesai</span><span>${escapeHtml((ev.tanggal_selesai || '').slice(0, 10) || '-')}</span></div>
+      <div class="detail-row"><span>Status</span><span class="badge ${statusBadgeClass(st)}">${escapeHtml(st)}</span></div>
+      <div class="detail-row"><span>Deskripsi</span><span>${escapeHtml(ev.deskripsi || '-')}</span></div>
     `;
     detailModal.classList.remove('hidden');
     if (window.lucide) window.lucide.createIcons();
@@ -969,31 +764,6 @@
 
   function closeDetailModal() {
     detailModal.classList.add('hidden');
-  }
-
-  function printAnggota(id) {
-    const a = allAnggota.find((x) => String(x.id_anggota) === String(id));
-    if (!a) return;
-    const w = window.open('', '_blank', 'width=600,height=650');
-    w.document.write(`
-      <html><head><title>Profil ${escapeHtml(a.id_anggota)}</title><style>body{font-family:sans-serif;padding:24px}h2{margin-bottom:4px}table{width:100%;border-collapse:collapse;margin-top:16px}td{padding:8px;border-bottom:1px solid #ddd}</style></head>
-      <body>
-        <h2>${escapeHtml(window.__storeName || 'Jastipin_Tan')}</h2>
-        <div style="color:#666;font-size:13px">Data Anggota</div>
-        <table>
-          <tr><td>ID Anggota</td><td><b>${escapeHtml(a.id_anggota)}</b></td></tr>
-          <tr><td>Nama</td><td>${escapeHtml(a.nama_anggota || '-')}</td></tr>
-          <tr><td>Username</td><td>@${escapeHtml(a.username || '-')}</td></tr>
-          <tr><td>No. HP</td><td>${escapeHtml(a.hp || '-')}</td></tr>
-          <tr><td>Email</td><td>${escapeHtml(a.email || '-')}</td></tr>
-          <tr><td>Role</td><td>${escapeHtml(formatRoleLabel(a.role))}</td></tr>
-          <tr><td>Status</td><td>${escapeHtml(normalizeStatus(a.status_akun))}</td></tr>
-          <tr><td>Tanggal Join</td><td>${escapeHtml((a.tanggal_join || '').slice(0, 10) || '-')}</td></tr>
-        </table>
-        <script>window.print();<\/script>
-      </body></html>
-    `);
-    w.document.close();
   }
 </script>
 </body>
