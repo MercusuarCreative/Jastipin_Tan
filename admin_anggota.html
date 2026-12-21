@@ -55,12 +55,15 @@
   .badge {
     display: inline-flex;
     align-items: center;
-    padding: 3px 10px;
+    padding: 4px 10px;
     border-radius: 999px;
-    font-size: 0.73rem;
-    font-weight: 600;
+    font-size: 0.69rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
     background: rgba(232, 122, 144, 0.16);
     color: var(--text);
+    flex-shrink: 0;
   }
 
   .badge-aktif {
@@ -330,22 +333,67 @@
 
   .member-card {
     cursor: pointer;
-    transition: transform 0.14s ease, border-color 0.14s ease;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
+    background: linear-gradient(180deg, var(--surface) 0%, color-mix(in srgb, var(--surface) 92%, var(--brand) 8%) 100%);
+  }
+
+  .member-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: var(--brand);
+    opacity: 0.85;
   }
 
   .member-card:hover {
-    transform: translateY(-2px);
+    transform: translateY(-3px);
     border-color: var(--brand);
+    box-shadow: 0 14px 32px rgba(74, 50, 43, 0.12);
   }
 
   .member-top {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 12px;
+  }
+
+  .member-identity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .member-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--brand) 18%, var(--bg));
+    color: var(--text);
+    border: 1px solid color-mix(in srgb, var(--brand) 35%, var(--border));
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+  }
+
+  .member-id-sub {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+    margin-top: 2px;
   }
 
   .member-meta {
@@ -353,7 +401,24 @@
     color: var(--muted);
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 6px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+
+  .member-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .member-meta-row span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .member-actions {
@@ -364,6 +429,7 @@
     border-top: 1px solid var(--border);
     padding-top: 10px;
     margin-top: auto;
+    font-size: 0.76rem;
   }
 
   .icon-action {
@@ -492,7 +558,7 @@
 
     <div class="toolbar">
       <div class="search-wrap">
-        <input type="text" id="qSearch" class="input" placeholder="Cari ID, nama, username, HP, email..." oninput="toggleClear('qSearch','clrSearch');renderAnggota()">
+        <input type="text" id="qSearch" class="input" placeholder="Cari ID, nama, username, HP, email, alamat..." oninput="toggleClear('qSearch','clrSearch');renderAnggota()">
         <button type="button" id="clrSearch" class="clear-x hidden" onclick="clearField('qSearch','clrSearch')" aria-label="Hapus pencarian"><i data-lucide="x" size="15"></i></button>
       </div>
 
@@ -550,7 +616,7 @@
         </div>
       </div>
       <div class="form-grid-2">
-        <div class="field"><label>Nama Anggota *</label><input type="text" id="fNama" class="input" required></div>
+        <div class="field"><label>Nama Anggota (Title Case) *</label><input type="text" id="fNama" class="input" required></div>
         <div class="field"><label>Username *</label><input type="text" id="fUser" class="input" required></div>
       </div>
       <div class="form-grid-2">
@@ -571,7 +637,7 @@
         </div>
         <div class="field"><label>Tanggal Lahir</label><input type="date" id="fLahir" class="input"></div>
       </div>
-      <div class="field"><label>Alamat</label><input type="text" id="fAlamat" class="input" placeholder="Alamat lengkap"></div>
+      <div class="field"><label>Alamat (Title Case)</label><input type="text" id="fAlamat" class="input" placeholder="Contoh: Jastip Bali"></div>
       <div class="field"><label>Password <span id="passHint" style="font-weight:400">(wajib untuk anggota baru)</span></label><input type="password" id="fPass" class="input" minlength="4"></div>
       <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px">
         <button type="button" class="btn" style="padding:10px 18px" onclick="closeAnggotaModal()">Batal</button>
@@ -586,10 +652,10 @@
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">
       <h2 style="font-size:1.15rem;font-weight:800;margin:0">Detail Anggota</h2>
       <div style="display:flex;align-items:center;gap:6px">
-        <button type="button" class="icon-action" title="Edit" onclick="closeDetailModal();editAnggota(currentDetailId)"><i data-lucide="pencil" size="15"></i></button>
         <button type="button" class="icon-action" title="Print" onclick="printAnggota(currentDetailId)"><i data-lucide="printer" size="15"></i></button>
-        <button type="button" class="icon-action danger" title="Nonaktifkan" onclick="closeDetailModal();nonaktifkanAnggota(currentDetailId)"><i data-lucide="user-x" size="15"></i></button>
-        <button type="button" class="icon-action" onclick="closeDetailModal()" aria-label="Tutup"><i data-lucide="x" size="16"></i></button>
+        <button type="button" class="icon-action danger" title="Nonaktifkan" onclick="closeDetailModal();nonaktifkanAnggota(currentDetailId)"><i data-lucide="trash-2" size="15"></i></button>
+        <button type="button" class="icon-action" title="Edit" onclick="closeDetailModal();editAnggota(currentDetailId)"><i data-lucide="pencil" size="15"></i></button>
+        <button type="button" class="icon-action" title="Tutup" onclick="closeDetailModal()" aria-label="Tutup"><i data-lucide="x" size="16"></i></button>
       </div>
     </div>
     <div id="detailBody"></div>
@@ -813,7 +879,7 @@
       if (selectedStatus !== 'semua' && st !== selectedStatus) return false;
       if (selectedRole !== 'semua' && String(a.role || '') !== selectedRole) return false;
       if (!q) return true;
-      return [a.id_anggota, a.nama_anggota, a.username, a.hp, a.email, formatRoleLabel(a.role)]
+      return [a.id_anggota, a.nama_anggota, a.username, a.hp, a.email, a.alamat, formatRoleLabel(a.role)]
         .some((x) => String(x || '').toLowerCase().includes(q));
     });
 
@@ -823,28 +889,42 @@
     }
 
     memberCards.innerHTML = rows.map((a) => {
-      const st = normalizeStatus(a.status_akun);
+      const st = normalizeStatus(a.status_akun).toUpperCase();
+      const namaTitle = toTitleCase(a.nama_anggota || '-');
+      const initials = (namaTitle.match(/\b\w/g) || ['A']).slice(0, 2).join('').toUpperCase();
       return `
         <article class="card member-card" onclick="openDetail('${escapeHtml(a.id_anggota)}')">
           <div class="member-top">
-            <div>
-              <div style="font-size:0.76rem;font-weight:700;color:var(--muted)">${escapeHtml(a.id_anggota)}</div>
-              <h3 style="font-size:1.02rem;font-weight:800;margin:0">${escapeHtml(a.nama_anggota || '-')}</h3>
+            <div class="member-identity">
+              <span class="member-avatar">${escapeHtml(initials)}</span>
+              <div style="min-width:0">
+                <h3 style="font-size:1.02rem;font-weight:800;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(namaTitle)}</h3>
+                <div class="member-id-sub">${escapeHtml(toUpperSafe(a.id_anggota))}</div>
+              </div>
             </div>
             <span class="badge ${statusBadgeClass(st)}">${escapeHtml(st)}</span>
           </div>
           <div class="member-meta">
-            <span>Role: <strong>${escapeHtml(formatRoleLabel(a.role))}</strong></span>
-            <span>HP: ${escapeHtml(a.hp || '-')}</span>
-            <span>Email: ${escapeHtml(a.email || '-')}</span>
+            <div class="member-meta-row"><i data-lucide="phone" size="14"></i><span>${escapeHtml(a.hp || '-')}</span></div>
+            <div class="member-meta-row"><i data-lucide="mail" size="14"></i><span>${escapeHtml(toLowerSafe(a.email) || '-')}</span></div>
+            <div class="member-meta-row"><i data-lucide="map-pin" size="14"></i><span>${escapeHtml(a.alamat ? toTitleCase(a.alamat) : '-')}</span></div>
           </div>
           <div class="member-actions">
-            <span style="font-size:0.75rem;color:var(--muted)">@${escapeHtml(a.username || '-')}</span>
-            <span style="font-size:0.74rem;color:var(--muted)">Klik untuk detail</span>
+            <span style="color:var(--muted);font-weight:600">@${escapeHtml(a.username || '-')}</span>
+            <span style="color:var(--brand);font-weight:700;display:inline-flex;align-items:center;gap:4px">Detail <i data-lucide="arrow-up-right" size="14"></i></span>
           </div>
         </article>
       `;
     }).join('');
+
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      window.lucide.createIcons();
+    }
+  }
+
+  function bindTitleCaseInputs() {
+    fNama.onblur = () => { fNama.value = toTitleCase(fNama.value); };
+    fAlamat.onblur = () => { fAlamat.value = toTitleCase(fAlamat.value); };
   }
 
   function openAnggotaModal() {
@@ -857,6 +937,7 @@
     fStatus.value = 'aktif';
     fJoin.value = new Date().toISOString().slice(0, 10);
     fPass.required = true;
+    bindTitleCaseInputs();
     anggotaModal.classList.remove('hidden');
     if (window.lucide) window.lucide.createIcons();
   }
@@ -878,9 +959,10 @@
     fJoin.value = (a.tanggal_join || '').slice(0, 10);
     fJk.value = a.jeniskelamin || '';
     fLahir.value = (a.tanggal_lahir || '').slice(0, 10);
-    fAlamat.value = a.alamat || '';
+    fAlamat.value = a.alamat ? toTitleCase(a.alamat) : '';
     fPass.value = '';
     fPass.required = false;
+    bindTitleCaseInputs();
     anggotaModal.classList.remove('hidden');
     if (window.lucide) window.lucide.createIcons();
   }
@@ -895,7 +977,7 @@
     const payload = {
       id_anggota: toUpperSafe(fId.value),
       nama_anggota: toTitleCase(fNama.value),
-      alamat: fAlamat.value.trim() || null,
+      alamat: fAlamat.value.trim() ? toTitleCase(fAlamat.value) : null,
       hp: fHp.value.trim() || null,
       email: toLowerSafe(fEmail.value) || null,
       jeniskelamin: fJk.value || null,
@@ -943,7 +1025,7 @@
     const a = allAnggota.find((x) => String(x.id_anggota) === String(id));
     if (!a) return;
     currentDetailId = id;
-    const st = normalizeStatus(a.status_akun);
+    const st = normalizeStatus(a.status_akun).toUpperCase();
 
     detailBody.innerHTML = `
       <div class="detail-row"><span>ID Anggota</span><span>${escapeHtml(toUpperSafe(a.id_anggota))}</span></div>
@@ -952,7 +1034,7 @@
       <div class="detail-row"><span>Email</span><span>${escapeHtml(toLowerSafe(a.email) || '-')}</span></div>
       <div class="detail-row"><span>Jenis Kelamin</span><span>${escapeHtml(a.jeniskelamin || '-')}</span></div>
       <div class="detail-row"><span>Tanggal Lahir</span><span>${escapeHtml((a.tanggal_lahir || '').slice(0, 10) || '-')}</span></div>
-      <div class="detail-row"><span>Alamat</span><span>${escapeHtml(a.alamat || '-')}</span></div>
+      <div class="detail-row"><span>Alamat</span><span>${escapeHtml(a.alamat ? toTitleCase(a.alamat) : '-')}</span></div>
       <div class="detail-row"><span>Role</span><span>${escapeHtml(formatRoleLabel(a.role))}</span></div>
       <div class="detail-row"><span>Status Akun</span><span class="badge ${statusBadgeClass(st)}">${escapeHtml(st)}</span></div>
       <div class="detail-row"><span>Username</span><span>@${escapeHtml(a.username || '-')}</span></div>
@@ -982,12 +1064,13 @@
         <div style="color:#666;font-size:13px">Data Anggota</div>
         <table>
           <tr><td>ID Anggota</td><td><b>${escapeHtml(a.id_anggota)}</b></td></tr>
-          <tr><td>Nama</td><td>${escapeHtml(a.nama_anggota || '-')}</td></tr>
+          <tr><td>Nama</td><td>${escapeHtml(toTitleCase(a.nama_anggota || '-'))}</td></tr>
           <tr><td>Username</td><td>@${escapeHtml(a.username || '-')}</td></tr>
           <tr><td>No. HP</td><td>${escapeHtml(a.hp || '-')}</td></tr>
           <tr><td>Email</td><td>${escapeHtml(a.email || '-')}</td></tr>
+          <tr><td>Alamat</td><td>${escapeHtml(a.alamat ? toTitleCase(a.alamat) : '-')}</td></tr>
           <tr><td>Role</td><td>${escapeHtml(formatRoleLabel(a.role))}</td></tr>
-          <tr><td>Status</td><td>${escapeHtml(normalizeStatus(a.status_akun))}</td></tr>
+          <tr><td>Status</td><td>${escapeHtml(normalizeStatus(a.status_akun).toUpperCase())}</td></tr>
           <tr><td>Tanggal Join</td><td>${escapeHtml((a.tanggal_join || '').slice(0, 10) || '-')}</td></tr>
         </table>
         <script>window.print();<\/script>
