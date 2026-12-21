@@ -5,91 +5,28 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#4A322B">
 <link rel="icon" type="image/png" href="/logo-jastipin-tan.png?v=20261220">
-<link rel="manifest" href="/manifest.json">
-<link rel="apple-touch-icon" href="/logo-jastipin-tan.png">
-<title>Kelola Produk - Jastipin_Tan</title>
+<title>Master Produk (Tahap 1) - Jastipin_Tan</title>
 <style>
   html, body { width: 100%; min-height: 100%; margin: 0; padding: 0; }
-  .hidden { display: none !important; }
-  .admin-shell { width: 100%; margin: 18px 0 0; padding: 0 16px 56px; display: block; box-sizing: border-box; }
-  @media (min-width: 1024px) {
-    .admin-shell { display: grid; grid-template-columns: 255px minmax(0, 1fr); gap: 22px; align-items: start; padding: 0 28px 64px; }
-  }
-  .admin-sidebar { display: none; }
-  @media (min-width: 1024px) {
-    .admin-sidebar {
-      display: flex; flex-direction: column; gap: 4px;
-      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
-      padding: 16px 12px; box-shadow: 0 10px 30px rgba(74, 50, 43, 0.06);
-      position: sticky; top: 92px;
-    }
-  }
-  .side-group { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; padding: 10px 12px 4px; }
-  .side-btn {
-    display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px;
-    border: none; background: none; color: var(--muted); text-align: left; cursor: pointer;
-    font-size: 0.88rem; font-weight: 600; text-decoration: none;
-  }
-  .side-btn.active, .side-btn:hover { background: var(--text); color: var(--bg); }
-  .admin-main { width: 100%; min-width: 0; }
-  .page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 16px; }
-  .input, select.input, textarea.input {
-    width: 100%; padding: 9px 13px; border: 1px solid var(--border); border-radius: 11px;
-    background: var(--bg); color: var(--text); font-size: 0.86rem; box-sizing: border-box;
-  }
-  .input:focus, select.input:focus, textarea.input:focus { outline: none; border-color: var(--brand); }
+  .wrap { max-width: 960px; margin: 20px auto; padding: 0 16px 48px; box-sizing: border-box; }
   .card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
-    padding: 18px; box-shadow: 0 8px 24px rgba(74, 50, 43, 0.06); margin-bottom: 18px;
-  }
-  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
-  .grid-3 { display: grid; grid-template-columns: 1fr; gap: 12px; }
-  .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-  @media (min-width: 680px) {
-    .grid-2 { grid-template-columns: 1fr 1fr; }
-    .grid-3 { grid-template-columns: repeat(3, 1fr); }
-    .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+    padding: 18px; margin-bottom: 16px;
   }
   .field { margin-bottom: 12px; }
-  .field label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 5px; }
-  .check-row { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
-  .btn-ghost {
-    display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border-radius: 12px;
-    border: 1px solid var(--border); background: var(--surface); color: var(--text);
-    font-size: 0.85rem; font-weight: 700; text-decoration: none; cursor: pointer;
+  .field label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 5px; }
+  .input, textarea.input {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+    background: var(--bg); color: var(--text); font-size: 0.9rem; box-sizing: border-box;
   }
-  .btn-danger {
-    display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px; border-radius: 10px;
-    border: 1px solid color-mix(in srgb, var(--danger) 45%, var(--border));
-    background: color-mix(in srgb, var(--danger) 10%, var(--surface)); color: var(--danger);
-    font-size: 0.78rem; font-weight: 700; cursor: pointer;
-  }
-  .var-table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; background: var(--bg); }
-  table.var-table { width: 100%; border-collapse: collapse; min-width: 780px; font-size: 0.8rem; }
-  table.var-table th, table.var-table td { padding: 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
-  table.var-table th { background: var(--surface); color: var(--muted); font-size: 0.72rem; text-transform: uppercase; text-align: left; }
-  .prod-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
-  @media (min-width: 640px) { .prod-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (min-width: 1180px) { .prod-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  .prod-card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
-    overflow: hidden; display: flex; flex-direction: column;
-  }
-  .prod-img { width: 100%; aspect-ratio: 4/3; object-fit: cover; background: var(--bg); }
-  .prod-body { padding: 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-  .pill {
-    display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
-    font-size: 0.72rem; font-weight: 800; background: color-mix(in srgb, var(--brand) 16%, var(--bg)); color: var(--text);
-  }
-  .pill-ok { background: #dcfce7; color: #166534; }
-  .pill-off { background: #fee2e2; color: #991b1b; }
-  .photo-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-  .photo-thumb { position: relative; width: 68px; height: 68px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
-  .photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .photo-thumb button { position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 999px; border: none; background: rgba(0,0,0,0.72); color: #fff; font-size: 11px; font-weight: 800; cursor: pointer; padding: 0; }
-  .msg-ok { color: #166534; background: #dcfce7; padding: 10px 14px; border-radius: 12px; font-size: 0.85rem; font-weight: 700; margin-bottom: 12px; }
-  .msg-err { color: #991b1b; background: #fee2e2; padding: 10px 14px; border-radius: 12px; font-size: 0.85rem; font-weight: 700; margin-bottom: 12px; }
+  .thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .thumbs img { width: 72px; height: 72px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); }
+  .msg-ok { color: #166534; background: #dcfce7; padding: 10px 14px; border-radius: 10px; font-weight: 700; margin-bottom: 12px; }
+  .msg-err { color: #991b1b; background: #fee2e2; padding: 10px 14px; border-radius: 10px; font-weight: 700; margin-bottom: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .item { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+  .item img { width: 100%; aspect-ratio: 4/3; object-fit: cover; background: var(--bg); }
+  .item-body { padding: 12px; }
 </style>
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -99,371 +36,120 @@
 <body>
 <script>renderStatusBar({ mode: 'admin', activeTab: 'admin' });</script>
 
-<div class="admin-shell">
-  <aside class="admin-sidebar">
-    <div style="display:flex;align-items:center;gap:10px;padding:6px 8px 12px;border-bottom:1px solid var(--border)">
-      <span class="avatar-circle" id="admAvatar">JT</span>
-      <div style="font-weight:800;font-size:0.92rem" data-store-name>Jastipin_Tan</div>
-    </div>
-    <div class="side-group">Kelola Admin</div>
-    <a href="/admin_dashboard.html" class="side-btn"><i data-lucide="layout-dashboard" size="16"></i>Dashboard</a>
-    <a href="/admin_event.html" class="side-btn"><i data-lucide="calendar" size="16"></i>Kelola Event</a>
-    <a href="/admin_produk.html" class="side-btn active"><i data-lucide="boxes" size="16"></i>Master Produk</a>
-    <a href="/admin_katalog.html" class="side-btn"><i data-lucide="package" size="16"></i>Kelola Katalog</a>
-    <a href="/admin_keuangan.html" class="side-btn"><i data-lucide="receipt" size="16"></i>Keuangan &amp; Order</a>
-    <a href="/admin_anggota.html" class="side-btn"><i data-lucide="users" size="16"></i>Anggota</a>
-    <a href="/admin_role.html" class="side-btn" data-rbac="owner"><i data-lucide="key-round" size="16"></i>Role</a>
-    <a href="/admin_profil_toko.html" class="side-btn"><i data-lucide="store" size="16"></i>Profil Toko</a>
-    <a href="/admin_pengaturan.html" class="side-btn"><i data-lucide="settings" size="16"></i>Pengaturan</a>
-    <button type="button" class="side-btn" onclick="logoutMember()" style="color:var(--danger);margin-top:8px">
-      <i data-lucide="log-out" size="16"></i>Keluar
-    </button>
-  </aside>
+<div class="wrap">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px">
+    <h1 style="margin:0;font-size:1.3rem;font-weight:800">Produk (Tahap 1)</h1>
+    <a href="/admin_dashboard.html" style="text-decoration:none;font-weight:700;color:var(--text)">← Dashboard</a>
+  </div>
 
-  <main class="admin-main">
-    <div class="page-head">
-      <div>
-        <h1 style="margin:0;font-size:1.35rem;font-weight:800">Master Produk &amp; Varian</h1>
-        <div style="font-size:0.82rem;color:var(--muted);margin-top:2px">Tabel <code>produk</code> + <code>produk_varian</code> • Storage Bucket: <code>PRODUK</code></div>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <a href="/admin_katalog.html" class="btn-ghost"><i data-lucide="package" size="15"></i>Relasi Event Katalog</a>
-        <button type="button" class="portal-btn" onclick="openForm()"><i data-lucide="plus" size="15"></i>Produk Baru</button>
-      </div>
+  <div id="msg"></div>
+
+  <form class="card" onsubmit="submitProduk(event)">
+    <div class="field">
+      <label>Foto Produk (Bucket PRODUK)</label>
+      <input type="file" id="fotoFiles" accept="image/*" multiple onchange="uploadFoto(event)">
+      <div id="thumbs" class="thumbs"></div>
     </div>
 
-    <div id="feedbackBox"></div>
+    <div class="field">
+      <label>Nama Produk *</label>
+      <input type="text" id="namaProduk" class="input" required placeholder="Contoh: Botol Pero">
+    </div>
 
-    <section id="formPanel" class="card hidden">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">
-        <h2 id="formTitle" style="margin:0;font-size:1.08rem;font-weight:800">Tambah Produk Master</h2>
-        <button type="button" class="btn-ghost" onclick="closeForm()">Tutup</button>
-      </div>
+    <div class="field">
+      <label>Deskripsi Produk</label>
+      <textarea id="deskripsiProduk" class="input" rows="3" placeholder="Deskripsi singkat produk"></textarea>
+    </div>
 
-      <form id="fProduk" onsubmit="saveProduk(event)">
-        <input type="hidden" id="editIdProduk">
+    <button type="submit" id="btnSubmit" class="portal-btn" style="padding:10px 18px">Simpan Produk</button>
+  </form>
 
-        <div class="grid-3">
-          <div class="field">
-            <label>Nama Produk *</label>
-            <input type="text" id="pNama" class="input" required placeholder="Contoh: Tas Selempang Kulit">
-          </div>
-          <div class="field">
-            <label>SKU Utama</label>
-            <input type="text" id="pSku" class="input" placeholder="Otomatis jika kosong">
-          </div>
-          <div class="field">
-            <label>Brand / Merk</label>
-            <input type="text" id="pBrand" class="input" placeholder="Contoh: Coach / Uniqlo">
-          </div>
-        </div>
-
-        <div class="grid-3">
-          <div class="field">
-            <label>Kategori *</label>
-            <input type="text" id="pKategori" class="input" required placeholder="Fashion / Skincare / Makanan">
-          </div>
-          <div class="field">
-            <label>Subkategori</label>
-            <input type="text" id="pSubkategori" class="input" placeholder="Tas / Serum / Snack">
-          </div>
-          <div class="field">
-            <label>Kondisi</label>
-            <select id="pKondisi" class="input">
-              <option value="baru">Baru</option>
-              <option value="preloved">Preloved</option>
-              <option value="refurbished">Refurbished</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="field">
-            <label>Deskripsi Singkat</label>
-            <input type="text" id="pDescSingkat" class="input" placeholder="Ringkasan 1 baris untuk kartu katalog">
-          </div>
-          <div class="field">
-            <label>Tags (pisah koma)</label>
-            <input type="text" id="pTags" class="input" placeholder="jastip, best-seller, limited">
-          </div>
-        </div>
-
-        <div class="field">
-          <label>Deskripsi Lengkap</label>
-          <textarea id="pDesc" class="input" rows="3" placeholder="Detail bahan, cara pakai, garansi, dll."></textarea>
-        </div>
-
-        <div class="grid-4">
-          <div class="field">
-            <label>Harga Jual Ecer (IDR)</label>
-            <input type="number" id="pHargaEcer" class="input" min="0" step="100" value="0">
-          </div>
-          <div class="field">
-            <label>Harga Coret / Normal (IDR)</label>
-            <input type="number" id="pHargaCoret" class="input" min="0" step="100" placeholder="Opsional">
-          </div>
-          <div class="field">
-            <label>Harga Modal (IDR)</label>
-            <input type="number" id="pHargaModal" class="input" min="0" step="100" value="0">
-          </div>
-          <div class="field">
-            <label>Stok Ecer (kosong = ∞)</label>
-            <input type="number" id="pStokEcer" class="input" min="0" step="1" placeholder="Opsional">
-          </div>
-        </div>
-
-        <div class="grid-4">
-          <div class="field">
-            <label>Berat (gram) *</label>
-            <input type="number" id="pBerat" class="input" min="0" step="1" value="250">
-          </div>
-          <div class="field">
-            <label>Panjang (cm)</label>
-            <input type="number" id="pPanjang" class="input" min="0" step="0.1" placeholder="Opsional">
-          </div>
-          <div class="field">
-            <label>Lebar (cm)</label>
-            <input type="number" id="pLebar" class="input" min="0" step="0.1" placeholder="Opsional">
-          </div>
-          <div class="field">
-            <label>Tinggi (cm)</label>
-            <input type="number" id="pTinggi" class="input" min="0" step="0.1" placeholder="Opsional">
-          </div>
-        </div>
-
-        <div class="grid-3">
-          <div class="field">
-            <label>Harga Asal &amp; Mata Uang</label>
-            <div style="display:grid;grid-template-columns:1fr 92px;gap:6px">
-              <input type="number" id="pHargaAsal" class="input" min="0" step="0.01" value="0">
-              <select id="pMataUang" class="input">
-                <option value="IDR">IDR</option>
-                <option value="SGD">SGD</option>
-                <option value="JPY">JPY</option>
-                <option value="KRW">KRW</option>
-                <option value="USD">USD</option>
-              </select>
-            </div>
-          </div>
-          <div class="field">
-            <label>Estimasi PO (hari)</label>
-            <input type="number" id="pEstPo" class="input" min="0" step="1" placeholder="Jika pre-order">
-          </div>
-          <div class="field">
-            <label>Status Produk</label>
-            <select id="pStatus" class="input">
-              <option value="aktif">Aktif</option>
-              <option value="draft">Draft</option>
-              <option value="non aktif">Non Aktif</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="grid-3" style="margin-bottom:14px">
-          <label class="check-row"><input type="checkbox" id="pJualEcer" checked> Jual Ecer / Ready Stock</label>
-          <label class="check-row"><input type="checkbox" id="pPreorder"> Produk Pre-Order</label>
-          <label class="check-row"><input type="checkbox" id="pTrackStok" checked> Pantau Stok</label>
-        </div>
-
-        <div class="field">
-          <label>Upload Foto ke Bucket <code>PRODUK</code></label>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-            <button type="button" class="btn-ghost" onclick="document.getElementById('pFileInput').click()"><i data-lucide="upload" size="14"></i>Pilih Foto</button>
-            <button type="button" class="btn-ghost" onclick="document.getElementById('pCameraInput').click()"><i data-lucide="camera" size="14"></i>Kamera</button>
-            <span id="uploadStatus" style="font-size:0.78rem;color:var(--muted)"></span>
-            <input type="file" id="pFileInput" accept="image/*" multiple class="hidden" onchange="uploadPhotos(event)">
-            <input type="file" id="pCameraInput" accept="image/*" capture="environment" class="hidden" onchange="uploadPhotos(event)">
-          </div>
-          <div id="fotoList" class="photo-list"></div>
-        </div>
-
-        <div style="margin-top:16px">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
-            <strong style="font-size:0.9rem">Varian Produk (Ukuran, Warna, Berat, Harga, Stok)</strong>
-            <button type="button" class="btn-ghost" onclick="addVariantRow()"><i data-lucide="plus" size="14"></i>Tambah Varian</button>
-          </div>
-          <div class="var-table-wrap">
-            <table class="var-table">
-              <thead>
-                <tr>
-                  <th>Nama Varian *</th>
-                  <th>Ukuran</th>
-                  <th>Warna</th>
-                  <th>Berat (g)</th>
-                  <th>Harga (IDR)</th>
-                  <th>Stok</th>
-                  <th>SKU</th>
-                  <th>Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="varianBody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px">
-          <button type="button" class="btn-ghost" onclick="closeForm()">Batal</button>
-          <button type="submit" id="btnSave" class="portal-btn" style="padding:10px 18px">Simpan Produk</button>
-        </div>
-      </form>
-    </section>
-
-    <section class="toolbar">
-      <div style="flex:1 1 240px">
-        <input type="text" id="qSearch" class="input" placeholder="Cari nama_produk, SKU, brand, kategori..." oninput="renderList()">
-      </div>
-      <div style="min-width:190px">
-        <select id="fKategori" class="input" onchange="renderList()">
-          <option value="">Semua Kategori</option>
-        </select>
-      </div>
-      <div style="min-width:160px">
-        <select id="fStatus" class="input" onchange="renderList()">
-          <option value="">Semua Status</option>
-          <option value="aktif">Aktif</option>
-          <option value="draft">Draft</option>
-          <option value="non aktif">Non Aktif</option>
-        </select>
-      </div>
-    </section>
-
-    <section id="listGrid" class="prod-grid">
-      <div class="card" style="color:var(--muted)">Memuat produk...</div>
-    </section>
-  </main>
+  <div id="daftarProduk" class="grid"></div>
 </div>
 
 <script>
-  let me = null;
-  let allProducts = [];
-  let allVariants = [];
-  let photoUrls = [];
+  let fotoUrls = [];
   let isUploading = false;
 
-  function esc(v) {
-    return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
-  function fmtRp(n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); }
-  function showFeedback(type, msg) {
-    document.getElementById('feedbackBox').innerHTML = `<div class="${type === 'ok' ? 'msg-ok' : 'msg-err'}">${esc(msg)}</div>`;
-  }
-  function slugify(s) {
-    return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-  }
-  function genId(prefix) {
-    return `${prefix}-${Date.now().toString(36).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`;
-  }
+  const esc = (v) => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const showMsg = (type, text) => {
+    document.getElementById('msg').innerHTML = `<div class="${type === 'ok' ? 'msg-ok' : 'msg-err'}">${esc(text)}</div>`;
+  };
 
-  function addVariantRow(v = {}) {
-    const tr = document.createElement('tr');
-    tr.dataset.idVarian = v.id_varian || '';
-    tr.innerHTML = `
-      <td><input type="text" class="input v-nama" value="${esc(v.nama_varian || '')}" placeholder="Contoh: M / Hitam"></td>
-      <td><input type="text" class="input v-ukuran" value="${esc(v.ukuran || '')}" placeholder="S / M / L / All"></td>
-      <td><input type="text" class="input v-warna" value="${esc(v.warna || '')}" placeholder="Hitam / Cream"></td>
-      <td><input type="number" class="input v-berat" min="0" step="1" value="${esc(v.berat_gram ?? '')}" placeholder="g"></td>
-      <td><input type="number" class="input v-harga" min="0" step="100" value="${esc(v.harga_idr ?? '')}" placeholder="IDR"></td>
-      <td><input type="number" class="input v-stok" min="0" step="1" value="${esc(v.stok ?? '')}" placeholder="∞"></td>
-      <td><input type="text" class="input v-sku" value="${esc(v.sku_varian || '')}" placeholder="SKU"></td>
-      <td><button type="button" class="btn-danger" onclick="this.closest('tr').remove()">Hapus</button></td>
-    `;
-    document.getElementById('varianBody').appendChild(tr);
-  }
-
-  function openForm(prod = null) {
-    document.getElementById('formPanel').classList.remove('hidden');
-    document.getElementById('fProduk').reset();
-    document.getElementById('varianBody').innerHTML = '';
-    photoUrls = [];
-
-    if (prod) {
-      document.getElementById('formTitle').textContent = `Edit Produk: ${prod.nama_produk}`;
-      document.getElementById('editIdProduk').value = prod.id_produk;
-      document.getElementById('pNama').value = prod.nama_produk || '';
-      document.getElementById('pSku').value = prod.sku_utama || '';
-      document.getElementById('pBrand').value = prod.brand || '';
-      document.getElementById('pKategori').value = prod.kategori || '';
-      document.getElementById('pSubkategori').value = prod.subkategori || '';
-      document.getElementById('pKondisi').value = prod.kondisi || 'baru';
-      document.getElementById('pDescSingkat').value = prod.deskripsi_singkat || '';
-      document.getElementById('pTags').value = Array.isArray(prod.tags) ? prod.tags.join(', ') : '';
-      document.getElementById('pDesc').value = prod.deskripsi_default || '';
-      document.getElementById('pHargaEcer').value = prod.harga_ecer_idr ?? 0;
-      document.getElementById('pHargaCoret').value = prod.harga_coret_idr ?? '';
-      document.getElementById('pHargaModal').value = prod.harga_modal_idr ?? 0;
-      document.getElementById('pStokEcer').value = prod.stok_ecer ?? '';
-      document.getElementById('pBerat').value = prod.berat_gram ?? 0;
-      document.getElementById('pPanjang').value = prod.panjang_cm ?? '';
-      document.getElementById('pLebar').value = prod.lebar_cm ?? '';
-      document.getElementById('pTinggi').value = prod.tinggi_cm ?? '';
-      document.getElementById('pHargaAsal').value = prod.harga_asal ?? 0;
-      document.getElementById('pMataUang').value = prod.mata_uang_asal || 'IDR';
-      document.getElementById('pEstPo').value = prod.estimasi_po_hari ?? '';
-      document.getElementById('pStatus').value = prod.status || 'aktif';
-      document.getElementById('pJualEcer').checked = !!prod.jual_ecer;
-      document.getElementById('pPreorder').checked = !!prod.is_preorder;
-      document.getElementById('pTrackStok').checked = prod.track_stok !== false;
-      photoUrls = Array.isArray(prod.foto_gallery) ? [...prod.foto_gallery] : [];
-
-      const vars = allVariants.filter((v) => v.id_produk === prod.id_produk);
-      if (vars.length) vars.forEach((v) => addVariantRow(v));
-    } else {
-      document.getElementById('formTitle').textContent = 'Tambah Produk Master';
-      document.getElementById('editIdProduk').value = '';
-      document.getElementById('pJualEcer').checked = true;
-      document.getElementById('pTrackStok').checked = true;
-      addVariantRow({ nama_varian: 'Default' });
-    }
-
-    renderFotoThumbs();
-    if (window.lucide) window.lucide.createIcons();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  function closeForm() {
-    document.getElementById('formPanel').classList.add('hidden');
-  }
-
-  async function uploadPhotos(event) {
-    const files = Array.from(event.target.files || []);
+  async function uploadFoto(e) {
+    const files = Array.from(e.target.files || []);
     if (!files.length) return;
-    const statusEl = document.getElementById('uploadStatus');
     isUploading = true;
-    document.getElementById('btnSave').disabled = true;
-    statusEl.textContent = `Mengupload ${files.length} foto...`;
+    document.getElementById('btnSubmit').disabled = true;
+    showMsg('ok', `Mengupload ${files.length} foto...`);
 
     for (const file of files) {
       const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
-      const path = `produk/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const path = `produk/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
       const { error } = await window.sb.storage.from('PRODUK').upload(path, file, { upsert: false, contentType: file.type || 'image/jpeg' });
       if (error) {
-        showFeedback('err', 'Gagal upload foto: ' + error.message);
+        showMsg('err', 'Upload gagal: ' + error.message);
         continue;
       }
-      const { data: pub } = window.sb.storage.from('PRODUK').getPublicUrl(path);
-      if (pub?.publicUrl) photoUrls.push(pub.publicUrl);
+      const { data } = window.sb.storage.from('PRODUK').getPublicUrl(path);
+      if (data?.publicUrl) fotoUrls.push(data.publicUrl);
     }
 
     isUploading = false;
-    document.getElementById('btnSave').disabled = false;
-    statusEl.textContent = photoUrls.length ? `${photoUrls.length} foto siap` : '';
-    event.target.value = '';
-    renderFotoThumbs();
+    document.getElementById('btnSubmit').disabled = false;
+    document.getElementById('thumbs').innerHTML = fotoUrls.map((u) => `<img src="${esc(u)}" alt="">`).join('');
+    showMsg('ok', `${fotoUrls.length} foto siap.`);
   }
 
-  function removeFotoUrl(idx) {
-    photoUrls.splice(idx, 1);
-    document.getElementById('uploadStatus').textContent = photoUrls.length ? `${photoUrls.length} foto siap` : '';
-    renderFotoThumbs();
+  async function submitProduk(e) {
+    e.preventDefault();
+    if (isUploading) return showMsg('err', 'Tunggu upload foto selesai.');
+    const nama = document.getElementById('namaProduk').value.trim();
+    const desc = document.getElementById('deskripsiProduk').value.trim();
+    if (!nama) return showMsg('err', 'Nama produk wajib diisi.');
+
+    const payload = {
+      id_produk: 'PRD-' + Date.now().toString(36).toUpperCase(),
+      nama_produk: nama,
+      deskripsi_default: desc || null,
+      foto_gallery: fotoUrls,
+      status: 'aktif',
+      updated_at: new Date().toISOString()
+    };
+
+    const { error } = await window.sb.from('produk').insert(payload);
+    if (error) return showMsg('err', 'Gagal simpan: ' + error.message);
+
+    fotoUrls = [];
+    document.getElementById('thumbs').innerHTML = '';
+    document.getElementById('fotoFiles').value = '';
+    document.getElementById('namaProduk').value = '';
+    document.getElementById('deskripsiProduk').value = '';
+    showMsg('ok', `Produk "${nama}" berhasil disimpan.`);
+    loadProduk();
   }
 
-  function renderFotoThumbs() {
-    document.getElementById('fotoList').innerHTML = photoUrls.map((u, i) => `
-      <div class="photo-thumb">
-        <img src="${esc(u)}" alt="Foto ${i + 1}">
-        <button type="button" onclick="removeFotoUrl(${i})" aria-label="Hapus foto">×</button>
-      </div>
-    `).join('');
+  async function loadProduk() {
+    const { data, error } = await window.sb.from('produk').select('*').order('created_at', { ascending: false });
+    if (error) return showMsg('err', 'Gagal memuat: ' + error.message);
+    const rows = data || [];
+    const el = document.getElementById('daftarProduk');
+    if (!rows.length) {
+      el.innerHTML = '<div class="card" style="color:var(--muted)">Belum ada produk.</div>';
+      return;
+    }
+    el.innerHTML = rows.map((p) => {
+      const img = Array.isArray(p.foto_gallery) && p.foto_gallery[0] ? p.foto_gallery[0] : '/logo-jastipin-tan.png';
+      return `
+        <div class="item">
+          <img src="${esc(img)}" alt="${esc(p.nama_produk)}" onerror="this.src='/logo-jastipin-tan.png'">
+          <div class="item-body">
+            <div style="font-weight:800">${esc(p.nama_produk)}</div>
+            <div style="font-size:0.82rem;color:var(--muted);margin-top:4px">${esc(p.deskripsi_default || '-')}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
   }
 
   (async function () {
@@ -474,176 +160,8 @@
       location.href = '/';
       return;
     }
-    me = member;
-    document.getElementById('admAvatar').textContent = getInitials(member);
-    await loadAll();
+    loadProduk();
   })();
-
-  async function loadAll() {
-    const [pRes, vRes] = await Promise.all([
-      window.sb.from('produk').select('*').order('created_at', { ascending: false }),
-      window.sb.from('produk_varian').select('*').order('created_at', { ascending: true })
-    ]);
-    allProducts = pRes.data || [];
-    allVariants = vRes.data || [];
-
-    const cats = Array.from(new Set(allProducts.map((p) => p.kategori).filter(Boolean))).sort();
-    const fKat = document.getElementById('fKategori');
-    const curKat = fKat.value;
-    fKat.innerHTML = '<option value="">Semua Kategori</option>' + cats.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
-    fKat.value = curKat;
-
-    renderList();
-  }
-
-  async function saveProduk(e) {
-    e.preventDefault();
-    if (isUploading) return showFeedback('err', 'Tunggu upload foto selesai dulu.');
-    const actor = me?.id_anggota || me?.username || null;
-    const editId = document.getElementById('editIdProduk').value.trim();
-    const idProduk = editId || genId('PRD');
-    const namaProduk = document.getElementById('pNama').value.trim();
-    if (!namaProduk) return showFeedback('err', 'Nama produk wajib diisi.');
-
-    const numOrNull = (id) => {
-      const v = document.getElementById(id).value.trim();
-      return v === '' ? null : Number(v);
-    };
-    const tags = document.getElementById('pTags').value
-      .split(',').map((t) => t.trim()).filter(Boolean);
-
-    const payload = {
-      id_produk: idProduk,
-      sku_utama: document.getElementById('pSku').value.trim() || `SKU-${idProduk}`,
-      nama_produk: namaProduk,
-      slug: slugify(namaProduk),
-      brand: document.getElementById('pBrand').value.trim() || null,
-      kategori: document.getElementById('pKategori').value.trim() || 'Umum',
-      subkategori: document.getElementById('pSubkategori').value.trim() || null,
-      deskripsi_singkat: document.getElementById('pDescSingkat').value.trim() || null,
-      deskripsi_default: document.getElementById('pDesc').value.trim() || null,
-      foto_gallery: photoUrls,
-      jual_ecer: document.getElementById('pJualEcer').checked,
-      harga_ecer_idr: Number(document.getElementById('pHargaEcer').value || 0),
-      harga_coret_idr: numOrNull('pHargaCoret'),
-      harga_modal_idr: Number(document.getElementById('pHargaModal').value || 0),
-      mata_uang_asal: document.getElementById('pMataUang').value || 'IDR',
-      harga_asal: Number(document.getElementById('pHargaAsal').value || 0),
-      stok_ecer: numOrNull('pStokEcer'),
-      track_stok: document.getElementById('pTrackStok').checked,
-      berat_gram: Number(document.getElementById('pBerat').value || 0),
-      panjang_cm: numOrNull('pPanjang'),
-      lebar_cm: numOrNull('pLebar'),
-      tinggi_cm: numOrNull('pTinggi'),
-      kondisi: document.getElementById('pKondisi').value || 'baru',
-      is_preorder: document.getElementById('pPreorder').checked,
-      estimasi_po_hari: numOrNull('pEstPo'),
-      tags,
-      status: document.getElementById('pStatus').value || 'aktif',
-      updated_by: actor,
-      updated_at: new Date().toISOString()
-    };
-    if (!editId) payload.created_by = actor;
-
-    const { error: pErr } = await window.sb.from('produk').upsert(payload, { onConflict: 'id_produk' });
-    if (pErr) return showFeedback('err', 'Gagal simpan produk: ' + pErr.message);
-
-    // Sinkronkan varian
-    const rows = Array.from(document.querySelectorAll('#varianBody tr'));
-    const varPayloads = rows
-      .map((tr, idx) => {
-        const namaVar = tr.querySelector('.v-nama').value.trim();
-        const ukuran = tr.querySelector('.v-ukuran').value.trim() || null;
-        const warna = tr.querySelector('.v-warna').value.trim() || null;
-        if (!namaVar && !ukuran && !warna) return null;
-        const beratRaw = tr.querySelector('.v-berat').value.trim();
-        const hargaRaw = tr.querySelector('.v-harga').value.trim();
-        const stokRaw = tr.querySelector('.v-stok').value.trim();
-        const idVarian = tr.dataset.idVarian || genId('VAR');
-        return {
-          id_varian: idVarian,
-          id_produk: idProduk,
-          sku_varian: tr.querySelector('.v-sku').value.trim() || `${payload.sku_utama}-V${idx + 1}`,
-          nama_varian: namaVar || [ukuran, warna].filter(Boolean).join(' / ') || `Varian ${idx + 1}`,
-          ukuran,
-          warna,
-          berat_gram: beratRaw === '' ? payload.berat_gram : Number(beratRaw),
-          harga_idr: hargaRaw === '' ? payload.harga_ecer_idr : Number(hargaRaw),
-          stok: stokRaw === '' ? null : Number(stokRaw),
-          is_default: idx === 0,
-          status: 'aktif',
-          updated_at: new Date().toISOString()
-        };
-      })
-      .filter(Boolean);
-
-    if (varPayloads.length) {
-      const { error: vErr } = await window.sb.from('produk_varian').upsert(varPayloads, { onConflict: 'id_varian' });
-      if (vErr) return showFeedback('err', 'Produk tersimpan, tapi varian gagal: ' + vErr.message);
-    }
-
-    closeForm();
-    showFeedback('ok', `Produk "${namaProduk}" berhasil disimpan.`);
-    await loadAll();
-  }
-
-  async function softNonaktif(idProduk) {
-    if (!confirm(`Nonaktifkan produk ${idProduk}?`)) return;
-    const { error } = await window.sb.from('produk')
-      .update({ status: 'non aktif', updated_by: me?.id_anggota || null, updated_at: new Date().toISOString() })
-      .eq('id_produk', idProduk);
-    if (error) return showFeedback('err', error.message);
-    await loadAll();
-  }
-
-  function renderList() {
-    const q = (document.getElementById('qSearch').value || '').toLowerCase().trim();
-    const kat = document.getElementById('fKategori').value;
-    const st = document.getElementById('fStatus').value;
-
-    const list = allProducts.filter((p) => {
-      if (kat && p.kategori !== kat) return false;
-      if (st && p.status !== st) return false;
-      if (!q) return true;
-      return [p.id_produk, p.sku_utama, p.nama_produk, p.brand, p.kategori, p.subkategori]
-        .some((x) => String(x || '').toLowerCase().includes(q));
-    });
-
-    const grid = document.getElementById('listGrid');
-    if (!list.length) {
-      grid.innerHTML = '<div class="card" style="color:var(--muted)">Belum ada produk master.</div>';
-      return;
-    }
-
-    grid.innerHTML = list.map((p) => {
-      const foto = Array.isArray(p.foto_gallery) && p.foto_gallery[0] ? p.foto_gallery[0] : '/logo-jastipin-tan.png';
-      const vCount = allVariants.filter((v) => v.id_produk === p.id_produk).length;
-      const isAktif = p.status === 'aktif';
-      return `
-        <article class="prod-card">
-          <img class="prod-img" src="${esc(foto)}" alt="${esc(p.nama_produk)}" onerror="this.src='/logo-jastipin-tan.png'">
-          <div class="prod-body">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-              <span class="pill ${isAktif ? 'pill-ok' : 'pill-off'}">${esc(p.status || 'aktif')}</span>
-              <span style="font-size:0.72rem;color:var(--muted)">${esc(p.sku_utama || p.id_produk)}</span>
-            </div>
-            <div style="font-weight:800;font-size:1rem">${esc(p.nama_produk)}</div>
-            <div style="font-size:0.78rem;color:var(--muted)">
-              ${esc(p.kategori || '-')}${p.brand ? ' • ' + esc(p.brand) : ''} • ${vCount} varian • ${Number(p.berat_gram || 0)}g
-            </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:8px;border-top:1px solid var(--border)">
-              <strong style="color:var(--brand)">${fmtRp(p.harga_ecer_idr)}</strong>
-              <div style="display:flex;gap:6px">
-                <button type="button" class="btn-ghost" style="padding:5px 10px;font-size:0.76rem" onclick='openForm(${JSON.stringify(p).replace(/'/g, "&#39;")})'>Edit</button>
-                ${isAktif ? `<button type="button" class="btn-danger" style="padding:5px 9px;font-size:0.76rem" onclick="softNonaktif('${esc(p.id_produk)}')">Nonaktif</button>` : ''}
-              </div>
-            </div>
-          </div>
-        </article>
-      `;
-    }).join('');
-    if (window.lucide) window.lucide.createIcons();
-  }
 </script>
 </body>
 </html>
