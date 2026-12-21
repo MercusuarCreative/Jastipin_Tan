@@ -7,229 +7,994 @@
 <link rel="icon" type="image/png" href="/logo-jastipin-tan.png?v=20261220">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/logo-jastipin-tan.png">
-<title>Kelola Event - Jastipin_Tan</title>
+<title>Anggota - Jastipin_Tan</title>
 <style>
-.container{max-width:1180px;margin:0 auto;padding:24px 16px 48px}
-@media(min-width:1024px){.container{padding:36px 24px 56px}}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;box-shadow:0 6px 24px rgba(74,50,43,.06)}
-.hero{
-  background:linear-gradient(135deg,var(--text) 0%,#63433A 65%,var(--brand) 160%);
-  color:#FDF5F3;border-radius:22px;padding:24px 22px;margin-bottom:22px;
-  display:flex;flex-direction:column;gap:14px;
-}
-@media(min-width:900px){.hero{flex-direction:row;align-items:center;justify-content:space-between;padding:30px 32px}}
-.hero-tag{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.16);font-size:.74rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;width:fit-content}
-.hero-actions{display:flex;flex-wrap:wrap;gap:10px}
-.hero-btn{display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border-radius:999px;background:#fff;color:#4A322B;font-weight:700;font-size:.86rem;border:none;cursor:pointer}
-.hero-btn-ghost{background:rgba(255,255,255,.14);color:#FDF5F3;border:1px solid rgba(255,255,255,.3)}
-.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.section-title{font-size:1.12rem;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px}
-.pill-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
-.chip{padding:6px 13px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:.8rem;font-weight:600;color:var(--muted);white-space:nowrap;cursor:pointer}
-.chip.active{background:var(--text);color:var(--bg);border-color:var(--text)}
-.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
-.field label{font-size:.8rem;color:var(--muted);font-weight:600}
-.input{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:12px;background:var(--bg);color:var(--text)}
-.input:focus{outline:none;border-color:var(--brand)}
-.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.73rem;font-weight:600;background:rgba(232,122,144,.16);color:var(--text)}
-.badge-aktif{background:#dcfce7;color:#166534}.badge-nonaktif{background:#fee2e2;color:#991b1b}
-.grid{display:grid;grid-template-columns:1fr;gap:14px}
-@media(min-width:1024px){.grid{grid-template-columns:repeat(3,1fr);gap:20px}}
-.cover{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:rgba(232,122,144,.16);margin-bottom:12px}
-.guide-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:16px}
-@media(min-width:900px){.guide-grid{grid-template-columns:repeat(3,1fr)}}
-
-.auth-wrap{max-width:440px;margin:42px auto 48px;padding:0 16px}
-.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(232,122,144,.16);padding:5px;border-radius:14px;margin-bottom:18px}
-.auth-tab{padding:9px 12px;border:none;border-radius:10px;background:none;color:var(--muted);font-weight:700;cursor:pointer}
-.auth-tab.active{background:var(--surface);color:var(--text);box-shadow:0 4px 12px rgba(0,0,0,.08)}
-.auth-row-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;font-size:.84rem;color:var(--muted)}
-.auth-check{display:inline-flex;align-items:center;gap:8px;cursor:pointer;color:var(--text);font-weight:500}
-.auth-check input{accent-color:var(--brand);width:16px;height:16px}
-
-.admin-shell{max-width:1240px;margin:18px auto 0;padding:0 16px 48px;display:block}
-@media(min-width:1024px){
-  .admin-shell{display:grid;grid-template-columns:255px 1fr;gap:22px;align-items:start;padding:0 24px 56px}
-}
-.admin-sidebar{display:none}
-@media(min-width:1024px){
-  .admin-sidebar{
-    display:flex;flex-direction:column;gap:4px;
-    background:var(--surface);border:1px solid var(--border);border-radius:20px;
-    padding:16px 12px;box-shadow:0 10px 30px rgba(74,50,43,.06);
-    position:sticky;top:92px;
+  html, body {
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
   }
-}
-.admin-mobile-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px}
-@media(min-width:1024px){.admin-mobile-tabs{display:none}}
-.side-group{font-size:.68rem;font-weight:800;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;padding:10px 12px 4px}
-.side-btn{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:10px 12px;border-radius:12px;border:none;background:none;
-  color:var(--muted);text-align:left;cursor:pointer;font-size:.88rem;font-weight:600;
-}
-.side-btn-left{display:flex;align-items:center;gap:10px}
-.side-btn.active,.side-btn:hover{background:var(--text);color:var(--bg)}
-.admin-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
-.event-cards{display:grid;grid-template-columns:1fr;gap:14px}
-@media(min-width:900px){.event-cards{grid-template-columns:repeat(2,1fr)}}
-.event-meta{margin-top:10px;border-top:1px solid var(--border);padding-top:10px;font-size:.85rem}
-.event-meta-row{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
-.event-meta-row span:first-child{color:var(--muted)}
-.event-meta-row span:last-child{font-weight:700}
-.kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:18px}
-.kpi-val{font-size:1.35rem;font-weight:800;margin-top:6px}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:.86rem}
-th,td{padding:11px 14px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
-th{background:var(--bg);color:var(--muted);font-weight:600}
-.msg{padding:10px 14px;border-radius:12px;font-size:.85rem;margin-bottom:12px;display:none}
-.msg.show{display:block}.msg-err{background:#fef2f2;color:var(--danger);border:1px solid #fecaca}.msg-ok{background:#f0fdf4;color:var(--ok);border:1px solid #bbf7d0}
 
-.admin-mobile-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
-@media(min-width:1024px){.admin-mobile-grid{display:none}}
-.admin-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 4px;border-radius:11px;background:var(--surface);border:1px solid var(--border);font-size:.66rem;font-weight:700;color:var(--muted);text-align:center;line-height:1.15}
-.admin-tile.active,.admin-tile:hover{background:var(--text);color:var(--bg);border-color:var(--text)}
-.admin-modal-backdrop{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.52);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px}
-.admin-modal{width:100%;max-width:620px;max-height:92vh;overflow-y:auto;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:22px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.3)}
-.form-grid-2{display:grid;grid-template-columns:1fr;gap:12px}
-@media(min-width:640px){.form-grid-2{grid-template-columns:1fr 1fr}}
-.check-box-inline{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid var(--border);border-radius:12px;background:var(--bg);font-weight:700;font-size:.88rem;cursor:pointer}
-.dash-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:18px}
-@media(min-width:900px){.dash-grid{grid-template-columns:repeat(4,1fr)}}
-.dash-nav-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-@media(min-width:768px){.dash-nav-grid{grid-template-columns:repeat(3,1fr)}}
-.dash-card-link{display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:18px;background:var(--surface);border:1px solid var(--border);transition:transform .15s ease,border-color .15s ease}
-.dash-card-link:hover{transform:translateY(-2px);border-color:var(--brand)}
-</style></style>
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 6px 24px rgba(74, 50, 43, 0.06);
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .field label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--text);
+    box-sizing: border-box;
+  }
+
+  .input:focus {
+    outline: none;
+    border-color: var(--brand);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.73rem;
+    font-weight: 600;
+    background: rgba(232, 122, 144, 0.16);
+    color: var(--text);
+  }
+
+  .badge-aktif {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  .badge-nonaktif {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+
+  .badge-menunggu {
+    background: #fef9c3;
+    color: #854d0e;
+  }
+
+  .admin-shell {
+    width: 100%;
+    max-width: none;
+    margin: 18px 0 0;
+    padding: 0 16px 48px;
+    display: block;
+    box-sizing: border-box;
+  }
+
+  @media (min-width: 1024px) {
+    .admin-shell {
+      display: grid;
+      grid-template-columns: 255px minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+      padding: 0 28px 56px;
+    }
+  }
+
+  .admin-sidebar {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .admin-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px 12px;
+      box-shadow: 0 10px 30px rgba(74, 50, 43, 0.06);
+      position: sticky;
+      top: 92px;
+    }
+  }
+
+  .side-group {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-transform: uppercase;
+    padding: 10px 12px 4px;
+  }
+
+  .side-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: none;
+    background: none;
+    color: var(--muted);
+    text-align: left;
+    cursor: pointer;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .side-btn-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .side-btn.active,
+  .side-btn:hover {
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  .admin-main {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .admin-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .admin-mobile-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  @media (min-width: 1024px) {
+    .admin-mobile-grid {
+      display: none;
+    }
+  }
+
+  .admin-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 7px 4px;
+    border-radius: 11px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 0.66rem;
+    font-weight: 700;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.15;
+    text-decoration: none;
+  }
+
+  .admin-tile.active,
+  .admin-tile:hover {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+
+  .toolbar {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  @media (min-width: 768px) {
+    .toolbar {
+      grid-template-columns: 1.4fr 1fr 1fr;
+    }
+  }
+
+  .search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .search-wrap .input {
+    padding-right: 34px;
+  }
+
+  .clear-x {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    border-radius: 999px;
+  }
+
+  .clear-x:hover {
+    color: var(--text);
+    background: rgba(74, 50, 43, 0.08);
+  }
+
+  .dd {
+    position: relative;
+  }
+
+  .dd-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .dd-menu {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 6px);
+    z-index: 60;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.16);
+    padding: 8px;
+  }
+
+  .dd-list {
+    max-height: 210px;
+    overflow-y: auto;
+    margin-top: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .dd-opt {
+    width: 100%;
+    text-align: left;
+    padding: 8px 10px;
+    border: none;
+    border-radius: 10px;
+    background: none;
+    color: var(--text);
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+
+  .dd-opt:hover,
+  .dd-opt.active {
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  .member-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  @media (min-width: 700px) {
+    .member-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .member-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .member-card {
+    cursor: pointer;
+    transition: transform 0.14s ease, border-color 0.14s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .member-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--brand);
+  }
+
+  .member-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .member-meta {
+    font-size: 0.83rem;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .member-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+    margin-top: auto;
+  }
+
+  .icon-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .icon-action:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+  }
+
+  .icon-action.danger:hover {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  .admin-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0, 0, 0, 0.52);
+    backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .admin-modal {
+    width: 100%;
+    max-width: 600px;
+    max-height: 92vh;
+    overflow-y: auto;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 22px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+  }
+
+  .form-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  @media (min-width: 600px) {
+    .form-grid-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.88rem;
+  }
+
+  .detail-row span:first-child {
+    color: var(--muted);
+  }
+
+  .detail-row span:last-child {
+    font-weight: 700;
+    text-align: right;
+  }
+</style>
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/rbac.js"></script>
 <script src="/statusbar.js"></script>
 </head>
 <body>
-<script>renderStatusBar({mode:'admin',activeTab:'admin'});</script>
+<script>renderStatusBar({ mode: 'admin', activeTab: 'admin' });</script>
+
 <div class="admin-shell">
   <aside class="admin-sidebar">
     <div style="display:flex;align-items:center;gap:10px;padding:6px 8px 12px;border-bottom:1px solid var(--border)">
       <span class="avatar-circle" id="admAvatar">JT</span>
-      <div style="font-weight:800;font-size:.92rem" data-store-name>Jastipin_Tan</div>
+      <div style="font-weight:800;font-size:0.92rem" data-store-name>Jastipin_Tan</div>
     </div>
     <div class="side-group">Kelola Admin</div>
-    <a href="/admin_dashboard.html" class="side-btn "><span class="side-btn-left"><i data-lucide="layout-dashboard" size="16"></i>Dashboard</span></a><a href="/admin_event.html" class="side-btn active"><span class="side-btn-left"><i data-lucide="calendar" size="16"></i>Event</span></a><a href="/admin_katalog.html" class="side-btn "><span class="side-btn-left"><i data-lucide="package" size="16"></i>Katalog</span></a><a href="/admin_keuangan.html" class="side-btn "><span class="side-btn-left"><i data-lucide="receipt" size="16"></i>Keuangan</span></a><a href="/admin_anggota.html" class="side-btn "><span class="side-btn-left"><i data-lucide="users" size="16"></i>Anggota</span></a><a href="/admin_role.html" class="side-btn "><span class="side-btn-left"><i data-lucide="key-round" size="16"></i>Role</span></a><a href="/admin_profil_toko.html" class="side-btn "><span class="side-btn-left"><i data-lucide="store" size="16"></i>Profil Toko</span></a><a href="/admin_pengaturan.html" class="side-btn "><span class="side-btn-left"><i data-lucide="settings" size="16"></i>Pengaturan</span></a>
-    <button type="button" class="side-btn" onclick="logoutMember()" style="color:var(--danger);margin-top:8px"><span class="side-btn-left"><i data-lucide="log-out" size="16"></i>Keluar</span></button>
+    <a href="/admin_dashboard.html" class="side-btn"><span class="side-btn-left"><i data-lucide="layout-dashboard" size="16"></i>Dashboard</span></a>
+    <a href="/admin_event.html" class="side-btn"><span class="side-btn-left"><i data-lucide="calendar" size="16"></i>Event</span></a>
+    <a href="/admin_katalog.html" class="side-btn"><span class="side-btn-left"><i data-lucide="package" size="16"></i>Katalog</span></a>
+    <a href="/admin_keuangan.html" class="side-btn"><span class="side-btn-left"><i data-lucide="receipt" size="16"></i>Keuangan</span></a>
+    <a href="/admin_anggota.html" class="side-btn active"><span class="side-btn-left"><i data-lucide="users" size="16"></i>Anggota</span></a>
+    <a href="/admin_role.html" class="side-btn" data-rbac="owner"><span class="side-btn-left"><i data-lucide="key-round" size="16"></i>Role</span></a>
+    <a href="/admin_profil_toko.html" class="side-btn"><span class="side-btn-left"><i data-lucide="store" size="16"></i>Profil Toko</span></a>
+    <a href="/admin_pengaturan.html" class="side-btn"><span class="side-btn-left"><i data-lucide="settings" size="16"></i>Pengaturan</span></a>
+    <button type="button" class="side-btn" onclick="logoutMember()" style="color:var(--danger);margin-top:8px">
+      <span class="side-btn-left"><i data-lucide="log-out" size="16"></i>Keluar</span>
+    </button>
   </aside>
-  <main class="admin-main">
-    <div class="admin-mobile-grid"><a href="admin_dashboard.html" class="admin-tile"><i data-lucide="layout-dashboard" size="15"></i><span>Dashboard</span></a><a href="admin_event.html" class="admin-tile active"><i data-lucide="calendar" size="15"></i><span>Event</span></a><a href="admin_katalog.html" class="admin-tile"><i data-lucide="package" size="15"></i><span>Katalog</span></a><a href="admin_keuangan.html" class="admin-tile"><i data-lucide="receipt" size="15"></i><span>Keuangan</span></a><a href="admin_anggota.html" class="admin-tile"><i data-lucide="users" size="15"></i><span>Anggota</span></a><a href="admin_role.html" class="admin-tile"><i data-lucide="key-round" size="15"></i><span>Role</span></a><a href="admin_profil_toko.html" class="admin-tile"><i data-lucide="store" size="15"></i><span>Profil Toko</span></a><a href="admin_pengaturan.html" class="admin-tile"><i data-lucide="settings" size="15"></i><span>Pengaturan</span></a><a href="/" class="admin-tile"><i data-lucide="home" size="15"></i><span>Beranda</span></a></div>
-    <div class="admin-head">
-      <h1 style="font-size:1.35rem;font-weight:800">Kelola Event</h1>
-    </div>
-    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px">
-      <div class="pill-row" style="margin-bottom:0">
-        <button type="button" class="chip active" onclick="filterEv('semua',this)">Semua</button>
-        <button type="button" class="chip" onclick="filterEv('aktif',this)">Berlangsung</button>
-        <button type="button" class="chip" onclick="filterEv('draft',this)">Akan Datang</button>
-        <button type="button" class="chip" onclick="filterEv('selesai',this)">Kadaluarsa</button>
-      </div>
-      <button type="button" class="portal-btn" onclick="openEventModal()"><i data-lucide="plus" size="16"></i>Event</button>
-    </div>
-    <div id="eventCards" class="event-cards">Memuat...</div>
 
-    <div id="eventModal" class="admin-modal-backdrop hidden" onclick="if(event.target===this)closeEventModal()">
-      <div class="admin-modal">
-        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px">
-          <div>
-            <h2 style="font-size:1.25rem;font-weight:800">Buat Event Baru</h2>
-            <p style="font-size:.85rem;color:var(--muted)">Isi jadwal &amp; kesiapan barang event</p>
-          </div>
-          <button type="button" class="icon-btn" onclick="closeEventModal()" aria-label="Tutup"><i data-lucide="x" size="18"></i></button>
-        </div>
-        <form id="fEventModal" onsubmit="saveEvent(event)">
-          <div class="form-grid-2">
-            <div class="field"><label>Nama Event *</label><input type="text" id="evNama" class="input" placeholder="Contoh: Jastip Bali Des 2026" required></div>
-            <div class="field"><label>Lokasi *</label><input type="text" id="evLokasi" class="input" placeholder="Contoh: Surabaya / Denpasar" required></div>
-          </div>
-          <div class="card" style="padding:14px;margin-bottom:12px;background:var(--bg)">
-            <div class="form-grid-2" style="margin-bottom:0">
-              <div class="field" style="margin-bottom:0"><label>Mulai *</label><input type="date" id="evMulai" class="input" required></div>
-              <div class="field" style="margin-bottom:0"><label>Selesai *</label><input type="date" id="evSelesai" class="input" required></div>
-            </div>
-          </div>
-          <div class="card" style="padding:14px;margin-bottom:12px;background:var(--bg)">
-            <div class="form-grid-2" style="align-items:end;margin-bottom:0">
-              <div class="field" style="margin-bottom:0"><label>Close PO *</label><input type="datetime-local" id="evClosePo" class="input" required></div>
-              <div style="display:flex;gap:8px;align-items:center">
-                <label class="check-box-inline"><input type="checkbox" id="evReadyCheck" onchange="toggleReadyDate()"><span>Ready</span></label>
-                <div class="field" style="margin-bottom:0;flex:1"><label>Tanggal Ready</label><input type="date" id="evReadyTgl" class="input" disabled></div>
-              </div>
-            </div>
-          </div>
-          <div class="field"><label>Deskripsi</label><input type="text" id="evDesk" class="input" placeholder="Catatan jadwal keberangkatan / ketentuan PO"></div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px">
-            <button type="button" class="btn" style="padding:10px 18px" onclick="closeEventModal()">Batal</button>
-            <button type="submit" class="portal-btn" style="padding:10px 20px">Simpan Event</button>
-          </div>
-        </form>
+  <main class="admin-main">
+    <div class="admin-mobile-grid">
+      <a href="/admin_dashboard.html" class="admin-tile"><i data-lucide="layout-dashboard" size="15"></i><span>Dashboard</span></a>
+      <a href="/admin_event.html" class="admin-tile"><i data-lucide="calendar" size="15"></i><span>Event</span></a>
+      <a href="/admin_katalog.html" class="admin-tile"><i data-lucide="package" size="15"></i><span>Katalog</span></a>
+      <a href="/admin_keuangan.html" class="admin-tile"><i data-lucide="receipt" size="15"></i><span>Keuangan</span></a>
+      <a href="/admin_anggota.html" class="admin-tile active"><i data-lucide="users" size="15"></i><span>Anggota</span></a>
+      <a href="/admin_role.html" class="admin-tile" data-rbac="owner"><i data-lucide="key-round" size="15"></i><span>Role</span></a>
+      <a href="/admin_profil_toko.html" class="admin-tile"><i data-lucide="store" size="15"></i><span>Profil Toko</span></a>
+      <a href="/admin_pengaturan.html" class="admin-tile"><i data-lucide="settings" size="15"></i><span>Pengaturan</span></a>
+      <a href="/" class="admin-tile"><i data-lucide="home" size="15"></i><span>Beranda</span></a>
+    </div>
+
+    <div class="admin-head">
+      <h1 style="font-size:1.35rem;font-weight:800;margin:0">Anggota</h1>
+      <button type="button" class="portal-btn" onclick="openAnggotaModal()"><i data-lucide="plus" size="16"></i>Anggota</button>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-wrap">
+        <input type="text" id="qSearch" class="input" placeholder="Cari ID, nama, username, HP, email..." oninput="toggleClear('qSearch','clrSearch');renderAnggota()">
+        <button type="button" id="clrSearch" class="clear-x hidden" onclick="clearField('qSearch','clrSearch')" aria-label="Hapus pencarian"><i data-lucide="x" size="15"></i></button>
       </div>
+
+      <div class="dd" id="ddStatus">
+        <button type="button" class="dd-btn" onclick="toggleDd('statusMenu')">
+          <span id="statusLabel">Status: Semua</span>
+          <i data-lucide="chevron-down" size="16"></i>
+        </button>
+        <div id="statusMenu" class="dd-menu hidden">
+          <div class="search-wrap">
+            <input type="text" id="statusFilterSearch" class="input" placeholder="Cari status..." oninput="toggleClear('statusFilterSearch','clrStatusFilter');renderStatusOptions()">
+            <button type="button" id="clrStatusFilter" class="clear-x hidden" onclick="clearFilterSearch('status')" aria-label="Hapus filter status"><i data-lucide="x" size="14"></i></button>
+          </div>
+          <div id="statusOptions" class="dd-list"></div>
+        </div>
+      </div>
+
+      <div class="dd" id="ddRole">
+        <button type="button" class="dd-btn" onclick="toggleDd('roleMenu')">
+          <span id="roleLabel">Role: Semua</span>
+          <i data-lucide="chevron-down" size="16"></i>
+        </button>
+        <div id="roleMenu" class="dd-menu hidden">
+          <div class="search-wrap">
+            <input type="text" id="roleFilterSearch" class="input" placeholder="Cari role..." oninput="toggleClear('roleFilterSearch','clrRoleFilter');renderRoleOptions()">
+            <button type="button" id="clrRoleFilter" class="clear-x hidden" onclick="clearFilterSearch('role')" aria-label="Hapus filter role"><i data-lucide="x" size="14"></i></button>
+          </div>
+          <div id="roleOptions" class="dd-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="memberCards" class="member-grid">
+      <div class="card" style="color:var(--muted)">Memuat...</div>
     </div>
   </main>
 </div>
+
+<div id="anggotaModal" class="admin-modal-backdrop hidden" onclick="if (event.target === this) closeAnggotaModal();">
+  <div class="admin-modal">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <h2 id="anggotaModalTitle" style="font-size:1.2rem;font-weight:800;margin:0">Tambah Anggota</h2>
+      <button type="button" class="icon-action" onclick="closeAnggotaModal()" aria-label="Tutup"><i data-lucide="x" size="16"></i></button>
+    </div>
+    <form id="fAnggota" onsubmit="saveAnggota(event)">
+      <input type="hidden" id="editMode" value="0">
+      <div class="form-grid-2">
+        <div class="field"><label>ID Anggota *</label><input type="text" id="fId" class="input" readonly required></div>
+        <div class="field"><label>Status Akun *</label>
+          <select id="fStatus" class="input">
+            <option value="aktif">aktif</option>
+            <option value="non aktif">non aktif</option>
+            <option value="menunggu">menunggu</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div class="field"><label>Nama Anggota *</label><input type="text" id="fNama" class="input" required></div>
+        <div class="field"><label>Username *</label><input type="text" id="fUser" class="input" required></div>
+      </div>
+      <div class="form-grid-2">
+        <div class="field"><label>No. HP / WA *</label><input type="tel" id="fHp" class="input" required></div>
+        <div class="field"><label>Email *</label><input type="email" id="fEmail" class="input" required></div>
+      </div>
+      <div class="form-grid-2">
+        <div class="field"><label>Role *</label><select id="fRole" class="input" required></select></div>
+        <div class="field"><label>Tanggal Join</label><input type="date" id="fJoin" class="input"></div>
+      </div>
+      <div class="form-grid-2">
+        <div class="field"><label>Jenis Kelamin</label>
+          <select id="fJk" class="input">
+            <option value="">-</option>
+            <option value="L">L</option>
+            <option value="P">P</option>
+          </select>
+        </div>
+        <div class="field"><label>Tanggal Lahir</label><input type="date" id="fLahir" class="input"></div>
+      </div>
+      <div class="field"><label>Alamat</label><input type="text" id="fAlamat" class="input" placeholder="Alamat lengkap"></div>
+      <div class="field"><label>Password <span id="passHint" style="font-weight:400">(wajib untuk anggota baru)</span></label><input type="password" id="fPass" class="input" minlength="4"></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px">
+        <button type="button" class="btn" style="padding:10px 18px" onclick="closeAnggotaModal()">Batal</button>
+        <button type="submit" class="portal-btn" style="padding:10px 20px">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="detailModal" class="admin-modal-backdrop hidden" onclick="if (event.target === this) closeDetailModal();">
+  <div class="admin-modal">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">
+      <h2 style="font-size:1.15rem;font-weight:800;margin:0">Detail Anggota</h2>
+      <div style="display:flex;align-items:center;gap:6px">
+        <button type="button" class="icon-action" title="Edit" onclick="closeDetailModal();editAnggota(currentDetailId)"><i data-lucide="pencil" size="15"></i></button>
+        <button type="button" class="icon-action" title="Print" onclick="printAnggota(currentDetailId)"><i data-lucide="printer" size="15"></i></button>
+        <button type="button" class="icon-action danger" title="Nonaktifkan" onclick="closeDetailModal();nonaktifkanAnggota(currentDetailId)"><i data-lucide="user-x" size="15"></i></button>
+        <button type="button" class="icon-action" onclick="closeDetailModal()" aria-label="Tutup"><i data-lucide="x" size="16"></i></button>
+      </div>
+    </div>
+    <div id="detailBody"></div>
+  </div>
+</div>
+
 <script>
-let me=null;
-(async function(){
-  lucide.createIcons();
-  await loadStoreProfile();
-  const member=getMemberSession();
-  if(!member||!window.RBAC.isAdminRole(member.role)){location.href='/';return;}
-  me=member;
-  admAvatar.textContent=getInitials(member);
-  if(window.initAdminPage)await window.initAdminPage();
-})();
-let allEv=[],curFilter='semua';
-    window.initAdminPage=async function(){
-      const{data}=await window.sb.from('event').select('*').order('created_at',{ascending:false});
-      allEv=data||[];renderEv();
+  let me = null;
+  let allAnggota = [];
+  let rolesMap = {};
+  let rolesList = [];
+  let selectedStatus = 'semua';
+  let selectedRole = 'semua';
+  let currentDetailId = null;
+
+  function escapeHtml(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function toTitleCase(str) {
+    return String(str || '').trim().toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+  }
+
+  function toUpperSafe(str) {
+    return String(str || '').trim().toUpperCase();
+  }
+
+  function toLowerSafe(str) {
+    return String(str || '').trim().toLowerCase();
+  }
+
+  function normalizeStatus(st) {
+    const clean = String(st || 'aktif').trim().toLowerCase().replace(/\s+/g, ' ');
+    if (clean === 'nonaktif' || clean === 'non aktif') return 'non aktif';
+    if (clean === 'menunggu') return 'menunggu';
+    return 'aktif';
+  }
+
+  function statusBadgeClass(st) {
+    const s = normalizeStatus(st);
+    if (s === 'aktif') return 'badge-aktif';
+    if (s === 'non aktif') return 'badge-nonaktif';
+    return 'badge-menunggu';
+  }
+
+  (async function () {
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      window.lucide.createIcons();
+    }
+    await loadStoreProfile();
+
+    const member = getMemberSession();
+    if (!member || !window.RBAC || !window.RBAC.isAdminRole(member.role)) {
+      location.href = '/';
+      return;
+    }
+
+    me = member;
+    if (window.RBAC.applyRbacVisibility) {
+      window.RBAC.applyRbacVisibility(member.role);
+    }
+
+    document.getElementById('admAvatar').textContent = getInitials(member);
+    await loadRoles();
+    await loadAnggota();
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.dd')) {
+        document.querySelectorAll('.dd-menu').forEach((m) => m.classList.add('hidden'));
+      }
+    });
+  })();
+
+  function getStorePrefix() {
+    const raw = (window.__storeName || 'Jastipin_Tan').trim().replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+    return raw || 'Jastipin_Tan';
+  }
+
+  function nextAnggotaId() {
+    const prefix = getStorePrefix() + '-';
+    let maxNum = 0;
+    allAnggota.forEach((a) => {
+      const s = String(a.id_anggota || '');
+      if (s.startsWith(prefix)) {
+        const n = parseInt(s.slice(prefix.length), 10);
+        if (!Number.isNaN(n) && n > maxNum) maxNum = n;
+      }
+    });
+    return prefix + String(maxNum + 1).padStart(4, '0');
+  }
+
+  async function loadRoles() {
+    const { data } = await window.sb.from('role').select('*').order('id_role');
+    rolesList = data || [];
+    rolesMap = {};
+    const sel = document.getElementById('fRole');
+    sel.innerHTML = '';
+
+    const entries = rolesList.length
+      ? rolesList.map((r) => [String(r.id_role), `${r.id_role} - ${r.nama_role || r.id_role}`])
+      : [
+          ['0', '0 - super_admin'],
+          ['1', '1 - owner'],
+          ['2', '2 - admin'],
+          ['3', '3 - reseller'],
+          ['4', '4 - member']
+        ];
+
+    entries.forEach(([id, label]) => {
+      rolesMap[id] = label;
+      const opt = document.createElement('option');
+      opt.value = id;
+      opt.textContent = label;
+      sel.appendChild(opt);
+    });
+
+    renderStatusOptions();
+    renderRoleOptions();
+  }
+
+  async function loadAnggota() {
+    const { data } = await window.sb.from('anggota').select('*').order('created_at', { ascending: false });
+    allAnggota = data || [];
+    renderAnggota();
+  }
+
+  function formatRoleLabel(role) {
+    const key = String(role ?? '');
+    return rolesMap[key] || (key || '-');
+  }
+
+  function toggleClear(inputId, btnId) {
+    const v = document.getElementById(inputId).value.trim();
+    document.getElementById(btnId).classList.toggle('hidden', !v);
+  }
+
+  function clearField(inputId, btnId) {
+    document.getElementById(inputId).value = '';
+    document.getElementById(btnId).classList.add('hidden');
+    renderAnggota();
+  }
+
+  function toggleDd(menuId) {
+    const m = document.getElementById(menuId);
+    const willOpen = m.classList.contains('hidden');
+    document.querySelectorAll('.dd-menu').forEach((x) => x.classList.add('hidden'));
+    if (willOpen) {
+      m.classList.remove('hidden');
+      if (window.lucide) window.lucide.createIcons();
+    }
+  }
+
+  function clearFilterSearch(type) {
+    if (type === 'status') {
+      statusFilterSearch.value = '';
+      clrStatusFilter.classList.add('hidden');
+      selectedStatus = 'semua';
+      statusLabel.textContent = 'Status: Semua';
+      renderStatusOptions();
+    } else {
+      roleFilterSearch.value = '';
+      clrRoleFilter.classList.add('hidden');
+      selectedRole = 'semua';
+      roleLabel.textContent = 'Role: Semua';
+      renderRoleOptions();
+    }
+    renderAnggota();
+  }
+
+  function renderStatusOptions() {
+    const q = (statusFilterSearch.value || '').toLowerCase().trim();
+    const opts = [
+      { v: 'semua', l: 'Semua' },
+      { v: 'aktif', l: 'aktif' },
+      { v: 'non aktif', l: 'non aktif' },
+      { v: 'menunggu', l: 'menunggu' }
+    ].filter((o) => o.l.toLowerCase().includes(q));
+
+    statusOptions.innerHTML = opts
+      .map((o) => `<button type="button" class="dd-opt ${selectedStatus === o.v ? 'active' : ''}" onclick="pickStatus('${o.v}','${o.l}')">${escapeHtml(o.l)}</button>`)
+      .join('');
+  }
+
+  function pickStatus(v, l) {
+    selectedStatus = v;
+    statusLabel.textContent = 'Status: ' + l;
+    statusMenu.classList.add('hidden');
+    renderStatusOptions();
+    renderAnggota();
+  }
+
+  function renderRoleOptions() {
+    const q = (roleFilterSearch.value || '').toLowerCase().trim();
+    const opts = [
+      { v: 'semua', l: 'Semua' },
+      ...Object.entries(rolesMap).map(([v, l]) => ({ v, l }))
+    ].filter((o) => o.l.toLowerCase().includes(q));
+
+    roleOptions.innerHTML = opts
+      .map((o) => `<button type="button" class="dd-opt ${selectedRole === o.v ? 'active' : ''}" onclick="pickRole('${o.v}','${o.l}')">${escapeHtml(o.l)}</button>`)
+      .join('');
+  }
+
+  function pickRole(v, l) {
+    selectedRole = v;
+    roleLabel.textContent = 'Role: ' + l;
+    roleMenu.classList.add('hidden');
+    renderRoleOptions();
+    renderAnggota();
+  }
+
+  function renderAnggota() {
+    const q = (qSearch.value || '').toLowerCase().trim();
+    const rows = allAnggota.filter((a) => {
+      const st = normalizeStatus(a.status_akun);
+      if (selectedStatus !== 'semua' && st !== selectedStatus) return false;
+      if (selectedRole !== 'semua' && String(a.role || '') !== selectedRole) return false;
+      if (!q) return true;
+      return [a.id_anggota, a.nama_anggota, a.username, a.hp, a.email, formatRoleLabel(a.role)]
+        .some((x) => String(x || '').toLowerCase().includes(q));
+    });
+
+    if (!rows.length) {
+      memberCards.innerHTML = '<div class="card" style="color:var(--muted)">Tidak ada data anggota yang cocok.</div>';
+      return;
+    }
+
+    memberCards.innerHTML = rows.map((a) => {
+      const st = normalizeStatus(a.status_akun);
+      return `
+        <article class="card member-card" onclick="openDetail('${escapeHtml(a.id_anggota)}')">
+          <div class="member-top">
+            <div>
+              <div style="font-size:0.76rem;font-weight:700;color:var(--muted)">${escapeHtml(a.id_anggota)}</div>
+              <h3 style="font-size:1.02rem;font-weight:800;margin:0">${escapeHtml(a.nama_anggota || '-')}</h3>
+            </div>
+            <span class="badge ${statusBadgeClass(st)}">${escapeHtml(st)}</span>
+          </div>
+          <div class="member-meta">
+            <span>Role: <strong>${escapeHtml(formatRoleLabel(a.role))}</strong></span>
+            <span>HP: ${escapeHtml(a.hp || '-')}</span>
+            <span>Email: ${escapeHtml(a.email || '-')}</span>
+          </div>
+          <div class="member-actions">
+            <span style="font-size:0.75rem;color:var(--muted)">@${escapeHtml(a.username || '-')}</span>
+            <span style="font-size:0.74rem;color:var(--muted)">Klik untuk detail</span>
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  function openAnggotaModal() {
+    editMode.value = '0';
+    anggotaModalTitle.textContent = 'Tambah Anggota';
+    passHint.textContent = '(wajib untuk anggota baru)';
+    fAnggota.reset();
+    fId.readOnly = true;
+    fId.value = toUpperSafe(nextAnggotaId());
+    fStatus.value = 'aktif';
+    fJoin.value = new Date().toISOString().slice(0, 10);
+    fPass.required = true;
+    anggotaModal.classList.remove('hidden');
+    if (window.lucide) window.lucide.createIcons();
+  }
+
+  function editAnggota(id) {
+    const a = allAnggota.find((x) => String(x.id_anggota) === String(id));
+    if (!a) return;
+    editMode.value = '1';
+    anggotaModalTitle.textContent = 'Edit Anggota';
+    passHint.textContent = '(kosongkan jika tidak diubah)';
+    fId.readOnly = true;
+    fId.value = a.id_anggota;
+    fNama.value = toTitleCase(a.nama_anggota || '');
+    fUser.value = a.username || '';
+    fHp.value = a.hp || '';
+    fEmail.value = a.email || '';
+    fRole.value = String(a.role ?? '');
+    fStatus.value = normalizeStatus(a.status_akun);
+    fJoin.value = (a.tanggal_join || '').slice(0, 10);
+    fJk.value = a.jeniskelamin || '';
+    fLahir.value = (a.tanggal_lahir || '').slice(0, 10);
+    fAlamat.value = a.alamat || '';
+    fPass.value = '';
+    fPass.required = false;
+    anggotaModal.classList.remove('hidden');
+    if (window.lucide) window.lucide.createIcons();
+  }
+
+  function closeAnggotaModal() {
+    anggotaModal.classList.add('hidden');
+  }
+
+  async function saveAnggota(e) {
+    e.preventDefault();
+    const isEdit = editMode.value === '1';
+    const payload = {
+      id_anggota: toUpperSafe(fId.value),
+      nama_anggota: toTitleCase(fNama.value),
+      alamat: fAlamat.value.trim() || null,
+      hp: fHp.value.trim() || null,
+      email: toLowerSafe(fEmail.value) || null,
+      jeniskelamin: fJk.value || null,
+      tanggal_lahir: fLahir.value || null,
+      status_akun: normalizeStatus(fStatus.value),
+      tanggal_join: fJoin.value || new Date().toISOString().slice(0, 10),
+      role: String(fRole.value || '').trim(),
+      username: fUser.value.trim() || null,
+      updated_by: me?.id_anggota || null,
+      updated_at: new Date().toISOString()
     };
-    function openEventModal(){eventModal.classList.remove('hidden');lucide.createIcons();}
-    function closeEventModal(){eventModal.classList.add('hidden');}
-    function toggleReadyDate(){evReadyTgl.disabled=!evReadyCheck.checked;if(!evReadyCheck.checked)evReadyTgl.value='';}
-    function filterEv(f,btn){curFilter=f;document.querySelectorAll('.pill-row .chip').forEach(c=>c.classList.remove('active'));btn.classList.add('active');renderEv();}
-    function renderEv(){
-      const rows=curFilter==='semua'?allEv:allEv.filter(x=>x.status===curFilter);
-      if(!rows.length){eventCards.innerHTML='<div class="card" style="color:var(--muted)">Belum ada event.</div>';return;}
-      eventCards.innerHTML=rows.map(x=>`<article class="card">
-        <div style="display:flex;justify-content:space-between;align-items:start;gap:8px">
-          <div><h3 style="font-size:1.05rem;font-weight:800">${x.nama_event}</h3><div style="font-size:.78rem;color:var(--muted)">Klik kartu untuk kelola barang</div></div>
-          <span class="badge ${x.status==='aktif'?'badge-aktif':'badge-nonaktif'}">${x.status}</span>
-        </div>
-        <div class="event-meta">
-          <div class="event-meta-row"><span>Periode</span><span>${x.deskripsi||'-'}</span></div>
-          <div class="event-meta-row"><span>Lokasi</span><span>${x.cover_url||'-'}</span></div>
-          <div class="event-meta-row"><span>Tipe</span><span>${evReadyCheck?.checked?'Ready':'PO / Titipan'}</span></div>
-        </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
-          <span style="font-size:.82rem;font-weight:700">0 barang</span>
-          <button type="button" class="btn" onclick="toggleEv('${x.id_event}','${x.status==='aktif'?'selesai':'aktif'}')">${x.status==='aktif'?'Tutup':'Aktifkan'}</button>
-        </div>
-      </article>`).join('');
+
+    if (!isEdit) payload.created_by = me?.id_anggota || null;
+    if (fPass.value.trim()) payload.password = fPass.value;
+
+    let res;
+    if (isEdit) {
+      res = await window.sb.from('anggota').update(payload).eq('id_anggota', payload.id_anggota);
+    } else {
+      if (!payload.password) return alert('Password wajib diisi.');
+      res = await window.sb.from('anggota').insert(payload);
     }
-    async function saveEvent(e){
-      e.preventDefault();
-      const periode=(evMulai.value&&evSelesai.value)?`${evMulai.value} s/d ${evSelesai.value}`:'';
-      const closeInfo=evClosePo.value?`Close PO: ${evClosePo.value.replace('T',' ')}`:'';
-      const readyInfo=evReadyCheck.checked&&evReadyTgl.value?`Ready: ${evReadyTgl.value}`:'';
-      const desk=[periode,closeInfo,readyInfo,evDesk.value.trim()].filter(Boolean).join(' · ');
-      const{error}=await window.sb.from('event').insert({
-        id_event:'EVT-'+Date.now(),
-        nama_event:evNama.value.trim(),
-        deskripsi:desk||null,
-        cover_url:evLokasi.value.trim()||null,
-        status:'aktif',
-        created_by:me.id_anggota
-      });
-      if(error)return alert(error.message);
-      e.target.reset();toggleReadyDate();closeEventModal();await window.initAdminPage();
-    }
-    async function toggleEv(id,st){await window.sb.from('event').update({status:st,updated_by:me.id_anggota}).eq('id_event',id);await window.initAdminPage();}
+
+    if (res.error) return alert(res.error.message);
+    closeAnggotaModal();
+    await loadAnggota();
+  }
+
+  async function nonaktifkanAnggota(id) {
+    if (!confirm('Nonaktifkan anggota ' + id + ' (status menjadi non aktif)?')) return;
+    const { error } = await window.sb
+      .from('anggota')
+      .update({
+        status_akun: 'non aktif',
+        updated_by: me?.id_anggota || null,
+        updated_at: new Date().toISOString()
+      })
+      .eq('id_anggota', id);
+    if (error) return alert(error.message);
+    await loadAnggota();
+  }
+
+  function openDetail(id) {
+    document.querySelectorAll('.dd-menu').forEach((x) => x.classList.add('hidden'));
+    const a = allAnggota.find((x) => String(x.id_anggota) === String(id));
+    if (!a) return;
+    currentDetailId = id;
+    const st = normalizeStatus(a.status_akun);
+
+    detailBody.innerHTML = `
+      <div class="detail-row"><span>ID Anggota</span><span>${escapeHtml(toUpperSafe(a.id_anggota))}</span></div>
+      <div class="detail-row"><span>Nama Anggota</span><span>${escapeHtml(toTitleCase(a.nama_anggota) || '-')}</span></div>
+      <div class="detail-row"><span>No. HP</span><span>${escapeHtml(a.hp || '-')}</span></div>
+      <div class="detail-row"><span>Email</span><span>${escapeHtml(toLowerSafe(a.email) || '-')}</span></div>
+      <div class="detail-row"><span>Jenis Kelamin</span><span>${escapeHtml(a.jeniskelamin || '-')}</span></div>
+      <div class="detail-row"><span>Tanggal Lahir</span><span>${escapeHtml((a.tanggal_lahir || '').slice(0, 10) || '-')}</span></div>
+      <div class="detail-row"><span>Alamat</span><span>${escapeHtml(a.alamat || '-')}</span></div>
+      <div class="detail-row"><span>Role</span><span>${escapeHtml(formatRoleLabel(a.role))}</span></div>
+      <div class="detail-row"><span>Status Akun</span><span class="badge ${statusBadgeClass(st)}">${escapeHtml(st)}</span></div>
+      <div class="detail-row"><span>Username</span><span>@${escapeHtml(a.username || '-')}</span></div>
+      <div class="detail-row"><span>Tanggal Join</span><span>${escapeHtml((a.tanggal_join || '').slice(0, 10) || '-')}</span></div>
+      <div class="detail-row"><span>Created By</span><span>${escapeHtml(a.created_by || '-')}</span></div>
+      <div class="detail-row"><span>Created At</span><span>${escapeHtml(a.created_at || '-')}</span></div>
+      <div class="detail-row"><span>Updated By</span><span>${escapeHtml(a.updated_by || '-')}</span></div>
+      <div class="detail-row"><span>Updated At</span><span>${escapeHtml(a.updated_at || '-')}</span></div>
+      <div class="detail-row"><span>Auth User ID</span><span>${escapeHtml(a.auth_user_id || '-')}</span></div>
+    `;
+    detailModal.classList.remove('hidden');
+    if (window.lucide) window.lucide.createIcons();
+  }
+
+  function closeDetailModal() {
+    detailModal.classList.add('hidden');
+  }
+
+  function printAnggota(id) {
+    const a = allAnggota.find((x) => String(x.id_anggota) === String(id));
+    if (!a) return;
+    const w = window.open('', '_blank', 'width=600,height=650');
+    w.document.write(`
+      <html><head><title>Profil ${escapeHtml(a.id_anggota)}</title><style>body{font-family:sans-serif;padding:24px}h2{margin-bottom:4px}table{width:100%;border-collapse:collapse;margin-top:16px}td{padding:8px;border-bottom:1px solid #ddd}</style></head>
+      <body>
+        <h2>${escapeHtml(window.__storeName || 'Jastipin_Tan')}</h2>
+        <div style="color:#666;font-size:13px">Data Anggota</div>
+        <table>
+          <tr><td>ID Anggota</td><td><b>${escapeHtml(a.id_anggota)}</b></td></tr>
+          <tr><td>Nama</td><td>${escapeHtml(a.nama_anggota || '-')}</td></tr>
+          <tr><td>Username</td><td>@${escapeHtml(a.username || '-')}</td></tr>
+          <tr><td>No. HP</td><td>${escapeHtml(a.hp || '-')}</td></tr>
+          <tr><td>Email</td><td>${escapeHtml(a.email || '-')}</td></tr>
+          <tr><td>Role</td><td>${escapeHtml(formatRoleLabel(a.role))}</td></tr>
+          <tr><td>Status</td><td>${escapeHtml(normalizeStatus(a.status_akun))}</td></tr>
+          <tr><td>Tanggal Join</td><td>${escapeHtml((a.tanggal_join || '').slice(0, 10) || '-')}</td></tr>
+        </table>
+        <script>window.print();<\/script>
+      </body></html>
+    `);
+    w.document.close();
+  }
 </script>
 </body>
 </html>
