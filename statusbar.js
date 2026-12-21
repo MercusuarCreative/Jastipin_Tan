@@ -453,7 +453,7 @@
     const navLinksHtml = `
       <nav class="jt-nav-links">
         <a href="/" class="jt-nav-link ${mode==='app'&&activeTab==='home'?'active':''}">Beranda</a>
-        <a href="/#eventSection" class="jt-nav-link">Event</a>
+        <a href="/event.html" class="jt-nav-link ${mode==='event'||activeTab==='event'?'active':''}">Event</a>
         <a href="/#katalogSection" class="jt-nav-link">Katalog</a>
         <a href="/#faqSection" class="jt-nav-link">FAQ</a>
         ${canAdmin?`<a href="/admin_dashboard.html" class="jt-nav-link ${mode==='admin'?'active':''}">Admin</a>`:''}
@@ -504,14 +504,14 @@
     `;
     document.body.prepend(bar);
 
-    if(mode==='app' || mode==='admin'){
+    if(mode==='app' || mode==='admin' || mode==='public'){
       document.body.classList.add('has-bottom-nav');
       const akunIcon = member
         ? `<span class="jt-bottom-initials">${window.getInitials(member)}</span>`
         : `<i data-lucide="user" size="17"></i>`;
       const items = [
         {id:'home',label:'Home',icon:'<i data-lucide="home" size="17"></i>',action:"location.href='/'"},
-        {id:'event',label:'Event',icon:'<i data-lucide="calendar" size="17"></i>',action:"scrollToSection('eventSection')"},
+        {id:'event',label:'Event',icon:'<i data-lucide="calendar" size="17"></i>',action:"location.href='/event.html'"},
         {id:'katalog',label:'Katalog',icon:'<i data-lucide="shopping-bag" size="17"></i>',action:"scrollToSection('katalogSection')"}
       ];
       if(canAdmin){
