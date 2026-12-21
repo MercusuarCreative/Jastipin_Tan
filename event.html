@@ -419,8 +419,8 @@ function renderCard(ev, phase) {
     <article class="card ${selected}" id="ev-${esc(id)}">
       <div class="card-top">
         <div>
-          <div class="card-id">${esc(id.toUpperCase())}</div>
           <h2 class="card-title">${esc(ev.nama_event || '-')}</h2>
+          <div class="card-id" style="font-size:0.7rem;font-weight:600;margin-top:3px">${esc(id.toUpperCase())}</div>
         </div>
         <span class="badge ${phase.cls}">${phase.title}</span>
       </div>

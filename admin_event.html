@@ -1066,8 +1066,8 @@
         <article class="ev-card" onclick="openDetailModal('${esc(id)}')">
           <div class="ev-card-head">
             <div style="min-width:0">
-              <div style="font-size:0.72rem;font-weight:800;color:var(--muted)">${esc(id)}</div>
-              <h3 style="font-size:1.05rem;font-weight:800;margin:2px 0 0">${esc(capText(ev.nama_event || '-'))}</h3>
+              <h3 style="font-size:1.05rem;font-weight:800;margin:0">${esc(capText(ev.nama_event || '-'))}</h3>
+              <div style="font-size:0.68rem;font-weight:600;color:var(--muted);margin-top:3px;letter-spacing:0.02em">${esc(id)}</div>
             </div>
             <span class="status-pill ${phase.cls}">${esc(phase.label)}</span>
           </div>
@@ -1131,12 +1131,18 @@
 
   function nextEventId() {
     const storeCode = getStoreCode();
-    const yy = String(new Date().getFullYear()).slice(-2);
-    const prefix = `${storeCode}-EVENT-${yy}-`;
+    const now = new Date();
+    const yy = String(now.getFullYear()).slice(-2);
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const yymm = `${yy}${mm}`;
+    const prefix = `${storeCode}-EVENT_${yymm}_`;
     let maxN = 0;
     allEvents.forEach((ev) => {
       const idStr = String(ev.id_event || '').toUpperCase();
-      const m = idStr.match(new RegExp(`^${prefix.replace(/[-/\\^$*+?.()[\]{}]/g, '\\$&')}(\d+)$`)) || idStr.match(/(\d+)$/);
+      const escapedPrefix = prefix.replace(/[-/\\^$*+?.()[\]{}]/g, '\\$&');
+      const m =
+        idStr.match(new RegExp(`^${escapedPrefix}(\\d+)$`)) ||
+        idStr.match(new RegExp(`-EVENT_${yymm}_(\\d+)$`));
       if (m) maxN = Math.max(maxN, parseInt(m[1], 10));
     });
     return prefix + String(maxN + 1).padStart(3, '0');
