@@ -20,7 +20,7 @@
     width: 100%;
     max-width: none;
     margin: 0;
-    padding: 20px 14px 96px;
+    padding: 18px 14px 96px;
     box-sizing: border-box;
   }
 
@@ -35,15 +35,16 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
     margin-bottom: 14px;
   }
 
   .page-title {
-    font-size: 1.4rem;
+    font-size: 1.35rem;
     font-weight: 800;
     color: var(--text);
     margin: 0;
+    line-height: 1.25;
   }
 
   .back-link {
@@ -61,17 +62,12 @@
   }
 
   .toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
     margin-bottom: 12px;
   }
 
   .search-wrap {
     position: relative;
-    flex: 1 1 280px;
+    width: 100%;
     max-width: 520px;
   }
 
@@ -112,7 +108,7 @@
     gap: 8px;
     overflow-x: auto;
     padding-bottom: 6px;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
   }
 
   .chip {
@@ -134,7 +130,7 @@
   }
 
   .phase-section {
-    margin-bottom: 28px;
+    margin-bottom: 24px;
   }
 
   .phase-divider {
@@ -143,14 +139,14 @@
     justify-content: space-between;
     gap: 12px;
     padding-bottom: 8px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
     border-bottom: 2px solid var(--border);
   }
 
   .phase-heading {
-    font-size: 1rem;
+    font-size: 0.96rem;
     font-weight: 800;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.05em;
     color: var(--text);
     margin: 0;
   }
@@ -164,20 +160,20 @@
   .event-grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: 14px;
   }
 
   @media (min-width: 720px) {
     .event-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 20px;
+      gap: 18px;
     }
   }
 
   @media (min-width: 1280px) {
     .event-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 24px;
+      gap: 22px;
     }
   }
 
@@ -185,11 +181,11 @@
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 20px;
-    padding: 20px;
-    box-shadow: 0 8px 24px rgba(74, 50, 43, 0.06);
+    padding: 18px;
+    box-shadow: 0 8px 22px rgba(74, 50, 43, 0.05);
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
     text-decoration: none;
     color: inherit;
     transition: transform 0.14s ease, border-color 0.14s ease;
@@ -204,31 +200,23 @@
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
   }
 
   .card-title {
-    font-size: 1.15rem;
+    font-size: 1.12rem;
     font-weight: 800;
     color: var(--text);
     line-height: 1.3;
     margin: 0;
   }
 
-  .card-id {
-    font-size: 0.7rem;
-    font-weight: 600;
-    color: var(--muted);
-    margin-top: 3px;
-    word-break: break-all;
-  }
-
   .badge {
     display: inline-flex;
     align-items: center;
-    padding: 4px 11px;
+    padding: 4px 10px;
     border-radius: 999px;
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     font-weight: 800;
     white-space: nowrap;
     flex-shrink: 0;
@@ -240,11 +228,11 @@
 
   .event-meta {
     border-top: 1px solid var(--border);
-    padding-top: 12px;
-    font-size: 0.88rem;
+    padding-top: 10px;
+    font-size: 0.86rem;
     display: grid;
-    grid-template-columns: 82px minmax(0, 1fr);
-    gap: 8px 12px;
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 6px 10px;
   }
 
   .event-meta .lbl { color: var(--muted); }
@@ -259,56 +247,116 @@
   .detail-hero {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 22px;
-    padding: 22px;
-    box-shadow: 0 10px 28px rgba(74, 50, 43, 0.06);
-    margin-bottom: 22px;
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: 0 8px 24px rgba(74, 50, 43, 0.06);
+    margin-bottom: 20px;
   }
 
-  .detail-meta-grid {
+  .detail-top-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .detail-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  }
+
+  .icon-btn:hover {
+    border-color: var(--brand);
+  }
+
+  .icon-btn.active {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+
+  .detail-schedule-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
-    margin-top: 16px;
+    margin-top: 14px;
   }
 
-  @media (min-width: 900px) {
-    .detail-meta-grid {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-  }
-
-  .meta-box {
+  .schedule-box {
     background: var(--bg);
     border: 1px solid var(--border);
     border-radius: 14px;
-    padding: 12px 14px;
+    padding: 11px 12px;
   }
 
-  .meta-box .k { font-size: 0.74rem; color: var(--muted); }
-  .meta-box .v { font-size: 0.92rem; font-weight: 800; color: var(--text); margin-top: 3px; }
+  .schedule-box.full {
+    grid-column: 1 / -1;
+  }
+
+  .schedule-box .k {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .schedule-box .v {
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: var(--text);
+    margin-top: 3px;
+  }
+
+  .schedule-box.close-po {
+    border-color: #fecaca;
+    background: #fef2f2;
+  }
+
+  .schedule-box.close-po .k {
+    color: #991b1b;
+  }
+
+  .schedule-box.close-po .v {
+    color: #dc2626;
+    font-weight: 900;
+  }
 
   .product-grid {
     display: grid;
     grid-template-columns: repeat(1, minmax(0, 1fr));
-    gap: 14px;
+    gap: 12px;
   }
 
   @media (min-width: 480px) {
     .product-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
+      gap: 14px;
     }
   }
 
   .product-card {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 18px;
+    border-radius: 16px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 8px 22px rgba(74, 50, 43, 0.05);
+    box-shadow: 0 6px 18px rgba(74, 50, 43, 0.05);
   }
 
   .product-img {
@@ -319,35 +367,50 @@
   }
 
   .product-body {
-    padding: 14px;
+    padding: 12px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
     flex: 1;
   }
 
   .product-title {
-    font-size: 0.98rem;
+    font-size: 0.95rem;
     font-weight: 800;
     color: var(--text);
     margin: 0;
   }
 
   .product-price {
-    font-size: 0.92rem;
+    font-size: 0.88rem;
     font-weight: 800;
     color: var(--brand);
     margin-top: auto;
   }
 
+  .toast-mini {
+    position: fixed;
+    left: 50%;
+    bottom: 84px;
+    transform: translateX(-50%);
+    background: var(--text);
+    color: var(--bg);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    z-index: 90;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+  }
+
   .empty-state {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 36px 20px;
+    border-radius: 18px;
+    padding: 32px 18px;
     text-align: center;
     color: var(--muted);
-    font-size: 0.95rem;
+    font-size: 0.92rem;
   }
 </style>
 <script src="https://unpkg.com/lucide@latest"></script>
@@ -363,12 +426,12 @@
   <div id="eventListView">
     <div class="page-head">
       <h1 class="page-title">Event</h1>
-      <span id="eventCount" style="font-size:0.86rem;font-weight:700;color:var(--muted)">0 event</span>
+      <span id="eventCount" style="font-size:0.84rem;font-weight:700;color:var(--muted)">0 event</span>
     </div>
 
     <div class="toolbar">
       <div class="search-wrap">
-        <input type="text" id="qEvent" class="input" placeholder="Cari ID, nama event, lokasi, atau info..." oninput="toggleClear();renderEvents()">
+        <input type="text" id="qEvent" class="input" placeholder="Cari nama event, lokasi, atau info..." oninput="toggleClear();renderEvents()">
         <button type="button" id="clrEvent" class="clear-x hidden" onclick="clearSearch()" aria-label="Hapus pencarian">
           <i data-lucide="x" size="15"></i>
         </button>
@@ -377,7 +440,6 @@
 
     <div class="pill-row">
       <button type="button" class="chip active" data-filter="semua" onclick="setFilter('semua',this)">SEMUA</button>
-      <button type="button" class="chip" data-filter="berlangsung" onclick="setFilter('berlangsung',this)">BERLANGSUNG</button>
       <button type="button" class="chip" data-filter="akan_datang" onclick="setFilter('akan_datang',this)">AKAN DATANG</button>
       <button type="button" class="chip" data-filter="selesai" onclick="setFilter('selesai',this)">SELESAI</button>
       <button type="button" class="chip" data-filter="dalam_negeri" onclick="setFilter('dalam_negeri',this)">DALAM NEGERI</button>
@@ -390,7 +452,13 @@
   </div>
 </main>
 
+<div id="miniToast" class="toast-mini hidden"></div>
+
 <script>
+const CACHE_KEY = 'jastipin_events_cache_v1';
+const NOTIF_KEY = 'jastipin_event_notif_v1';
+const WISH_KEY  = 'jastipin_event_wishlist_v1';
+
 const STATE = {
   events: [],
   counts: {},
@@ -404,12 +472,35 @@ const esc = (v) => String(v ?? '')
   .replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;');
 
+function showMiniToast(text) {
+  const el = document.getElementById('miniToast');
+  el.textContent = text;
+  el.classList.remove('hidden');
+  clearTimeout(showMiniToast._t);
+  showMiniToast._t = setTimeout(() => el.classList.add('hidden'), 2200);
+}
+
 function fmtDateId(d) {
   if (!d) return '-';
   const dt = new Date(String(d).slice(0, 10) + 'T00:00:00');
   return Number.isNaN(dt.getTime())
     ? String(d)
     : dt.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function fmtClosePo(ev) {
+  const raw = ev.close_po || ev.batas_po || ev.deadline_po || ev.tanggal_tutup_po || ev.tanggal_selesai;
+  if (!raw) return '-';
+  if (String(raw).includes('T') || String(raw).includes(':')) {
+    const dt = new Date(raw);
+    if (!Number.isNaN(dt.getTime())) {
+      const tgl = dt.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+      const jam = dt.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      return `${tgl} · ${jam} WIB`;
+    }
+  }
+  const jam = ev.jam_close_po || ev.waktu_close_po || '23:59';
+  return `${fmtDateId(raw)} · ${jam} WIB`;
 }
 
 function fmtPriceIdr(n) {
@@ -442,6 +533,31 @@ function getPhase(ev) {
   return { key: 'berlangsung', title: 'BERLANGSUNG', cls: 'badge-aktif' };
 }
 
+function readJsonSet(key) {
+  try {
+    const arr = JSON.parse(localStorage.getItem(key) || '[]');
+    return new Set(Array.isArray(arr) ? arr : []);
+  } catch (_) {
+    return new Set();
+  }
+}
+
+function toggleSet(key, id, labelOn, labelOff) {
+  const set = readJsonSet(key);
+  let active;
+  if (set.has(id)) {
+    set.delete(id);
+    active = false;
+    showMiniToast(labelOff);
+  } else {
+    set.add(id);
+    active = true;
+    showMiniToast(labelOn);
+  }
+  localStorage.setItem(key, JSON.stringify([...set]));
+  return active;
+}
+
 function toggleClear() {
   const v = document.getElementById('qEvent').value.trim();
   document.getElementById('clrEvent').classList.toggle('hidden', !v);
@@ -460,34 +576,83 @@ function setFilter(key, btn) {
   renderEvents();
 }
 
-async function loadEvents() {
+function loadCache() {
+  try {
+    const raw = sessionStorage.getItem(CACHE_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed.events)) return false;
+    STATE.events = parsed.events;
+    STATE.counts = parsed.counts || {};
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+function saveCache() {
+  try {
+    sessionStorage.setItem(CACHE_KEY, JSON.stringify({
+      events: STATE.events,
+      counts: STATE.counts
+    }));
+  } catch (_) {}
+}
+
+async function fetchEventsFresh() {
   const [{ data: events, error }, { data: katalog }] = await Promise.all([
     window.sb.from('event').select('*').order('tanggal_mulai', { ascending: true }),
     window.sb.from('katalog').select('id_event')
   ]);
+  if (error) throw error;
 
-  if (error) {
-    document.getElementById('eventSections').innerHTML =
-      `<div class="empty-state" style="color:var(--danger)">Gagal memuat event: ${esc(error.message)}</div>`;
-    return;
-  }
-
-  STATE.counts = {};
+  const counts = {};
   (katalog || []).forEach((r) => {
     const k = String(r.id_event || '');
-    if (k) STATE.counts[k] = (STATE.counts[k] || 0) + 1;
+    if (k) counts[k] = (counts[k] || 0) + 1;
   });
 
+  STATE.counts = counts;
   STATE.events = (events || []).filter((ev) => !isNonActiveStatus(ev));
+  saveCache();
+}
+
+async function loadEvents() {
+  const hasCache = loadCache();
 
   if (STATE.selectedId) {
-    await renderEventDetail(STATE.selectedId);
+    if (hasCache) {
+      await renderEventDetail(STATE.selectedId);
+    } else {
+      document.getElementById('eventListView').classList.add('hidden');
+      document.getElementById('eventDetailView').classList.remove('hidden');
+      document.getElementById('eventDetailView').innerHTML = '<div class="empty-state">Memuat detail event...</div>';
+    }
+    try {
+      await fetchEventsFresh();
+      await renderEventDetail(STATE.selectedId);
+    } catch (err) {
+      if (!hasCache) {
+        document.getElementById('eventDetailView').innerHTML =
+          `<div class="empty-state" style="color:var(--danger)">Gagal memuat event: ${esc(err.message)}</div>`;
+      }
+    }
     return;
   }
 
   document.getElementById('eventDetailView').classList.add('hidden');
   document.getElementById('eventListView').classList.remove('hidden');
-  renderEvents();
+  if (hasCache) renderEvents();
+
+  try {
+    await fetchEventsFresh();
+    renderEvents();
+  } catch (err) {
+    if (!hasCache) {
+      document.getElementById('eventSections').innerHTML =
+        `<div class="empty-state" style="color:var(--danger)">Gagal memuat event: ${esc(err.message)}</div>`;
+    }
+  }
 }
 
 async function renderEventDetail(eventId) {
@@ -500,7 +665,7 @@ async function renderEventDetail(eventId) {
   if (!ev) {
     detailEl.innerHTML = `
       <div class="page-head">
-        <a href="/event.html" class="back-link"><i data-lucide="arrow-left" size="15"></i>Semua Event</a>
+        <a href="/event.html" class="back-link"><i data-lucide="arrow-left" size="15"></i>Kembali</a>
       </div>
       <div class="empty-state">Event tidak ditemukan atau sudah non aktif.</div>
     `;
@@ -509,61 +674,113 @@ async function renderEventDetail(eventId) {
   }
 
   const phase = getPhase(ev);
-  const lokasi = ev.lokasi || [ev.kota, ev.negara].filter(Boolean).join(' / ') || '-';
+  const wishSet = readJsonSet(WISH_KEY);
+  const notifSet = readJsonSet(NOTIF_KEY);
+  const isWish = wishSet.has(String(eventId));
+  const isNotif = notifSet.has(String(eventId));
+
+  const prodCacheKey = `jastipin_ev_prod_${eventId}`;
+  let products = [];
+  try {
+    const cached = sessionStorage.getItem(prodCacheKey);
+    if (cached) products = JSON.parse(cached) || [];
+  } catch (_) {}
+
+  const paintDetail = (list) => {
+    detailEl.innerHTML = `
+      <div class="page-head">
+        <a href="/event.html" class="back-link"><i data-lucide="arrow-left" size="15"></i>Kembali</a>
+        <div class="detail-actions">
+          <button type="button" id="btnWish" class="icon-btn ${isWish ? 'active' : ''}" onclick="onToggleWish('${esc(eventId)}')" aria-label="Wishlist event" title="Wishlist">
+            <i data-lucide="heart" size="16"></i>
+          </button>
+          <button type="button" id="btnNotif" class="icon-btn ${isNotif ? 'active' : ''}" onclick="onToggleNotif('${esc(eventId)}')" aria-label="Notifikasi update event" title="Notifikasi update event">
+            <i data-lucide="bell" size="16"></i>
+          </button>
+        </div>
+      </div>
+
+      <section class="detail-hero">
+        <div class="detail-top-row">
+          <h1 class="page-title">${esc(ev.nama_event || '-')}</h1>
+          <span class="badge ${phase.cls}">${phase.title}</span>
+        </div>
+        ${ev.deskripsi ? `<p style="margin:10px 0 0;color:var(--muted);font-size:0.9rem">${esc(ev.deskripsi)}</p>` : ''}
+
+        <div class="detail-schedule-grid">
+          <div class="schedule-box">
+            <div class="k">Mulai</div>
+            <div class="v">${esc(fmtDateId(ev.tanggal_mulai))}</div>
+          </div>
+          <div class="schedule-box">
+            <div class="k">Akhir</div>
+            <div class="v">${esc(fmtDateId(ev.tanggal_selesai))}</div>
+          </div>
+          <div class="schedule-box full close-po">
+            <div class="k">Close PO</div>
+            <div class="v">${esc(fmtClosePo(ev))}</div>
+          </div>
+          <div class="schedule-box full">
+            <div class="k">Ready</div>
+            <div class="v">${esc(fmtDateId(ev.tanggal_ready))}</div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="phase-divider">
+          <h2 class="phase-heading">PRODUK EVENT</h2>
+          <span class="phase-count">${list.length} item</span>
+        </div>
+        ${list.length ? `
+          <div class="product-grid">
+            ${list.map((p) => {
+              const imgUrl = p.foto_utama || p.gambar_url || p.foto_url || '/logo-jastipin-tan.png';
+              const price = p.harga_idr ?? p.harga ?? 0;
+              return `
+                <article class="product-card">
+                  <img src="${esc(imgUrl)}" alt="${esc(p.nama_barang || p.nama_produk || 'Produk')}" class="product-img" loading="lazy" onerror="this.src='/logo-jastipin-tan.png'">
+                  <div class="product-body">
+                    <h3 class="product-title">${esc(p.nama_barang || p.nama_produk || '-')}</h3>
+                    ${p.kategori ? `<div style="font-size:0.75rem;color:var(--muted)">${esc(p.kategori)}</div>` : ''}
+                    <div class="product-price">${esc(fmtPriceIdr(price))}</div>
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        ` : `<div class="empty-state">Belum ada produk pada event ini.</div>`}
+      </section>
+    `;
+    if (window.lucide) lucide.createIcons();
+  };
+
+  paintDetail(products);
+
   const { data: items } = await window.sb
     .from('katalog')
     .select('*')
     .eq('id_event', eventId);
 
-  const products = items || [];
-
-  detailEl.innerHTML = `
-    <div class="page-head">
-      <a href="/event.html" class="back-link"><i data-lucide="arrow-left" size="15"></i>Semua Event</a>
-      <span class="badge ${phase.cls}">${phase.title}</span>
-    </div>
-
-    <section class="detail-hero">
-      <h1 class="page-title" style="font-size:1.55rem">${esc(ev.nama_event || '-')}</h1>
-      <div class="card-id" style="margin-top:4px">${esc(String(eventId).toUpperCase())}</div>
-      ${ev.deskripsi ? `<p style="margin:12px 0 0;color:var(--muted);font-size:0.94rem">${esc(ev.deskripsi)}</p>` : ''}
-
-      <div class="detail-meta-grid">
-        <div class="meta-box"><div class="k">Periode</div><div class="v">${esc(fmtDateId(ev.tanggal_mulai))} - ${esc(fmtDateId(ev.tanggal_selesai))}</div></div>
-        <div class="meta-box"><div class="k">Lokasi</div><div class="v">${esc(lokasi)}</div></div>
-        <div class="meta-box"><div class="k">Tanggal Ready</div><div class="v">${esc(fmtDateId(ev.tanggal_ready))}</div></div>
-        <div class="meta-box"><div class="k">Total Produk</div><div class="v">${products.length} produk</div></div>
-      </div>
-    </section>
-
-    <section>
-      <div class="phase-divider">
-        <h2 class="phase-heading">PRODUK EVENT</h2>
-        <span class="phase-count">${products.length} item</span>
-      </div>
-      ${products.length ? `
-        <div class="product-grid">
-          ${products.map((p) => {
-            const imgUrl = p.foto_utama || p.gambar_url || p.foto_url || '/logo-jastipin-tan.png';
-            const price = p.harga_idr ?? p.harga ?? 0;
-            return `
-              <article class="product-card">
-                <img src="${esc(imgUrl)}" alt="${esc(p.nama_barang || p.nama_produk || 'Produk')}" class="product-img" onerror="this.src='/logo-jastipin-tan.png'">
-                <div class="product-body">
-                  <h3 class="product-title">${esc(p.nama_barang || p.nama_produk || '-')}</h3>
-                  ${p.kategori ? `<div style="font-size:0.78rem;color:var(--muted)">${esc(p.kategori)}</div>` : ''}
-                  <div class="product-price">${esc(fmtPriceIdr(price))}</div>
-                </div>
-              </article>
-            `;
-          }).join('')}
-        </div>
-      ` : `<div class="empty-state">Belum ada produk pada event ini.</div>`}
-    </section>
-  `;
-
-  if (window.lucide) lucide.createIcons();
+  const fresh = items || [];
+  try { sessionStorage.setItem(prodCacheKey, JSON.stringify(fresh)); } catch (_) {}
+  paintDetail(fresh);
 }
+
+window.onToggleWish = function (id) {
+  const active = toggleSet(WISH_KEY, id, 'Ditambahkan ke wishlist event', 'Dihapus dari wishlist event');
+  document.getElementById('btnWish')?.classList.toggle('active', active);
+};
+
+window.onToggleNotif = function (id) {
+  const active = toggleSet(
+    NOTIF_KEY,
+    id,
+    'Notifikasi aktif: info update event ini akan dikirim',
+    'Notifikasi event dimatikan'
+  );
+  document.getElementById('btnNotif')?.classList.toggle('active', active);
+};
 
 function renderCard(ev, phase) {
   const id = String(ev.id_event || ev.id || '');
@@ -576,16 +793,14 @@ function renderCard(ev, phase) {
       <div class="card-top">
         <div style="min-width:0">
           <h2 class="card-title">${esc(ev.nama_event || '-')}</h2>
-          <div class="card-id">${esc(id.toUpperCase())}</div>
         </div>
         <span class="badge ${phase.cls}">${phase.title}</span>
       </div>
       <div class="event-meta">
         <span class="lbl">Periode</span><span class="val">${esc(fmtDateId(ev.tanggal_mulai))} - ${esc(fmtDateId(ev.tanggal_selesai))}</span>
         <span class="lbl">Lokasi</span><span class="val">${esc(lokasi)}</span>
-        <span class="lbl">Tgl Ready</span><span class="val">${esc(fmtDateId(ev.tanggal_ready))}</span>
+        <span class="lbl">Ready</span><span class="val">${esc(fmtDateId(ev.tanggal_ready))}</span>
         <span class="lbl">Barang</span><span class="val">${totalBrg} barang</span>
-        <span class="lbl">Info</span><span class="val">${esc(ev.deskripsi || '-')}</span>
       </div>
     </a>
   `;
@@ -598,13 +813,12 @@ function renderEvents() {
   const filtered = STATE.events
     .map((ev) => ({ ev, phase: getPhase(ev), region: getRegionKey(ev) }))
     .filter(({ ev, phase, region }) => {
-      if (STATE.filter === 'berlangsung' && phase.key !== 'berlangsung') return false;
       if (STATE.filter === 'akan_datang' && phase.key !== 'akan_datang') return false;
       if (STATE.filter === 'selesai' && phase.key !== 'selesai') return false;
       if (STATE.filter === 'dalam_negeri' && region !== 'dalam_negeri') return false;
       if (STATE.filter === 'luar_negeri' && region !== 'luar_negeri') return false;
       if (!q) return true;
-      return [ev.id_event, ev.nama_event, ev.lokasi, ev.kota, ev.negara, ev.deskripsi]
+      return [ev.nama_event, ev.lokasi, ev.kota, ev.negara, ev.deskripsi]
         .some((v) => String(v || '').toLowerCase().includes(q));
     })
     .sort((a, b) => String(a.ev.tanggal_mulai || '9999-12-31').localeCompare(String(b.ev.tanggal_mulai || '9999-12-31')));
