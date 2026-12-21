@@ -626,22 +626,20 @@
     fotoItems = [];
   }
 
-  function buildPhotoPath(file, seqNum) {
-    const ext = (file.type === 'image/jpeg' ? 'jpg' : (file.name.split('.').pop() || 'jpg')).toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
-    const baseName = slugify(document.getElementById('namaProduk').value || file.name.replace(/\.[^.]+$/, ''));
-    const now = new Date();
-    const stamp = [
-      now.getFullYear(),
-      String(now.getMonth() + 1).padStart(2, '0'),
-      String(now.getDate()).padStart(2, '0')
-    ].join('') + '-' + [
-      String(now.getHours()).padStart(2, '0'),
-      String(now.getMinutes()).padStart(2, '0'),
-      String(now.getSeconds()).padStart(2, '0')
-    ].join('');
-    const seq = String(seqNum).padStart(2, '0');
-    const rand = Math.random().toString(36).slice(2, 7);
-    return `produk/${baseName}_${stamp}_${seq}_${rand}.${ext}`;
+  function sanitizeProductFileName(nama, file) {
+    const ext = (file && file.type === 'image/jpeg' ? 'jpg' : ((file && file.name ? file.name.split('.').pop() : 'jpg') || 'jpg'))
+      .toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+    const cleanName = String(nama || 'PRODUK')
+      .toUpperCase()
+      .replace(/[^A-Z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '') || 'PRODUK';
+    return { cleanName, ext };
+  }
+
+  function buildPhotoPath(nama, seqNum, file) {
+    const { cleanName, ext } = sanitizeProductFileName(nama, file);
+    const seq4 = String(seqNum).padStart(4, '0');
+    return `produk/${cleanName}-${seq4}.${ext}`;
   }
 
   function openLightbox(url) {
@@ -772,69 +770,72 @@
 
   async function uploadToBucket(bucket, path, file) {
     return await window.sb.storage.from(bucket).upload(path, file, {
-      upsert: false,
+      upsert: true,
       contentType: file.type || 'image/jpeg'
     });
   }
 
   async function processFiles(files) {
-    document.getElementById('btnSubmit').disabled = true;
-    let errCount = 0;
+    // Hanya siapkan preview lokal; upload ke Storage baru dijalankan saat klik "Simpan Produk"
+    for (let i = 0; i < files.length; i++) {
+      const rawFile = files[i];
+      const compressed = await compressImage(rawFile, 1200, 0.74);
+      const pendingFile = compressed && compressed.size ? compressed : rawFile;
+      const previewUrl = URL.createObjectURL(pendingFile);
+      const seqNum = fotoItems.length + 1;
+      const nama = document.getElementById('namaProduk').value.trim() || 'PRODUK';
+      const { cleanName, ext } = sanitizeProductFileName(nama, pendingFile);
 
-    // Create local preview entries immediately so the exact uploaded/captured photo is visible
-    const queued = files.map((file) => {
-      const id = `photo_${++uploadCounter}_${Date.now()}`;
-      const previewUrl = URL.createObjectURL(file);
-      const entry = { id, file, previewUrl, remoteUrl: '', uploading: true, error: '' };
-      fotoItems.push(entry);
-      return entry;
-    });
+      fotoItems.push({
+        id: `photo_${++uploadCounter}_${Date.now()}`,
+        file: pendingFile,
+        previewUrl,
+        remoteUrl: '',
+        fileName: `${cleanName}-${String(seqNum).padStart(4, '0')}.${ext}`,
+        uploading: false,
+        error: ''
+      });
+    }
     renderThumbs();
+    document.getElementById('msg').innerHTML = '';
+  }
 
-    for (let i = 0; i < queued.length; i++) {
-      const entry = queued[i];
-      const compressed = await compressImage(entry.file, 1200, 0.74);
-      const uploadFile = compressed && compressed.size ? compressed : entry.file;
+  async function uploadPendingPhotos(namaProduk) {
+    const finalUrls = [];
+    let seq = 0;
 
-      // Update local preview to compressed image if valid
-      if (uploadFile !== entry.file) {
-        try {
-          const nextPreview = URL.createObjectURL(uploadFile);
-          if (entry.previewUrl && entry.previewUrl.startsWith('blob:')) URL.revokeObjectURL(entry.previewUrl);
-          entry.previewUrl = nextPreview;
-          renderThumbs();
-        } catch (_) {}
+    for (let i = 0; i < fotoItems.length; i++) {
+      const item = fotoItems[i];
+      if (!item.file && item.remoteUrl) {
+        finalUrls.push(item.remoteUrl);
+        continue;
       }
+      if (!item.file) continue;
 
-      const path = buildPhotoPath(uploadFile, fotoItems.indexOf(entry) + 1);
+      seq += 1;
+      const path = buildPhotoPath(namaProduk, seq, item.file);
       let bucket = 'PRODUK';
-      let { error } = await uploadToBucket(bucket, path, uploadFile);
+      let { error } = await window.sb.storage.from(bucket).upload(path, item.file, {
+        upsert: true,
+        contentType: item.file.type || 'image/jpeg'
+      });
       if (error && /bucket not found/i.test(error.message || '')) {
         bucket = 'produk';
-        ({ error } = await uploadToBucket(bucket, path, uploadFile));
-      }
-      if (error && uploadFile !== entry.file) {
-        ({ error } = await uploadToBucket(bucket, path, entry.file));
+        ({ error } = await window.sb.storage.from(bucket).upload(path, item.file, {
+          upsert: true,
+          contentType: item.file.type || 'image/jpeg'
+        }));
       }
       if (error) {
-        errCount++;
-        entry.uploading = false;
-        entry.error = error.message;
-        showMsg('err', 'Upload gagal: ' + error.message);
-        renderThumbs();
-        continue;
+        throw new Error(`Upload ${path} gagal: ${error.message}`);
       }
       const { data } = window.sb.storage.from(bucket).getPublicUrl(path);
       if (data?.publicUrl) {
-        entry.remoteUrl = data.publicUrl;
+        item.remoteUrl = data.publicUrl;
+        finalUrls.push(data.publicUrl);
       }
-      entry.uploading = false;
-      renderThumbs();
     }
-
-    const stillUploading = fotoItems.some((x) => x.uploading);
-    document.getElementById('btnSubmit').disabled = stillUploading;
-    if (errCount === 0 && !stillUploading) document.getElementById('msg').innerHTML = '';
+    return finalUrls;
   }
 
   function removePhotoAt(idx) {
@@ -851,7 +852,7 @@
     el.classList.toggle('single-photo', fotoItems.length === 1);
     el.innerHTML = fotoItems.map((item, idx) => {
       const src = item.previewUrl || item.remoteUrl || '/logo-jastipin-tan.png';
-      const badge = item.uploading ? '<span class="thumb-badge">Upload...</span>' : (item.error ? '<span class="thumb-badge">Gagal</span>' : '');
+      const badge = item.file ? `<span class="thumb-badge">${esc(item.fileName || 'Draft')}</span>` : (item.error ? '<span class="thumb-badge">Gagal</span>' : '');
       return `
         <div class="thumb-916" onclick="openLightbox('${esc(src)}')">
           <img src="${esc(src)}" alt="" onerror="this.onerror=null;this.src='/logo-jastipin-tan.png';">
@@ -871,7 +872,16 @@
     const editId = document.getElementById('editIdProduk').value.trim();
     const skuInput = document.getElementById('skuDefault').value.trim();
     const beratVal = document.getElementById('beratGram').value;
-    const fotoUrls = fotoItems.map((x) => x.remoteUrl || '').filter(Boolean);
+    const btnSubmit = document.getElementById('btnSubmit');
+    btnSubmit.disabled = true;
+    let fotoUrls = [];
+    try {
+      fotoUrls = await uploadPendingPhotos(nama);
+    } catch (err) {
+      btnSubmit.disabled = false;
+      return showMsg('err', err.message || 'Gagal upload foto.');
+    }
+    btnSubmit.disabled = false;
 
     const payload = {
       id_produk: editId || ('PRD-' + Date.now().toString(36).toUpperCase()),
@@ -891,7 +901,7 @@
     };
 
     let { error } = await window.sb.from('produk').upsert(payload, { onConflict: 'id_produk' });
-    if (error && /schema cache|column/i.test(error.message || '')) {
+    if (error && /schema cache|column|kategori|sku_default|berat_gram|varian_default|tags|catatan_jastip|brand|satuan/i.test(error.message || '')) {
       const legacyPayload = {
         id_produk: payload.id_produk,
         nama_produk: payload.nama_produk,
