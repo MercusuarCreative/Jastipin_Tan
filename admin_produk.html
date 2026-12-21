@@ -5,28 +5,345 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#4A322B">
 <link rel="icon" type="image/png" href="/logo-jastipin-tan.png?v=20261220">
-<title>Master Produk (Tahap 1) - Jastipin_Tan</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/logo-jastipin-tan.png">
+<title>Master Produk - Jastipin_Tan</title>
 <style>
   html, body { width: 100%; min-height: 100%; margin: 0; padding: 0; }
-  .wrap { max-width: 960px; margin: 20px auto; padding: 0 16px 48px; box-sizing: border-box; }
+  .hidden { display: none !important; }
+
+  .admin-shell {
+    width: 100%;
+    margin: 18px 0 0;
+    padding: 0 16px 56px;
+    display: block;
+    box-sizing: border-box;
+  }
+  @media (min-width: 1024px) {
+    .admin-shell {
+      display: grid;
+      grid-template-columns: 255px minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+      padding: 0 28px 64px;
+    }
+  }
+
+  .admin-sidebar { display: none; }
+  @media (min-width: 1024px) {
+    .admin-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px 12px;
+      box-shadow: 0 10px 30px rgba(74, 50, 43, 0.06);
+      position: sticky;
+      top: 92px;
+    }
+  }
+  .side-group {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-transform: uppercase;
+    padding: 10px 12px 4px;
+  }
+  .side-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: none;
+    background: none;
+    color: var(--muted);
+    text-align: left;
+    cursor: pointer;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .side-btn.active, .side-btn:hover { background: var(--text); color: var(--bg); }
+
+  .admin-mobile-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  @media (min-width: 1024px) { .admin-mobile-grid { display: none; } }
+  .admin-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 7px 4px;
+    border-radius: 11px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 0.66rem;
+    font-weight: 700;
+    color: var(--muted);
+    text-align: center;
+    text-decoration: none;
+  }
+  .admin-tile.active, .admin-tile:hover {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+
+  .admin-main { width: 100%; min-width: 0; }
+  .page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .btn-plus {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    border: none;
+    background: var(--brand, #4A322B);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(74, 50, 43, 0.18);
+    transition: transform 0.15s ease, opacity 0.15s ease;
+  }
+  .btn-plus:hover { transform: translateY(-1px); opacity: 0.94; }
+
   .card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
-    padding: 18px; margin-bottom: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: 0 8px 24px rgba(74, 50, 43, 0.06);
+    margin-bottom: 16px;
   }
   .field { margin-bottom: 12px; }
-  .field label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 5px; }
-  .input, textarea.input {
-    width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
-    background: var(--bg); color: var(--text); font-size: 0.9rem; box-sizing: border-box;
+  .field label { display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 5px; }
+  .input, textarea.input, select.input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 0.9rem;
+    box-sizing: border-box;
   }
-  .thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-  .thumbs img { width: 72px; height: 72px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); }
-  .msg-ok { color: #166534; background: #dcfce7; padding: 10px 14px; border-radius: 10px; font-weight: 700; margin-bottom: 12px; }
-  .msg-err { color: #991b1b; background: #fee2e2; padding: 10px 14px; border-radius: 10px; font-weight: 700; margin-bottom: 12px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
-  .item { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
-  .item img { width: 100%; aspect-ratio: 4/3; object-fit: cover; background: var(--bg); }
-  .item-body { padding: 12px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 720px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+
+  /* Upload dropzone modern */
+  .dropzone {
+    border: 2px dashed var(--border);
+    border-radius: 16px;
+    padding: 20px 16px;
+    text-align: center;
+    background: var(--bg);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .dropzone:hover, .dropzone.dragover {
+    border-color: var(--brand, #4A322B);
+    background: color-mix(in srgb, var(--brand, #4A322B) 6%, var(--bg));
+  }
+  .dropzone-actions {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .btn-soft {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 13px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .thumbs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .thumb-item {
+    position: relative;
+    width: 82px;
+    height: 82px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .thumb-item img { width: 100%; height: 100%; object-fit: cover; }
+  .thumb-item button {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    border: none;
+    background: rgba(0,0,0,0.72);
+    color: #fff;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  /* ViewCard Produk lebih besar + info lengkap */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .prod-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  @media (min-width: 640px) { .prod-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1200px) { .prod-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  .prod-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 8px 24px rgba(74, 50, 43, 0.06);
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .prod-card:hover { transform: translateY(-2px); border-color: var(--brand, #4A322B); }
+  .prod-img { width: 100%; aspect-ratio: 16/11; object-fit: cover; background: var(--bg); }
+  .prod-body { padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .prod-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .prod-title { font-size: 1.06rem; font-weight: 800; margin: 0; }
+  .prod-desc {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .prod-info-row {
+    font-size: 0.78rem;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    margin-top: auto;
+  }
+  .prod-actions {
+    display: flex;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .btn-act {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 8px 10px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-act.danger {
+    color: #991b1b;
+    border-color: #fecaca;
+    background: #fef2f2;
+  }
+
+  /* Modal Detail */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.52);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 999;
+  }
+  .modal-card {
+    width: 100%;
+    max-width: 640px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+  }
+  .modal-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .modal-gallery img {
+    width: 100%;
+    aspect-ratio: 4/3;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .kv-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 12px 0 16px;
+  }
+  .kv-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .kv-label { font-size: 0.72rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+  .kv-val { font-size: 0.9rem; font-weight: 800; margin-top: 2px; }
+
+  .msg-ok { color: #166534; background: #dcfce7; padding: 10px 14px; border-radius: 12px; font-weight: 700; margin-bottom: 12px; }
+  .msg-err { color: #991b1b; background: #fee2e2; padding: 10px 14px; border-radius: 12px; font-weight: 700; margin-bottom: 12px; }
 </style>
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -36,49 +353,200 @@
 <body>
 <script>renderStatusBar({ mode: 'admin', activeTab: 'admin' });</script>
 
-<div class="wrap">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px">
-    <h1 style="margin:0;font-size:1.3rem;font-weight:800">Produk (Tahap 1)</h1>
-    <a href="/admin_dashboard.html" style="text-decoration:none;font-weight:700;color:var(--text)">← Dashboard</a>
-  </div>
+<div class="admin-shell">
+  <aside class="admin-sidebar">
+    <div style="display:flex;align-items:center;gap:10px;padding:6px 8px 12px;border-bottom:1px solid var(--border)">
+      <span class="avatar-circle" id="admAvatar">JT</span>
+      <div style="font-weight:800;font-size:0.92rem" data-store-name>Jastipin_Tan</div>
+    </div>
+    <div class="side-group">Kelola Admin</div>
+    <a href="/admin_dashboard.html" class="side-btn"><i data-lucide="layout-dashboard" size="16"></i>Dashboard</a>
+    <a href="/admin_event.html" class="side-btn"><i data-lucide="calendar" size="16"></i>Event</a>
+    <a href="/admin_produk.html" class="side-btn active"><i data-lucide="boxes" size="16"></i>Produk</a>
+    <a href="/admin_katalog.html" class="side-btn"><i data-lucide="package" size="16"></i>Katalog</a>
+    <a href="/admin_keuangan.html" class="side-btn"><i data-lucide="receipt" size="16"></i>Keuangan</a>
+    <a href="/admin_anggota.html" class="side-btn"><i data-lucide="users" size="16"></i>Anggota</a>
+    <a href="/admin_role.html" class="side-btn" data-rbac="owner"><i data-lucide="key-round" size="16"></i>Role</a>
+    <a href="/admin_profil_toko.html" class="side-btn"><i data-lucide="store" size="16"></i>Profil Toko</a>
+    <a href="/admin_pengaturan.html" class="side-btn"><i data-lucide="settings" size="16"></i>Pengaturan</a>
+    <button type="button" class="side-btn" onclick="logoutMember()" style="color:var(--danger);margin-top:8px">
+      <i data-lucide="log-out" size="16"></i>Keluar
+    </button>
+  </aside>
 
-  <div id="msg"></div>
-
-  <form class="card" onsubmit="submitProduk(event)">
-    <div class="field">
-      <label>Foto Produk (Bucket PRODUK)</label>
-      <input type="file" id="fotoFiles" accept="image/*" multiple onchange="uploadFoto(event)">
-      <div id="thumbs" class="thumbs"></div>
+  <main class="admin-main">
+    <div class="admin-mobile-grid">
+      <a href="/admin_dashboard.html" class="admin-tile"><i data-lucide="layout-dashboard" size="15"></i><span>Dashboard</span></a>
+      <a href="/admin_event.html" class="admin-tile"><i data-lucide="calendar" size="15"></i><span>Event</span></a>
+      <a href="/admin_produk.html" class="admin-tile active"><i data-lucide="boxes" size="15"></i><span>Produk</span></a>
+      <a href="/admin_katalog.html" class="admin-tile"><i data-lucide="package" size="15"></i><span>Katalog</span></a>
+      <a href="/admin_keuangan.html" class="admin-tile"><i data-lucide="receipt" size="15"></i><span>Keuangan</span></a>
+      <a href="/admin_anggota.html" class="admin-tile"><i data-lucide="users" size="15"></i><span>Anggota</span></a>
+      <a href="/admin_role.html" class="admin-tile" data-rbac="owner"><i data-lucide="key-round" size="15"></i><span>Role</span></a>
+      <a href="/admin_profil_toko.html" class="admin-tile"><i data-lucide="store" size="15"></i><span>Profil Toko</span></a>
+      <a href="/admin_pengaturan.html" class="admin-tile"><i data-lucide="settings" size="15"></i><span>Pengaturan</span></a>
     </div>
 
-    <div class="field">
-      <label>Nama Produk *</label>
-      <input type="text" id="namaProduk" class="input" required placeholder="Contoh: Botol Pero">
+    <div class="page-head">
+      <div>
+        <h1 style="margin:0;font-size:1.35rem;font-weight:800">Master Produk</h1>
+        <div style="font-size:0.82rem;color:var(--muted)">Klik kartu untuk lihat detail, edit, atau hapus</div>
+      </div>
+      <button type="button" class="btn-plus" title="Tambah Produk" aria-label="Tambah Produk" onclick="openForm()">
+        <i data-lucide="plus" size="22"></i>
+      </button>
     </div>
 
-    <div class="field">
-      <label>Deskripsi Produk</label>
-      <textarea id="deskripsiProduk" class="input" rows="3" placeholder="Deskripsi singkat produk"></textarea>
+    <div id="msg"></div>
+
+    <!-- Form Tambah / Edit (tertutup saat awal agar viewcard tampil dulu) -->
+    <section id="formPanel" class="card hidden">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <h2 id="formTitle" style="margin:0;font-size:1.08rem;font-weight:800">Tambah Produk</h2>
+        <button type="button" class="btn-soft" onclick="closeForm()">Tutup</button>
+      </div>
+
+      <form onsubmit="submitProduk(event)">
+        <input type="hidden" id="editIdProduk">
+
+        <div class="field">
+          <label>Foto Produk (Bucket <code>PRODUK</code>)</label>
+          <div id="dropzone" class="dropzone"
+               ondragover="event.preventDefault();this.classList.add('dragover')"
+               ondragleave="this.classList.remove('dragover')"
+               ondrop="handleDrop(event)">
+            <i data-lucide="image-plus" size="26"></i>
+            <div style="font-weight:700;margin-top:6px">Tarik &amp; lepas foto ke sini</div>
+            <div style="font-size:0.78rem;color:var(--muted)">JPG, PNG, WEBP • bisa pilih banyak atau pakai kamera</div>
+            <div class="dropzone-actions">
+              <button type="button" class="btn-soft" onclick="document.getElementById('fotoFiles').click()">
+                <i data-lucide="upload" size="14"></i>Pilih File
+              </button>
+              <button type="button" class="btn-soft" onclick="document.getElementById('fotoCamera').click()">
+                <i data-lucide="camera" size="14"></i>Kamera
+              </button>
+            </div>
+            <input type="file" id="fotoFiles" accept="image/*" multiple class="hidden" onchange="uploadFoto(event)">
+            <input type="file" id="fotoCamera" accept="image/*" capture="environment" class="hidden" onchange="uploadFoto(event)">
+          </div>
+          <div id="thumbs" class="thumbs"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Nama Produk *</label>
+            <input type="text" id="namaProduk" class="input" required placeholder="Contoh: Botol Pero">
+          </div>
+          <div class="field">
+            <label>Kategori</label>
+            <input type="text" id="kategoriProduk" class="input" placeholder="Contoh: Kebutuhan Harian">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Brand / Merk</label>
+            <input type="text" id="brandProduk" class="input" placeholder="Contoh: Pero">
+          </div>
+          <div class="field">
+            <label>Status</label>
+            <select id="statusProduk" class="input">
+              <option value="aktif">Aktif</option>
+              <option value="draft">Draft</option>
+              <option value="non aktif">Non Aktif</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Deskripsi Produk</label>
+          <textarea id="deskripsiProduk" class="input" rows="3" placeholder="Deskripsi singkat produk"></textarea>
+        </div>
+
+        <div style="display:flex;gap:10px;justify-content:flex-end">
+          <button type="button" class="btn-soft" onclick="closeForm()">Batal</button>
+          <button type="submit" id="btnSubmit" class="portal-btn" style="padding:10px 18px">Simpan Produk</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Filter & Pencarian -->
+    <div class="toolbar">
+      <input type="text" id="qSearch" class="input" style="flex:1 1 240px" placeholder="Cari nama, kategori, brand, ID..." oninput="renderProduk()">
+      <select id="fStatus" class="input" style="width:auto;min-width:150px" onchange="renderProduk()">
+        <option value="">Semua Status</option>
+        <option value="aktif">Aktif</option>
+        <option value="draft">Draft</option>
+        <option value="non aktif">Non Aktif</option>
+      </select>
     </div>
 
-    <button type="submit" id="btnSubmit" class="portal-btn" style="padding:10px 18px">Simpan Produk</button>
-  </form>
+    <!-- ViewCard Utama -->
+    <section id="daftarProduk" class="prod-grid"></section>
+  </main>
+</div>
 
-  <div id="daftarProduk" class="grid"></div>
+<!-- Modal Detail Produk -->
+<div id="detailModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeDetail()">
+  <div class="modal-card" id="detailContent"></div>
 </div>
 
 <script>
+  let me = null;
+  let allProducts = [];
   let fotoUrls = [];
   let isUploading = false;
 
-  const esc = (v) => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const esc = (v) => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  const fmtDate = (d) => d ? new Date(d).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : '-';
   const showMsg = (type, text) => {
     document.getElementById('msg').innerHTML = `<div class="${type === 'ok' ? 'msg-ok' : 'msg-err'}">${esc(text)}</div>`;
   };
 
-  async function uploadFoto(e) {
+  function openForm(prod = null) {
+    document.getElementById('formPanel').classList.remove('hidden');
+    if (prod) {
+      document.getElementById('formTitle').textContent = `Edit Produk: ${prod.nama_produk}`;
+      document.getElementById('editIdProduk').value = prod.id_produk;
+      document.getElementById('namaProduk').value = prod.nama_produk || '';
+      document.getElementById('kategoriProduk').value = prod.kategori || '';
+      document.getElementById('brandProduk').value = prod.brand || '';
+      document.getElementById('statusProduk').value = prod.status || 'aktif';
+      document.getElementById('deskripsiProduk').value = prod.deskripsi_default || '';
+      fotoUrls = Array.isArray(prod.foto_gallery) ? [...prod.foto_gallery] : [];
+    } else {
+      document.getElementById('formTitle').textContent = 'Tambah Produk';
+      document.getElementById('editIdProduk').value = '';
+      document.getElementById('namaProduk').value = '';
+      document.getElementById('kategoriProduk').value = '';
+      document.getElementById('brandProduk').value = '';
+      document.getElementById('statusProduk').value = 'aktif';
+      document.getElementById('deskripsiProduk').value = '';
+      fotoUrls = [];
+    }
+    renderThumbs();
+    if (window.lucide) window.lucide.createIcons();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function closeForm() {
+    document.getElementById('formPanel').classList.add('hidden');
+  }
+
+  function handleDrop(e) {
+    e.preventDefault();
+    e.currentTarget.classList.remove('dragover');
+    const files = Array.from(e.dataTransfer?.files || []);
+    if (files.length) processFiles(files);
+  }
+
+  function uploadFoto(e) {
     const files = Array.from(e.target.files || []);
-    if (!files.length) return;
+    if (files.length) processFiles(files);
+    e.target.value = '';
+  }
+
+  async function processFiles(files) {
     isUploading = true;
     document.getElementById('btnSubmit').disabled = true;
     showMsg('ok', `Mengupload ${files.length} foto...`);
@@ -97,59 +565,150 @@
 
     isUploading = false;
     document.getElementById('btnSubmit').disabled = false;
-    document.getElementById('thumbs').innerHTML = fotoUrls.map((u) => `<img src="${esc(u)}" alt="">`).join('');
+    renderThumbs();
     showMsg('ok', `${fotoUrls.length} foto siap.`);
+  }
+
+  function renderThumbs() {
+    document.getElementById('thumbs').innerHTML = fotoUrls.map((u, idx) => `
+      <div class="thumb-item">
+        <img src="${esc(u)}" alt="">
+        <button type="button" title="Hapus foto" onclick="fotoUrls.splice(${idx},1);renderThumbs()">×</button>
+      </div>
+    `).join('');
   }
 
   async function submitProduk(e) {
     e.preventDefault();
     if (isUploading) return showMsg('err', 'Tunggu upload foto selesai.');
     const nama = document.getElementById('namaProduk').value.trim();
-    const desc = document.getElementById('deskripsiProduk').value.trim();
     if (!nama) return showMsg('err', 'Nama produk wajib diisi.');
 
+    const editId = document.getElementById('editIdProduk').value.trim();
     const payload = {
-      id_produk: 'PRD-' + Date.now().toString(36).toUpperCase(),
+      id_produk: editId || ('PRD-' + Date.now().toString(36).toUpperCase()),
       nama_produk: nama,
-      deskripsi_default: desc || null,
+      kategori: document.getElementById('kategoriProduk').value.trim() || null,
+      brand: document.getElementById('brandProduk').value.trim() || null,
+      deskripsi_default: document.getElementById('deskripsiProduk').value.trim() || null,
       foto_gallery: fotoUrls,
-      status: 'aktif',
+      status: document.getElementById('statusProduk').value || 'aktif',
       updated_at: new Date().toISOString()
     };
 
-    const { error } = await window.sb.from('produk').insert(payload);
+    const { error } = await window.sb.from('produk').upsert(payload, { onConflict: 'id_produk' });
     if (error) return showMsg('err', 'Gagal simpan: ' + error.message);
 
-    fotoUrls = [];
-    document.getElementById('thumbs').innerHTML = '';
-    document.getElementById('fotoFiles').value = '';
-    document.getElementById('namaProduk').value = '';
-    document.getElementById('deskripsiProduk').value = '';
-    showMsg('ok', `Produk "${nama}" berhasil disimpan.`);
+    closeForm();
+    showMsg('ok', editId ? `Produk "${nama}" diperbarui.` : `Produk "${nama}" berhasil disimpan.`);
     loadProduk();
   }
 
   async function loadProduk() {
     const { data, error } = await window.sb.from('produk').select('*').order('created_at', { ascending: false });
     if (error) return showMsg('err', 'Gagal memuat: ' + error.message);
-    const rows = data || [];
+    allProducts = data || [];
+    renderProduk();
+  }
+
+  function renderProduk() {
+    const q = (document.getElementById('qSearch').value || '').toLowerCase().trim();
+    const st = document.getElementById('fStatus').value;
+    const rows = allProducts.filter((p) => {
+      if (st && (p.status || 'aktif') !== st) return false;
+      if (!q) return true;
+      return [p.nama_produk, p.kategori, p.brand, p.id_produk, p.deskripsi_default]
+        .some((x) => String(x || '').toLowerCase().includes(q));
+    });
+
     const el = document.getElementById('daftarProduk');
     if (!rows.length) {
-      el.innerHTML = '<div class="card" style="color:var(--muted)">Belum ada produk.</div>';
+      el.innerHTML = '<div class="card" style="color:var(--muted)">Belum ada produk yang cocok.</div>';
       return;
     }
+
     el.innerHTML = rows.map((p) => {
-      const img = Array.isArray(p.foto_gallery) && p.foto_gallery[0] ? p.foto_gallery[0] : '/logo-jastipin-tan.png';
+      const photos = Array.isArray(p.foto_gallery) ? p.foto_gallery : [];
+      const img = photos[0] || '/logo-jastipin-tan.png';
       return `
-        <div class="item">
-          <img src="${esc(img)}" alt="${esc(p.nama_produk)}" onerror="this.src='/logo-jastipin-tan.png'">
-          <div class="item-body">
-            <div style="font-weight:800">${esc(p.nama_produk)}</div>
-            <div style="font-size:0.82rem;color:var(--muted);margin-top:4px">${esc(p.deskripsi_default || '-')}</div>
+        <article class="prod-card" onclick="openDetail('${esc(p.id_produk)}')">
+          <img class="prod-img" src="${esc(img)}" alt="${esc(p.nama_produk)}" onerror="this.src='/logo-jastipin-tan.png'">
+          <div class="prod-body">
+            <div class="prod-meta">
+              <span class="pill">${esc(p.status || 'aktif')}</span>
+              <span class="pill">${esc(p.kategori || 'Tanpa Kategori')}</span>
+              <span class="pill">${photos.length} foto</span>
+            </div>
+            <h3 class="prod-title">${esc(p.nama_produk)}</h3>
+            <p class="prod-desc">${esc(p.deskripsi_default || 'Belum ada deskripsi.')}</p>
+            <div class="prod-info-row">
+              <span>Brand: <strong>${esc(p.brand || '-')}</strong></span>
+              <span>${esc(p.id_produk)}</span>
+            </div>
+            <div class="prod-actions" onclick="event.stopPropagation()">
+              <button type="button" class="btn-act" onclick="openDetail('${esc(p.id_produk)}')">
+                <i data-lucide="eye" size="14"></i>Detail
+              </button>
+              <button type="button" class="btn-act" onclick="editById('${esc(p.id_produk)}')">
+                <i data-lucide="pencil" size="14"></i>Edit
+              </button>
+              <button type="button" class="btn-act danger" onclick="deleteById('${esc(p.id_produk)}', '${esc(p.nama_produk)}')">
+                <i data-lucide="trash-2" size="14"></i>Hapus
+              </button>
+            </div>
           </div>
-        </div>
+        </article>
       `;
     }).join('');
+    if (window.lucide) window.lucide.createIcons();
+  }
+
+  function openDetail(id) {
+    const p = allProducts.find((x) => x.id_produk === id);
+    if (!p) return;
+    const photos = Array.isArray(p.foto_gallery) ? p.foto_gallery : [];
+    const galleryHtml = photos.length
+      ? `<div class="modal-gallery">${photos.map((u) => `<img src="${esc(u)}" alt="">`).join('')}</div>`
+      : '';
+
+    document.getElementById('detailContent').innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">
+        <h2 style="margin:0;font-size:1.15rem;font-weight:800">${esc(p.nama_produk)}</h2>
+        <button type="button" class="btn-soft" onclick="closeDetail()">Tutup</button>
+      </div>
+      ${galleryHtml}
+      <p style="margin:0 0 12px;color:var(--muted);line-height:1.5">${esc(p.deskripsi_default || 'Tidak ada deskripsi.')}</p>
+      <div class="kv-grid">
+        <div class="kv-box"><div class="kv-label">ID Produk</div><div class="kv-val">${esc(p.id_produk)}</div></div>
+        <div class="kv-box"><div class="kv-label">Status</div><div class="kv-val">${esc(p.status || 'aktif')}</div></div>
+        <div class="kv-box"><div class="kv-label">Kategori</div><div class="kv-val">${esc(p.kategori || '-')}</div></div>
+        <div class="kv-box"><div class="kv-label">Brand</div><div class="kv-val">${esc(p.brand || '-')}</div></div>
+        <div class="kv-box"><div class="kv-label">Dibuat</div><div class="kv-val">${esc(fmtDate(p.created_at))}</div></div>
+        <div class="kv-box"><div class="kv-label">Diupdate</div><div class="kv-val">${esc(fmtDate(p.updated_at))}</div></div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button type="button" class="btn-act" onclick="closeDetail();editById('${esc(p.id_produk)}')">Edit Produk</button>
+        <button type="button" class="btn-act danger" onclick="closeDetail();deleteById('${esc(p.id_produk)}','${esc(p.nama_produk)}')">Hapus</button>
+      </div>
+    `;
+    document.getElementById('detailModal').classList.remove('hidden');
+  }
+
+  function closeDetail() {
+    document.getElementById('detailModal').classList.add('hidden');
+  }
+
+  function editById(id) {
+    const p = allProducts.find((x) => x.id_produk === id);
+    if (p) openForm(p);
+  }
+
+  async function deleteById(id, nama) {
+    if (!confirm(`Hapus produk "${nama}"?`)) return;
+    const { error } = await window.sb.from('produk').delete().eq('id_produk', id);
+    if (error) return showMsg('err', 'Gagal hapus: ' + error.message);
+    showMsg('ok', `Produk "${nama}" dihapus.`);
+    loadProduk();
   }
 
   (async function () {
@@ -160,6 +719,9 @@
       location.href = '/';
       return;
     }
+    me = member;
+    document.getElementById('admAvatar').textContent = getInitials(member);
+    if (window.RBAC.applyRbacVisibility) window.RBAC.applyRbacVisibility(member.role);
     loadProduk();
   })();
 </script>
