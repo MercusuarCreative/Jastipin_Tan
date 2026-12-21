@@ -755,25 +755,38 @@
     }
   }
 
+  async function uploadToBucket(bucket, path, file) {
+    return await window.sb.storage.from(bucket).upload(path, file, {
+      upsert: false,
+      contentType: file.type || 'image/jpeg'
+    });
+  }
+
   async function processFiles(files) {
     isUploading = true;
     document.getElementById('btnSubmit').disabled = true;
-    showMsg('ok', `Mengompres & mengupload ${files.length} foto...`);
+    let errCount = 0;
 
     for (let i = 0; i < files.length; i++) {
       const compressed = await compressImage(files[i], 1200, 0.74);
       const uploadFile = compressed && compressed.size ? compressed : files[i];
       const path = buildPhotoPath(uploadFile, i);
-      let { error } = await window.sb.storage.from('PRODUK').upload(path, uploadFile, { upsert: false, contentType: uploadFile.type || 'image/jpeg' });
+
+      let bucket = 'PRODUK';
+      let { error } = await uploadToBucket(bucket, path, uploadFile);
+      if (error && /bucket not found/i.test(error.message || '')) {
+        bucket = 'produk';
+        ({ error } = await uploadToBucket(bucket, path, uploadFile));
+      }
       if (error && uploadFile !== files[i]) {
-        const retry = await window.sb.storage.from('PRODUK').upload(path, files[i], { upsert: false, contentType: files[i].type || 'image/jpeg' });
-        error = retry.error;
+        ({ error } = await uploadToBucket(bucket, path, files[i]));
       }
       if (error) {
+        errCount++;
         showMsg('err', 'Upload gagal: ' + error.message);
         continue;
       }
-      const { data } = window.sb.storage.from('PRODUK').getPublicUrl(path);
+      const { data } = window.sb.storage.from(bucket).getPublicUrl(path);
       if (data?.publicUrl) {
         fotoUrls.push(data.publicUrl);
         renderThumbs();
@@ -783,18 +796,21 @@
     isUploading = false;
     document.getElementById('btnSubmit').disabled = false;
     renderThumbs();
-    document.getElementById('msg').innerHTML = '';
+    if (errCount === 0) document.getElementById('msg').innerHTML = '';
   }
 
   function renderThumbs() {
     const el = document.getElementById('thumbs');
     el.classList.toggle('single-photo', fotoUrls.length === 1);
-    el.innerHTML = fotoUrls.map((u, idx) => `
-      <div class="thumb-916" onclick="openLightbox('${esc(u)}')">
-        <img src="${esc(u)}" alt="">
+    el.innerHTML = fotoUrls.map((u, idx) => {
+      const src = typeof u === 'string' ? u : (u.preview || u.url || '');
+      return `
+      <div class="thumb-916" onclick="openLightbox('${esc(src)}')">
+        <img src="${esc(src)}" alt="" onerror="this.onerror=null;this.src='/logo-jastipin-tan.png';">
         <button type="button" class="del-photo" title="Hapus foto" onclick="event.stopPropagation();fotoUrls.splice(${idx},1);renderThumbs()">×</button>
       </div>
-    `).join('');
+    `;
+    }).join('');
   }
 
   async function submitProduk(e) {
@@ -819,7 +835,7 @@
       tags: parseList(document.getElementById('tagsProduk').value),
       catatan_jastip: document.getElementById('catatanJastip').value.trim() || null,
       deskripsi_default: document.getElementById('deskripsiProduk').value.trim() || null,
-      foto_gallery: fotoUrls,
+      foto_gallery: fotoUrls.map((u) => typeof u === 'string' ? u : (u.url || u.preview || '')).filter(Boolean),
       status: document.getElementById('statusProduk').value || 'aktif',
       updated_at: new Date().toISOString()
     };
