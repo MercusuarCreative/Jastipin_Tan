@@ -523,6 +523,168 @@
     padding-top: 12px;
     border-top: 1px solid var(--border);
   }
+
+  .modal-panel-wide {
+    max-width: 880px;
+  }
+  .upload-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .upload-box {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg);
+    padding: 14px;
+    min-height: 76px;
+  }
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .photo-thumb {
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    aspect-ratio: 1 / 1;
+    background: var(--surface);
+  }
+  .photo-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    cursor: pointer;
+  }
+  .photo-remove {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    border: none;
+    background: rgba(15, 23, 42, 0.78);
+    color: #fff;
+    font-size: 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .variants-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 16px 0 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .variant-card {
+    border: 1px solid var(--border);
+    border-left: 4px solid #16a34a;
+    border-radius: 14px;
+    background: var(--bg);
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .variant-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .variant-grid-3 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  @media (min-width: 720px) {
+    .variant-grid-3 {
+      grid-template-columns: 1.35fr 1fr 1fr;
+    }
+  }
+  .price-combo {
+    display: grid;
+    grid-template-columns: 1fr 68px 86px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .price-combo input,
+  .price-combo select {
+    border: none;
+    background: transparent;
+    color: var(--text);
+    padding: 8px 10px;
+    font-size: 0.84rem;
+    outline: none;
+  }
+  .price-combo select {
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    font-weight: 700;
+  }
+  .price-preview {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 10px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .stock-inline {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 38px;
+  }
+  .check-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    cursor: pointer;
+    user-select: none;
+  }
+  .event-items-box {
+    margin-top: 14px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--bg);
+    padding: 12px 14px;
+  }
+  .item-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .item-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
 </style>
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -699,8 +861,16 @@
 
     <div id="detailBody" class="detail-grid"></div>
 
+    <div class="event-items-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+        <strong style="font-size:0.9rem">Barang di Event Ini</strong>
+        <button type="button" class="portal-btn" onclick="openAddItemModal(activeDetailId)"><i data-lucide="plus" size="14"></i>Tambah Barang</button>
+      </div>
+      <div id="detailItemsList" style="font-size:0.84rem;color:var(--muted)">Memuat barang...</div>
+    </div>
+
     <div class="modal-foot">
-      <a id="detailKatalogLink" href="/admin_katalog.html" class="btn-ghost"><i data-lucide="package" size="15"></i>Kelola Barang</a>
+      <a id="detailKatalogLink" href="/admin_katalog.html" class="btn-ghost"><i data-lucide="package" size="15"></i>Buka Katalog Penuh</a>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button type="button" class="btn-ghost" onclick="editFromDetail()"><i data-lucide="pencil" size="15"></i>Edit</button>
         <button type="button" class="btn-danger" onclick="deleteFromDetail()"><i data-lucide="trash-2" size="15"></i>Hapus</button>
@@ -987,6 +1157,7 @@
     `;
 
     detailModal.classList.remove('hidden');
+    loadEventItems(id);
     if (window.lucide) window.lucide.createIcons();
   }
 
@@ -1143,5 +1314,69 @@
     await loadData();
   }
 </script>
+
+<div id="itemModal" class="modal-backdrop hidden" onclick="if (event.target === this) closeItemModal();">
+  <div class="modal-panel modal-panel-wide">
+    <div class="modal-head">
+      <div>
+        <h2 id="itemModalTitle" style="font-size:1.22rem;font-weight:800;margin:0">Tambah Barang ke Event</h2>
+        <div id="itemModalSub" style="font-size:0.82rem;color:var(--muted);margin-top:2px">Event: -</div>
+      </div>
+      <button type="button" class="icon-btn" onclick="closeItemModal()" aria-label="Tutup"><i data-lucide="x" size="16"></i></button>
+    </div>
+
+    <form id="fBarang" onsubmit="saveEventItem(event)">
+      <input type="hidden" id="itemEventId">
+      <input type="hidden" id="itemEditId">
+
+      <div class="form-row-2">
+        <div class="field">
+          <label>Nama Barang *</label>
+          <input type="text" id="itemNama" class="input" placeholder="Contoh: Falala / Bagelan Keju" required>
+        </div>
+        <div class="field">
+          <label>Kategori</label>
+          <input type="text" id="itemKategori" class="input" placeholder="Makanan / Fashion / Skincare">
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:12px">
+        <label>Deskripsi Produk</label>
+        <input type="text" id="itemDeskripsi" class="input" placeholder="Info bahan, ukuran, rasa, atau ketentuan produk">
+      </div>
+
+      <div class="field" style="margin-bottom:12px">
+        <label>Foto Produk Utama (Bisa lebih dari 1 foto • Klik foto untuk preview besar)</label>
+        <div class="upload-row">
+          <button type="button" class="btn-ghost" onclick="document.getElementById('itemMainFiles').click()"><i data-lucide="upload" size="14"></i>Upload Foto</button>
+          <button type="button" class="btn-ghost" onclick="document.getElementById('itemMainCamera').click()"><i data-lucide="camera" size="14"></i>Kamera Langsung</button>
+          <span style="font-size:0.76rem;color:var(--muted)">Bucket: <strong>PRODUK EVENT</strong></span>
+          <input type="file" id="itemMainFiles" accept="image/*" multiple class="hidden" onchange="handlePhotoFiles(event, 'main')">
+          <input type="file" id="itemMainCamera" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoFiles(event, 'main')">
+        </div>
+        <div id="mainPhotoBox" class="upload-box">
+          <div style="font-size:0.8rem;color:var(--muted)">Belum ada foto produk utama ditambahkan</div>
+        </div>
+      </div>
+
+      <div class="variants-head">
+        <strong id="variantCountLabel" style="font-size:0.84rem;letter-spacing:0.04em;text-transform:uppercase">DAFTAR VARIAN (1)</strong>
+        <button type="button" class="btn-ghost" onclick="addVariantCard()"><i data-lucide="plus" size="14"></i>Tambah Varian</button>
+      </div>
+
+      <div id="variantsContainer"></div>
+
+      <div class="modal-foot">
+        <button type="button" class="btn-ghost" onclick="closeItemModal()">Batal</button>
+        <button type="submit" class="portal-btn" style="padding:10px 18px">Simpan Barang</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="photoPreviewModal" class="modal-backdrop hidden" style="z-index:10000" onclick="this.classList.add('hidden')">
+  <img id="photoPreviewImg" src="" alt="Preview Foto" style="max-width:92vw;max-height:88vh;border-radius:16px;box-shadow:0 24px 64px rgba(0,0,0,0.45)">
+</div>
+
 </body>
 </html>
