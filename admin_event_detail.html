@@ -344,89 +344,96 @@
     allMasterProduk = data || [];
   }
 
-  const signedUrlCache = new Map();
-  const BUCKET_CANDIDATES = ['produk', 'produk-foto', 'product-images', 'images', 'uploads', 'jastip', 'event-produk', 'jastipin-tan', 'foto-produk', 'katalog'];
+  const WATERMARK_LOGO_SRC = '/logo-jastipin-tan.png';
+  const produkSignedUrlCache = new Map();
 
-  function parseStorageRef(val) {
-    if (!val || typeof val !== 'string') return null;
-    const trimmed = val.trim();
-    if (!trimmed) return null;
-    if (/^(data:|blob:)/i.test(trimmed)) return { direct: trimmed };
-
-    const fullMatch = trimmed.match(/^https?:\/\/[^/]+\/storage\/v1\/object\/(?:public|sign|authenticated)\/([^/?#]+)\/([^?#]+)/i);
-    if (fullMatch) {
-      return { bucket: decodeURIComponent(fullMatch[1]), path: decodeURIComponent(fullMatch[2]), direct: trimmed };
+  function parseProdukStorageRef(url) {
+    if (!url || typeof url !== 'string') return null;
+    const raw = url.trim();
+    if (!raw || raw.startsWith('blob:') || raw.startsWith('data:') || raw.startsWith('/')) return null;
+    const m = raw.match(/\/storage\/v1\/object\/(?:public|sign|authenticated)\/([^/?#]+)\/([^?#]+)/i);
+    if (m) {
+      return { bucket: decodeURIComponent(m[1]), path: decodeURIComponent(m[2]) };
     }
-    if (/^https?:\/\//i.test(trimmed)) return { direct: trimmed };
-
-    const clean = trimmed.replace(/^\/+/, '').replace(/^storage\/v1\/object\/(?:public|sign|authenticated)\//i, '');
-    const parts = clean.split('/').filter(Boolean);
-    if (parts.length >= 2 && BUCKET_CANDIDATES.includes(parts[0])) {
-      return { bucket: parts[0], path: parts.slice(1).join('/') };
+    if (!raw.startsWith('http')) {
+      const clean = raw.replace(/^\/+/, '');
+      const parts = clean.split('/').filter(Boolean);
+      if (parts.length >= 2) {
+        return { bucket: parts[0], path: parts.slice(1).join('/') };
+      }
     }
-    return { bucket: 'produk', path: clean };
+    return null;
   }
 
-  function resolveStorageUrl(val) {
-    const ref = parseStorageRef(val);
-    if (!ref) return '';
-    if (ref.direct) return ref.direct;
-    const baseUrl = window.sb?.supabaseUrl || 'https://lsvxjmndfvnnwknwbvxh.supabase.co';
+  async function resolveProdukPhotoUrl(url, seed = '') {
+    if (!url || typeof url !== 'string') return '';
+    const clean = url.trim();
+    if (!clean || clean.startsWith('blob:') || clean.startsWith('data:') || clean.startsWith('/')) return clean;
+    const ref = parseProdukStorageRef(clean);
+    if (!ref || !window.sb?.storage) return clean;
+
+    const cacheKey = `${ref.bucket}/${ref.path}`;
+    const now = Date.now();
+    const cached = produkSignedUrlCache.get(cacheKey);
+    if (cached && cached.expiresAt > now) {
+      return cached.url;
+    }
+
+    const bucketOrder = [ref.bucket, 'PRODUK', 'produk', ...BUCKET_CANDIDATES].filter((v, i, a) => v && a.indexOf(v) === i);
+    for (const b of bucketOrder) {
+      try {
+        const { data, error } = await window.sb.storage.from(b).createSignedUrl(ref.path, 3600);
+        if (!error && data?.signedUrl) {
+          produkSignedUrlCache.set(cacheKey, { url: data.signedUrl, expiresAt: now + 50 * 60 * 1000 });
+          return data.signedUrl;
+        }
+      } catch (_) {}
+    }
+
+    if (clean.startsWith('http')) return clean;
+    const baseUrl = window.sb?.supabaseUrl || 'https://lsvxjmndfvnnwnkwbvxh.supabase.co';
     return `${baseUrl}/storage/v1/object/public/${encodeURIComponent(ref.bucket)}/${ref.path.split('/').map(encodeURIComponent).join('/')}`;
   }
 
+  function extractRawGallery(m, r) {
+    let list = [];
+    const fg = m?.foto_gallery;
+    if (Array.isArray(fg)) {
+      list = fg;
+    } else if (typeof fg === 'string' && fg.trim()) {
+      const s = fg.trim();
+      if (s.startsWith('[')) {
+        try { const parsed = JSON.parse(s); if (Array.isArray(parsed)) list = parsed; } catch (_) {}
+      } else {
+        list = [s];
+      }
+    }
+    const normalized = list
+      .map((g) => typeof g === 'string' ? g : (g && (g.url || g.publicUrl || g.src) ? (g.url || g.publicUrl || g.src) : ''))
+      .filter(Boolean);
+    if (normalized.length) return normalized;
+    const fallback = m?.foto_utama || m?.foto_url || m?.foto || m?.gambar || r?.foto_snapshot || '';
+    return fallback ? [fallback] : [];
+  }
+
   async function hydrateSignedPhotos(rows) {
-    if (!window.sb?.storage || !Array.isArray(rows) || !rows.length) return rows;
-    const candidates = new Map();
-    for (const it of rows) {
-      if (!it.rawFoto) continue;
-      const ref = parseStorageRef(it.rawFoto);
-      if (!ref || ref.direct) continue;
-      const key = `${ref.bucket}/${ref.path}`;
-      if (!signedUrlCache.has(key)) candidates.set(key, ref);
-    }
-    for (const [key, ref] of candidates.entries()) {
-      let resolvedUrl = '';
-      for (const b of [ref.bucket, ...BUCKET_CANDIDATES.filter((x) => x !== ref.bucket)]) {
-        try {
-          const { data, error } = await window.sb.storage.from(b).createSignedUrl(ref.path, 3600);
-          if (!error && data?.signedUrl) {
-            resolvedUrl = data.signedUrl;
-            break;
-          }
-        } catch (_) {}
-      }
-      if (!resolvedUrl) {
-        const baseUrl = window.sb?.supabaseUrl || 'https://lsvxjmndfvnnwnkwbvxh.supabase.co';
-        resolvedUrl = `${baseUrl}/storage/v1/object/public/${encodeURIComponent(ref.bucket)}/${ref.path.split('/').map(encodeURIComponent).join('/')}`;
-      }
-      signedUrlCache.set(key, resolvedUrl);
-    }
-    return rows.map((it) => {
-      if (!it.rawFoto) return it;
-      const ref = parseStorageRef(it.rawFoto);
-      if (ref && !ref.direct) {
-        const signed = signedUrlCache.get(`${ref.bucket}/${ref.path}`);
-        if (signed) return { ...it, foto: signed };
-      }
-      return it;
-    });
+    if (!Array.isArray(rows) || !rows.length) return rows;
+    return await Promise.all(rows.map(async (it) => {
+      const rawList = Array.isArray(it.rawGallery) && it.rawGallery.length
+        ? it.rawGallery
+        : (it.rawFoto ? [it.rawFoto] : []);
+      if (!rawList.length) return { ...it, foto: '', gallery: [] };
+      const resolved = await Promise.all(
+        rawList.map((u) => resolveProdukPhotoUrl(u, it.id_produk || ''))
+      );
+      const valid = resolved.filter(Boolean);
+      return { ...it, gallery: valid, foto: valid[0] || '' };
+    }));
   }
 
   function extractFotoUrl(m, r) {
-    let raw = '';
-    if (Array.isArray(m?.foto_gallery) && m.foto_gallery.length) {
-      raw = m.foto_gallery[0];
-    } else if (typeof m?.foto_gallery === 'string' && m.foto_gallery.trim()) {
-      const s = m.foto_gallery.trim();
-      if (s.startsWith('[')) {
-        try { const a = JSON.parse(s); if (Array.isArray(a) && a[0]) raw = a[0]; } catch (_) {}
-      } else {
-        raw = s;
-      }
-    }
-    raw = raw || m?.foto_utama || m?.foto_url || m?.foto || m?.gambar || r?.foto_snapshot || '';
-    return resolveStorageUrl(raw);
+    const rawList = extractRawGallery(m, r);
+    return rawList[0] || '';
   }
 
   async function loadEventProducts() {
@@ -444,13 +451,15 @@
       rows = phRes.data.map((r) => {
         const m = masterMap.get(String(r.id_produk)) || {};
         const ep = epMap.get(String(r.id_produk)) || {};
+        const rawGallery = extractRawGallery(m, Object.keys(ep).length ? ep : r);
         return {
           id_produk: r.id_produk,
           nama_produk: m.nama_produk || ep.nama_snapshot || r.nama_snapshot || r.id_produk,
           brand: m.brand || '',
           kategori: m.kategori || '',
-          rawFoto: (Array.isArray(m?.foto_gallery) ? m.foto_gallery[0] : m?.foto_gallery) || m?.foto_utama || m?.foto_url || m?.foto || m?.gambar || ep?.foto_snapshot || r?.foto_snapshot || '',
-          foto: extractFotoUrl(m, ep) || extractFotoUrl(m, r),
+          rawGallery,
+          rawFoto: rawGallery[0] || '',
+          foto: rawGallery[0] || '',
           harga_modal: r.harga_modal ?? null,
           harga_jual: r.harga_jual ?? ep.harga_idr ?? 0,
           stok_event: r.stok_event ?? null,
@@ -460,13 +469,15 @@
     } else if (!epRes.error) {
       rows = (epRes.data || []).map((r) => {
         const m = masterMap.get(String(r.id_produk)) || {};
+        const rawGallery = extractRawGallery(m, r);
         return {
           id_produk: r.id_produk,
           nama_produk: m.nama_produk || r.nama_snapshot || r.id_produk,
           brand: m.brand || '',
           kategori: m.kategori || '',
-          rawFoto: (Array.isArray(m?.foto_gallery) ? m.foto_gallery[0] : m?.foto_gallery) || m?.foto_utama || m?.foto_url || m?.foto || m?.gambar || r?.foto_snapshot || '',
-          foto: extractFotoUrl(m, r),
+          rawGallery,
+          rawFoto: rawGallery[0] || '',
+          foto: rawGallery[0] || '',
           harga_modal: null,
           harga_jual: r.harga_idr,
           stok_event: r.stok_event ?? null,
