@@ -1,17 +1,21 @@
-// share_helper.js — Fast standalone share helper untuk Jastipin_Tan (WA Feed, WA Story, IG Feed, IG Status)
-// Fitur:
-// - Cache hasil bake watermark di memori (instan saat share ulang)
-// - Bounded worker pool (concurrency 3) untuk multi-foto tanpa bikin HP freeze
-// - Watermark tanpa lingkaran putih (langsung drawImage logo transparan)
-// - Mode 1 foto (default WA Feed), mode kolase + link (shareCollageToWaFeed), & mode banyak foto (shareGalleryToWaFeed)
+// share_helper.js — Auto-layout collage & public-link share helper untuk Jastipin_Tan
+// - Otomatis pilih layout 1 / 2 / 4 / 6 / 8 foto sesuai jumlah foto tersedia
+// - Preset channel: WA Feed (1:1), WA Story (9:16), IG Feed (4:5), IG Story (9:16)
+// - Link publik tunggal (anti-double link) + fallback aman
 
 (function (global) {
   'use strict';
 
   const DEFAULT_LOGO_URL = '/logo-jastipin-tan.png?v=20261220';
-  const MAX_SHARE_PHOTOS = 6;
   const BAKE_CONCURRENCY = 3;
   const bakedCache = new Map();
+
+  const CHANNEL_PRESETS = {
+    wa_feed:  { label: 'WA Feed',  width: 1200, height: 1200, maxPhotos: 8, quality: 0.86 },
+    wa_story: { label: 'WA Story', width: 1080, height: 1920, maxPhotos: 6, quality: 0.86 },
+    ig_feed:  { label: 'IG Feed',  width: 1080, height: 1350, maxPhotos: 8, quality: 0.86 },
+    ig_story: { label: 'IG Story', width: 1080, height: 1920, maxPhotos: 6, quality: 0.86 },
+  };
 
   function defaultFmtRp(n) {
     return Number(n || 0) ? 'Rp ' + Number(n).toLocaleString('id-ID') : 'Hubungi Admin';
@@ -29,6 +33,57 @@
         return { label: String(label || 'Varian').trim(), price: Number(price || 0) };
       })
       .filter(Boolean);
+  }
+
+  function pickTierCount(total, maxPhotos = 8) {
+    const n = Math.min(maxPhotos, Math.max(0, Number(total) || 0));
+    if (n === 0) return 0;
+    if (n === 1) return 1;
+    if (n === 2) return 2;
+    if (n <= 5) return 4;
+    if (n <= 7) return 6;
+    return 8;
+  }
+
+  function getGridSpec(count, width, height) {
+    const specs = {
+      1: [[0, 0, 1, 1]],
+      2: [
+        [0, 0, 0.5, 1],
+        [0.5, 0, 0.5, 1],
+      ],
+      4: [
+        [0, 0, 0.5, 0.5],
+        [0.5, 0, 0.5, 0.5],
+        [0, 0.5, 0.5, 0.5],
+        [0.5, 0.5, 0.5, 0.5],
+      ],
+      6: [
+        [0, 0, 0.5, 0.3333],
+        [0.5, 0, 0.5, 0.3333],
+        [0, 0.3333, 0.5, 0.3333],
+        [0.5, 0.3333, 0.5, 0.3333],
+        [0, 0.6666, 0.5, 0.3334],
+        [0.5, 0.6666, 0.5, 0.3334],
+      ],
+      8: [
+        [0, 0, 0.5, 0.25],
+        [0.5, 0, 0.5, 0.25],
+        [0, 0.25, 0.5, 0.25],
+        [0.5, 0.25, 0.5, 0.25],
+        [0, 0.5, 0.5, 0.25],
+        [0.5, 0.5, 0.5, 0.25],
+        [0, 0.75, 0.5, 0.25],
+        [0.5, 0.75, 0.5, 0.25],
+      ],
+    };
+    const rects = specs[count] || specs[4];
+    return rects.map(([rx, ry, rw, rh]) => ({
+      x: rx * width,
+      y: ry * height,
+      w: rw * width,
+      h: rh * height,
+    }));
   }
 
   function buildCaption(item, opts = {}) {
@@ -59,24 +114,32 @@
     return lines.join('\n');
   }
 
-  function buildShareUrl(item, opts = {}) {
-    if (opts.shareUrl) return String(opts.shareUrl);
-    try {
-      const base = global.location?.origin || '';
-      const ev = opts.eventId ? `event=${encodeURIComponent(opts.eventId)}` : '';
-      const pr = item?.id_produk ? `produk=${encodeURIComponent(item.id_produk)}` : '';
-      const qs = [ev, pr].filter(Boolean).join('&');
-      return qs ? `${base}/event_detail.html?${qs}` : (global.location?.href || '');
-    } catch (_) {
-      return '';
-    }
+  function buildPublicShareUrl(item, opts = {}) {
+    if (opts.shareUrl) return String(opts.shareUrl).trim();
+    const publicBase = String(
+      opts.publicBaseUrl ||
+      global.JASTIPIN_PUBLIC_SHARE_BASE ||
+      global.location?.origin ||
+      ''
+    ).replace(/\/+$/, '');
+
+    const ev = opts.eventId ? `event=${encodeURIComponent(opts.eventId)}` : '';
+    const pr = item?.id_produk ? `produk=${encodeURIComponent(item.id_produk)}` : '';
+    const qs = [ev, pr].filter(Boolean).join('&');
+    if (!publicBase) return '';
+    return qs ? `${publicBase}/p.html?${qs}` : `${publicBase}/`;
+  }
+
+  function stripExistingUrls(text) {
+    return String(text || '').replace(/https?:\/\/\S+/gi, '').replace(/\n{3,}/g, '\n\n').trim();
   }
 
   function buildCaptionWithLink(item, opts = {}) {
-    const baseCaption = buildCaption(item, opts);
-    const url = buildShareUrl(item, opts);
-    if (!url) return baseCaption;
-    return `${baseCaption}\n\nLihat detail & foto lengkap:\n${url}`;
+    const cleanBase = stripExistingUrls(buildCaption(item, opts));
+    const url = buildPublicShareUrl(item, opts);
+    if (!url) return cleanBase;
+    if (cleanBase.includes(url)) return cleanBase;
+    return `${cleanBase}\n\nLihat detail & foto lengkap:\n${url}`;
   }
 
   async function loadDrawable(url) {
@@ -134,317 +197,166 @@
     return promise;
   }
 
-  async function bakeWatermarkedBlob(photoUrl, logoUrl = DEFAULT_LOGO_URL, opts = {}) {
-    const maxDim = Number(opts.maxDim) || 1280;
-    const quality = Number(opts.quality) || 0.86;
-    const cacheKey = `${photoUrl}::${logoUrl}::${maxDim}::${quality}`;
+  async function bakeAutoCollageBlob(item, channel = 'wa_feed', opts = {}) {
+    const Media = global.JastipinMedia || {};
+    const logoUrl = opts.logoUrl || (Media.getStoreLogoUrl ? Media.getStoreLogoUrl() : DEFAULT_LOGO_URL);
+    const preset = CHANNEL_PRESETS[channel] || CHANNEL_PRESETS.wa_feed;
 
-    if (bakedCache.has(cacheKey)) {
-      return await bakedCache.get(cacheKey);
-    }
+    const width = Number(opts.width) || preset.width;
+    const height = Number(opts.height) || preset.height;
+    const gap = Number(opts.gap) ?? 10;
+    const quality = Number(opts.quality) || preset.quality;
+
+    const rawPhotos = (
+      Array.isArray(item?.gallery) && item.gallery.length
+        ? item.gallery
+        : (item?.foto ? [item.foto] : [])
+    ).filter(Boolean);
+
+    const tierCount = pickTierCount(rawPhotos.length, opts.maxPhotos || preset.maxPhotos);
+    if (!tierCount) return null;
+
+    const photos = rawPhotos.slice(0, tierCount);
+    const cacheKey = `auto::${channel}::${width}x${height}::${tierCount}::${logoUrl}::${photos.join('|')}`;
+    if (bakedCache.has(cacheKey)) return await bakedCache.get(cacheKey);
 
     const job = (async () => {
-      const photo = await loadDrawable(photoUrl);
+      const drawables = new Array(photos.length).fill(null);
+      let cursor = 0;
+      async function worker() {
+        while (cursor < photos.length) {
+          const i = cursor++;
+          try { drawables[i] = await loadDrawable(photos[i]); } catch (_) { drawables[i] = null; }
+        }
+      }
+      await Promise.all(
+        Array.from({ length: Math.min(BAKE_CONCURRENCY, photos.length) }, worker)
+      );
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, width, height);
+
       try {
-        const scale = Math.min(1, maxDim / Math.max(photo.width || 1, photo.height || 1));
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.max(1, Math.round((photo.width || 1) * scale));
-        canvas.height = Math.max(1, Math.round((photo.height || 1) * scale));
-        const ctx = canvas.getContext('2d');
-        photo.draw(ctx, 0, 0, canvas.width, canvas.height);
+        const rects = getGridSpec(tierCount, width, height);
+        rects.forEach((r, i) => {
+          const d = drawables[i];
+          if (!d) return;
+          const x = r.x + gap / 2;
+          const y = r.y + gap / 2;
+          const w = Math.max(1, r.w - gap);
+          const h = Math.max(1, r.h - gap);
+
+          const scale = Math.max(w / (d.width || 1), h / (d.height || 1));
+          const sw = w / scale;
+          const sh = h / scale;
+          const sx = Math.max(0, ((d.width || 1) - sw) / 2);
+          const sy = Math.max(0, ((d.height || 1) - sh) / 2);
+
+          ctx.save();
+          ctx.beginPath();
+          if (typeof ctx.roundRect === 'function') ctx.roundRect(x, y, w, h, 14);
+          else ctx.rect(x, y, w, h);
+          ctx.clip();
+
+          const tmp = document.createElement('canvas');
+          tmp.width = d.width || 1;
+          tmp.height = d.height || 1;
+          d.draw(tmp.getContext('2d'), 0, 0, tmp.width, tmp.height);
+          ctx.drawImage(tmp, sx, sy, sw, sh, x, y, w, h);
+          ctx.restore();
+        });
 
         const logo = await getLogoDrawable(logoUrl);
         if (logo) {
-          const size = Math.round(Math.min(canvas.width, canvas.height) * 0.25);
-          const cx = canvas.width / 2;
-          const cy = canvas.height / 2;
+          const size = Math.round(Math.min(width, height) * 0.2);
           ctx.save();
-          ctx.globalAlpha = 0.6;
-          logo.draw(ctx, cx - size / 2, cy - size / 2, size, size);
+          ctx.globalAlpha = 0.65;
+          logo.draw(ctx, width / 2 - size / 2, height / 2 - size / 2, size, size);
           ctx.restore();
         }
 
         return await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
       } finally {
-        photo.cleanup();
+        drawables.forEach((d) => { if (d && d.cleanup) d.cleanup(); });
       }
     })();
 
     bakedCache.set(cacheKey, job);
-    const result = await job;
-    if (!result) bakedCache.delete(cacheKey);
-    else bakedCache.set(cacheKey, Promise.resolve(result));
-    return result;
-  }
-
-  async function bakeCollageBlob(item, logoUrl = DEFAULT_LOGO_URL, opts = {}) {
-    const maxPhotos = Math.min(6, Math.max(2, Number(opts.maxPhotos) || 4));
-    const photos = (
-      Array.isArray(item?.gallery) && item.gallery.length
-        ? item.gallery
-        : (item?.foto ? [item.foto] : [])
-    ).filter(Boolean).slice(0, maxPhotos);
-
-    if (!photos.length) return null;
-    if (photos.length === 1) {
-      return await bakeWatermarkedBlob(photos[0], logoUrl, { maxDim: 1280, quality: 0.86 });
-    }
-
-    const canvasW = Number(opts.width) || 1200;
-    const canvasH = Number(opts.height) || 1200;
-    const gap = Number(opts.gap) || 12;
-    const cols = 2;
-    const rows = Math.ceil(photos.length / cols);
-    const cellW = Math.floor((canvasW - gap * (cols + 1)) / cols);
-    const cellH = Math.floor((canvasH - gap * (rows + 1)) / rows);
-
-    const drawables = await Promise.all(
-      photos.map(async (u) => {
-        try { return await loadDrawable(u); } catch (_) { return null; }
-      })
-    );
-
-    const canvas = document.createElement('canvas');
-    canvas.width = canvasW;
-    canvas.height = canvasH;
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#f8fafc';
-    ctx.fillRect(0, 0, canvasW, canvasH);
-
-    try {
-      drawables.forEach((d, i) => {
-        if (!d) return;
-        const col = i % cols;
-        const row = Math.floor(i / cols);
-        const x = gap + col * (cellW + gap);
-        const y = gap + row * (cellH + gap);
-
-        const scale = Math.max(cellW / (d.width || 1), cellH / (d.height || 1));
-        const sw = cellW / scale;
-        const sh = cellH / scale;
-        const sx = Math.max(0, ((d.width || 1) - sw) / 2);
-        const sy = Math.max(0, ((d.height || 1) - sh) / 2);
-
-        ctx.save();
-        ctx.beginPath();
-        if (typeof ctx.roundRect === 'function') ctx.roundRect(x, y, cellW, cellH, 14);
-        else ctx.rect(x, y, cellW, cellH);
-        ctx.clip();
-
-        const tmp = document.createElement('canvas');
-        tmp.width = d.width || 1;
-        tmp.height = d.height || 1;
-        d.draw(tmp.getContext('2d'), 0, 0, tmp.width, tmp.height);
-        ctx.drawImage(tmp, sx, sy, sw, sh, x, y, cellW, cellH);
-        ctx.restore();
-      });
-
-      const logo = await getLogoDrawable(logoUrl);
-      if (logo) {
-        const size = Math.round(Math.min(canvasW, canvasH) * 0.22);
-        ctx.save();
-        ctx.globalAlpha = 0.65;
-        logo.draw(ctx, canvasW / 2 - size / 2, canvasH / 2 - size / 2, size, size);
-        ctx.restore();
-      }
-
-      return await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', Number(opts.quality) || 0.85));
-    } finally {
-      drawables.forEach((d) => { if (d && d.cleanup) d.cleanup(); });
-    }
-  }
-
-  async function bakeGalleryFiles(item, logoUrl = DEFAULT_LOGO_URL, opts = {}) {
-    const limit = Number(opts.maxPhotos) || MAX_SHARE_PHOTOS;
-    const photos = (
-      Array.isArray(item?.gallery) && item.gallery.length
-        ? item.gallery
-        : (item?.foto ? [item.foto] : [])
-    ).filter(Boolean).slice(0, limit);
-
-    const slug = String(item?.id_produk || 'produk').replace(/[^a-zA-Z0-9_-]/g, '_');
-    const files = new Array(photos.length);
-    let failedCount = 0;
-    let cursor = 0;
-
-    async function worker() {
-      while (cursor < photos.length) {
-        const idx = cursor++;
-        try {
-          const blob = await bakeWatermarkedBlob(photos[idx], logoUrl, opts);
-          if (blob) {
-            files[idx] = new File([blob], `${slug}_${idx + 1}.jpg`, { type: 'image/jpeg' });
-          } else {
-            failedCount++;
-          }
-        } catch (_) {
-          failedCount++;
-        }
-      }
-    }
-
-    const workers = Array.from({ length: Math.min(BAKE_CONCURRENCY, Math.max(1, photos.length)) }, worker);
-    await Promise.all(workers);
-
-    return {
-      files: files.filter(Boolean),
-      totalPhotos: photos.length,
-      failedCount,
-    };
+    const res = await job;
+    if (!res) bakedCache.delete(cacheKey);
+    else bakedCache.set(cacheKey, Promise.resolve(res));
+    return res;
   }
 
   function canShareFiles(files) {
     if (!global.navigator || typeof global.navigator.share !== 'function') return false;
     if (!Array.isArray(files) || !files.length) return false;
     if (typeof global.navigator.canShare === 'function') {
-      try {
-        return Boolean(global.navigator.canShare({ files }));
-      } catch (_) {
-        return false;
-      }
+      try { return Boolean(global.navigator.canShare({ files })); } catch (_) { return false; }
     }
     return true;
   }
 
-  async function copyCaptionQuietly(caption) {
-    try {
-      await global.navigator?.clipboard?.writeText(caption);
-      return true;
-    } catch (_) {
-      return false;
-    }
+  async function copyCaptionQuietly(text) {
+    try { await global.navigator?.clipboard?.writeText(text); return true; } catch (_) { return false; }
   }
 
-  async function shareFilesWithCaption(files, caption, meta = {}) {
-    const copied = await copyCaptionQuietly(caption);
-
-    if (canShareFiles(files)) {
-      try {
-        await global.navigator.share({ files, text: caption });
-        return { mode: 'native', filesCount: files.length, copied, caption, ...meta };
-      } catch (err) {
-        if (err?.name === 'AbortError') {
-          return { mode: 'aborted', filesCount: files.length, copied, caption, ...meta };
-        }
-        if (files.length > 1 && canShareFiles([files[0]])) {
-          try {
-            await global.navigator.share({ files: [files[0]], text: caption });
-            return { mode: 'native_single', filesCount: 1, copied, caption, ...meta };
-          } catch (err2) {
-            if (err2?.name === 'AbortError') {
-              return { mode: 'aborted', filesCount: files.length, copied, caption, ...meta };
-            }
-          }
-        }
-        try {
-          await global.navigator.share({ files: [files[0]] });
-          return { mode: 'native_files_only', filesCount: 1, copied, caption, ...meta };
-        } catch (err3) {
-          if (err3?.name === 'AbortError') {
-            return { mode: 'aborted', filesCount: files.length, copied, caption, ...meta };
-          }
-        }
-      }
-    }
-
-    return {
-      mode: 'clipboard_only',
-      reason: !global.navigator?.share ? 'no_navigator_share' : (!files.length ? 'no_files_baked' : 'can_share_false'),
-      copied,
-      filesCount: files.length,
-      caption,
-      ...meta,
-    };
-  }
-
-  async function shareToWaFeed(item, opts = {}) {
-    const Media = global.JastipinMedia || {};
-    const logoUrl = opts.logoUrl || (Media.getStoreLogoUrl ? Media.getStoreLogoUrl() : DEFAULT_LOGO_URL);
-    const caption = buildCaptionWithLink(item, opts);
-    const photoUrl = (Array.isArray(item?.gallery) && item.gallery[0]) || item?.foto || '';
+  async function shareByChannel(item, channel = 'wa_feed', opts = {}) {
+    const preset = CHANNEL_PRESETS[channel] || CHANNEL_PRESETS.wa_feed;
+    const shareUrl = buildPublicShareUrl(item, opts);
+    const captionWithLink = buildCaptionWithLink(item, opts);
     const slug = String(item?.id_produk || 'produk').replace(/[^a-zA-Z0-9_-]/g, '_');
 
     let files = [];
     let bakeError = '';
-    if (photoUrl) {
-      try {
-        const blob = await bakeWatermarkedBlob(photoUrl, logoUrl, { maxDim: 1280, quality: 0.88 });
-        if (blob) files = [new File([blob], `${slug}_1.jpg`, { type: 'image/jpeg' })];
-      } catch (err) {
-        bakeError = err?.message || 'bake_failed';
-      }
-    }
+    let tierCount = 0;
 
-    return await shareFilesWithCaption(files, caption, { bakeError, totalPhotos: photoUrl ? 1 : 0 });
-  }
-
-  async function shareCollageToWaFeed(item, opts = {}) {
-    const Media = global.JastipinMedia || {};
-    const logoUrl = opts.logoUrl || (Media.getStoreLogoUrl ? Media.getStoreLogoUrl() : DEFAULT_LOGO_URL);
-    const caption = buildCaptionWithLink(item, opts);
-    const shareUrl = buildShareUrl(item, opts);
-    const slug = String(item?.id_produk || 'produk').replace(/[^a-zA-Z0-9_-]/g, '_');
-
-    let files = [];
-    let bakeError = '';
     try {
-      const blob = await bakeCollageBlob(item, logoUrl, { maxPhotos: opts.maxPhotos || 4 });
-      if (blob) files = [new File([blob], `${slug}_collage.jpg`, { type: 'image/jpeg' })];
+      const rawCount = Array.isArray(item?.gallery) && item.gallery.length ? item.gallery.length : (item?.foto ? 1 : 0);
+      tierCount = pickTierCount(rawCount, opts.maxPhotos || preset.maxPhotos);
+      const blob = await bakeAutoCollageBlob(item, channel, opts);
+      if (blob) {
+        files = [new File([blob], `${slug}_${channel}_${tierCount}p.jpg`, { type: 'image/jpeg' })];
+      }
     } catch (err) {
-      bakeError = err?.message || 'collage_failed';
+      bakeError = err?.message || 'bake_failed';
     }
 
-    const copied = await copyCaptionQuietly(caption);
+    const copied = await copyCaptionQuietly(captionWithLink);
+
     if (canShareFiles(files)) {
       try {
-        await global.navigator.share({ files, text: caption, url: shareUrl || undefined });
-        return { mode: 'native', filesCount: files.length, copied, caption, shareUrl, bakeError };
+        await global.navigator.share({ files, text: captionWithLink });
+        return { mode: 'native', channel, tierCount, filesCount: files.length, copied, shareUrl, caption: captionWithLink, bakeError };
       } catch (err) {
-        if (err?.name === 'AbortError') return { mode: 'aborted', filesCount: files.length, copied, caption, shareUrl };
+        if (err?.name === 'AbortError') return { mode: 'aborted', channel, tierCount, filesCount: files.length, copied, shareUrl };
       }
     }
 
     if (global.navigator && typeof global.navigator.share === 'function' && shareUrl) {
       try {
-        await global.navigator.share({ title: item?.nama_produk || 'Produk', text: caption, url: shareUrl });
-        return { mode: 'native_link_only', filesCount: 0, copied, caption, shareUrl, bakeError };
+        await global.navigator.share({ title: item?.nama_produk || 'Produk', text: stripExistingUrls(buildCaption(item, opts)), url: shareUrl });
+        return { mode: 'native_link_only', channel, tierCount: 0, filesCount: 0, copied, shareUrl, caption: captionWithLink, bakeError };
       } catch (err) {
-        if (err?.name === 'AbortError') return { mode: 'aborted', filesCount: 0, copied, caption, shareUrl };
+        if (err?.name === 'AbortError') return { mode: 'aborted', channel, tierCount: 0, filesCount: 0, copied, shareUrl };
       }
     }
 
-    return { mode: 'clipboard_only', copied, caption, shareUrl, bakeError };
-  }
-
-  async function shareGalleryToWaFeed(item, opts = {}) {
-    const Media = global.JastipinMedia || {};
-    const logoUrl = opts.logoUrl || (Media.getStoreLogoUrl ? Media.getStoreLogoUrl() : DEFAULT_LOGO_URL);
-    const caption = buildCaptionWithLink(item, opts);
-    const { files, totalPhotos, failedCount } = await bakeGalleryFiles(item, logoUrl, {
-      maxDim: 1080,
-      quality: 0.82,
-      maxPhotos: opts.maxPhotos || MAX_SHARE_PHOTOS,
-    });
-    return await shareFilesWithCaption(files, caption, { totalPhotos, failedCount });
-  }
-
-  async function copyChannelCaption(item, opts = {}) {
-    const caption = buildCaptionWithLink(item, opts);
-    const copied = await copyCaptionQuietly(caption);
-    return { copied, caption };
+    return { mode: 'clipboard_only', channel, tierCount, filesCount: 0, copied, shareUrl, caption: captionWithLink, bakeError };
   }
 
   global.JastipinShare = {
+    CHANNEL_PRESETS,
+    pickTierCount,
     buildCaption,
-    buildShareUrl,
+    buildPublicShareUrl,
     buildCaptionWithLink,
     extractVariants,
-    bakeWatermarkedBlob,
-    bakeCollageBlob,
-    bakeGalleryFiles,
-    shareToWaFeed,
-    shareCollageToWaFeed,
-    shareGalleryToWaFeed,
-    copyChannelCaption,
+    bakeAutoCollageBlob,
+    shareByChannel,
   };
 })(window);
