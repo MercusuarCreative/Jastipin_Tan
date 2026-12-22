@@ -7,6 +7,7 @@
 <link rel="icon" type="image/png" href="/logo-jastipin-tan.png?v=20261220">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/logo-jastipin-tan.png">
+<link rel="preload" as="image" href="/logo-jastipin-tan.png?v=20261220">
 <title>Detail Event - Jastipin_Tan</title>
 <style>
   html, body { width: 100%; min-height: 100%; margin: 0; padding: 0; }
@@ -69,6 +70,8 @@
   .prod-sku { font-size: 0.64rem; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .prod-price { font-size: 0.88rem; font-weight: 800; color: var(--brand); margin-top: 2px; }
   .prod-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: auto; padding-top: 7px; border-top: 1px solid var(--border); min-height: 30px; }
+  .card-share-btn { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+  .card-share-btn:hover { border-color: var(--brand); color: var(--brand); }
 
   .modal-backdrop { position: fixed; inset: 0; z-index: 9999; background: rgba(15, 23, 42, 0.56); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; padding: 16px; }
   .modal-panel { width: 100%; max-width: 720px; max-height: 92vh; overflow-y: auto; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 20px; padding: 22px 24px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.32); }
@@ -99,6 +102,9 @@
   .inline-err.show { display: block; }
   .field-err { margin-top: 6px; font-size: 0.78rem; font-weight: 700; color: #b91c1c; }
   .input.input-err { border-color: #dc2626; }
+  .share-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .share-option-btn { justify-content: center; padding: 13px 14px; font-weight: 800; }
+  .share-preview-box { margin-top: 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); font-size: 0.78rem; color: var(--text); white-space: pre-wrap; max-height: 180px; overflow-y: auto; }
   .hidden { display: none !important; }
 </style>
 <script src="https://unpkg.com/lucide@latest"></script>
@@ -158,6 +164,28 @@
 
 <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
 
+<div id="shareModal" class="modal-backdrop hidden" onclick="if (event.target === this) closeShareModal();" style="z-index:10020">
+  <div class="modal-panel" style="max-width:440px">
+    <div class="modal-head">
+      <div>
+        <h2 style="font-size:1.08rem;font-weight:800;margin:0">Bagikan Produk</h2>
+        <div id="shareProdName" style="font-size:0.78rem;color:var(--muted);margin-top:2px"></div>
+      </div>
+      <button type="button" class="icon-btn" onclick="closeShareModal()" aria-label="Tutup"><i data-lucide="x" size="16"></i></button>
+    </div>
+
+    <div class="share-grid">
+      <button type="button" id="btnShareWaFeed" class="portal-btn share-option-btn" onclick="shareToWaFeed()">WA Feed</button>
+      <button type="button" class="btn-ghost share-option-btn" onclick="sharePlaceholder('WA Story')">WA Story</button>
+      <button type="button" class="btn-ghost share-option-btn" onclick="sharePlaceholder('IG Feed')">IG Feed</button>
+      <button type="button" class="btn-ghost share-option-btn" onclick="sharePlaceholder('IG Status')">IG Status</button>
+    </div>
+
+    <div id="shareStatusText" style="font-size:0.78rem;color:var(--muted);margin-top:12px;line-height:1.45"></div>
+    <div id="shareCaptionPreview" class="share-preview-box"></div>
+  </div>
+</div>
+
 <div id="productDetailModal" class="modal-backdrop hidden" onclick="if (event.target === this) closeProductDetailModal();">
   <div class="modal-panel" style="max-width:920px">
     <div class="modal-head">
@@ -166,6 +194,7 @@
         <div id="detSku" style="font-size:0.74rem;color:var(--muted);margin-top:2px"></div>
       </div>
       <div style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0">
+        <button type="button" id="btnDetShare" class="icon-btn" title="Share" aria-label="Share barang"><i data-lucide="share-2" size="15"></i></button>
         <button type="button" id="btnDetDelete" class="icon-btn" title="Hapus" aria-label="Hapus barang" style="border-color:color-mix(in srgb, var(--danger) 45%, var(--border));background:color-mix(in srgb, var(--danger) 10%, var(--bg));color:var(--danger)"><i data-lucide="trash-2" size="15"></i></button>
         <button type="button" id="btnDetEdit" class="icon-btn" title="Edit" aria-label="Edit barang"><i data-lucide="pencil" size="15"></i></button>
         <button type="button" class="icon-btn" onclick="closeProductDetailModal()" aria-label="Tutup"><i data-lucide="x" size="16"></i></button>
@@ -236,6 +265,7 @@
   const eventId = params.get('event') || params.get('id') || '';
   let allMasterProduk = [];
   let eventItems = [];
+  let _shareTargetItem = null;
   const Media = window.JastipinMedia || {};
 
   const addProductModal = document.getElementById('addProductModal');
@@ -265,7 +295,9 @@
     return Number.isNaN(dt.getTime()) ? String(d) : dt.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
   };
 
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeProductDetailModal(); closeAddProductModal(); } });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { closeShareModal(); closeProductDetailModal(); closeAddProductModal(); }
+  });
   bindMoneyInputs(['fHargaModal', 'fHargaJual', 'fStokEvent']);
 
   function validateHargaJualVsModal() {
@@ -345,13 +377,41 @@
         const m = masterMap.get(String(r.id_produk)) || {};
         const ep = epMap.get(String(r.id_produk)) || {};
         const rawGallery = Media.extractRawGallery ? Media.extractRawGallery(m, Object.keys(ep).length ? ep : r) : [];
-        return { id_produk: r.id_produk, nama_produk: m.nama_produk || ep.nama_snapshot || r.nama_snapshot || r.id_produk, brand: m.brand || '', kategori: m.kategori || '', rawGallery, rawFoto: rawGallery[0] || '', foto: rawGallery[0] || '', harga_modal: r.harga_modal ?? null, harga_jual: r.harga_jual ?? ep.harga_idr ?? 0, stok_event: r.stok_event ?? null, catatan: r.catatan ?? '' };
+        return {
+          id_produk: r.id_produk,
+          nama_produk: m.nama_produk || ep.nama_snapshot || r.nama_snapshot || r.id_produk,
+          deskripsi: m.deskripsi || ep.deskripsi || r.deskripsi || '',
+          brand: m.brand || '',
+          kategori: m.kategori || '',
+          variants: r.variants ?? r.varian ?? m.variants ?? m.varian ?? null,
+          rawGallery,
+          rawFoto: rawGallery[0] || '',
+          foto: rawGallery[0] || '',
+          harga_modal: r.harga_modal ?? null,
+          harga_jual: r.harga_jual ?? ep.harga_idr ?? 0,
+          stok_event: r.stok_event ?? null,
+          catatan: r.catatan ?? ''
+        };
       });
     } else if (!epRes.error) {
       rows = (epRes.data || []).map((r) => {
         const m = masterMap.get(String(r.id_produk)) || {};
         const rawGallery = Media.extractRawGallery ? Media.extractRawGallery(m, r) : [];
-        return { id_produk: r.id_produk, nama_produk: m.nama_produk || r.nama_snapshot || r.id_produk, brand: m.brand || '', kategori: m.kategori || '', rawGallery, rawFoto: rawGallery[0] || '', foto: rawGallery[0] || '', harga_modal: null, harga_jual: r.harga_idr, stok_event: r.stok_event ?? null, catatan: r.catatan ?? '' };
+        return {
+          id_produk: r.id_produk,
+          nama_produk: m.nama_produk || r.nama_snapshot || r.id_produk,
+          deskripsi: m.deskripsi || r.deskripsi || '',
+          brand: m.brand || '',
+          kategori: m.kategori || '',
+          variants: r.variants ?? r.varian ?? m.variants ?? m.varian ?? null,
+          rawGallery,
+          rawFoto: rawGallery[0] || '',
+          foto: rawGallery[0] || '',
+          harga_modal: null,
+          harga_jual: r.harga_idr,
+          stok_event: r.stok_event ?? null,
+          catatan: r.catatan ?? ''
+        };
       });
     } else {
       itemsGrid.innerHTML = `<div style="color:var(--danger)">Gagal memuat barang: ${esc(epRes.error.message)}</div>`;
@@ -381,12 +441,170 @@
             <div class="prod-sku">${esc(it.id_produk)}</div>
             <div class="prod-price">${esc(fmtRp(it.harga_jual))}</div>
             ${it.catatan ? `<div style="font-size:0.7rem;color:var(--muted)">${esc(it.catatan)}</div>` : ''}
-            <div class="prod-foot"><span style="font-size:0.7rem;color:var(--muted);font-weight:700">${metaLabel}</span></div>
+            <div class="prod-foot">
+              <span style="font-size:0.7rem;color:var(--muted);font-weight:700">${metaLabel}</span>
+              <button type="button" class="card-share-btn" title="Share" aria-label="Share produk" onclick="openShareModal('${esc(it.id_produk)}', event)"><i data-lucide="share-2" size="13"></i></button>
+            </div>
           </div>
         </article>
       `;
     }).join('');
     if (window.lucide) window.lucide.createIcons();
+  }
+
+  function extractProductVariants(it) {
+    const raw = it?.variants ?? it?.varian ?? it?.harga_varian ?? null;
+    if (!Array.isArray(raw)) return [];
+    return raw
+      .map((v) => {
+        if (!v || typeof v !== 'object') return null;
+        const label = v.nama || v.nama_varian || v.label || v.varian || '';
+        const price = v.harga ?? v.harga_jual ?? v.harga_idr ?? null;
+        if (!label && (price === null || price === undefined)) return null;
+        return { label: String(label || 'Varian').trim(), price: Number(price || 0) };
+      })
+      .filter(Boolean);
+  }
+
+  function buildWaFeedCaption(it) {
+    const lines = [];
+    lines.push(`*${it.nama_produk || it.id_produk}*`);
+    const deskripsi = (it.deskripsi || it.catatan || '').trim();
+    if (deskripsi) lines.push(deskripsi);
+    lines.push(`Harga: ${fmtRp(it.harga_jual)}`);
+
+    const variants = extractProductVariants(it);
+    if (variants.length) {
+      lines.push('');
+      lines.push('Varian:');
+      variants.forEach((v) => {
+        lines.push(`- ${v.label} - ${fmtRp(v.price)}`);
+      });
+    }
+
+    const evTitle = document.getElementById('evTitle')?.textContent?.trim();
+    if (evTitle && evTitle !== 'Memuat Event...') {
+      lines.push('');
+      lines.push(`Event: ${evTitle}`);
+    }
+    return lines.join('\n');
+  }
+
+  function openShareModal(prodId, ev) {
+    if (ev) ev.stopPropagation();
+    const it = eventItems.find((x) => String(x.id_produk) === String(prodId));
+    if (!it) return;
+    _shareTargetItem = it;
+    document.getElementById('shareProdName').textContent = it.nama_produk || it.id_produk;
+    document.getElementById('shareStatusText').textContent = '';
+    document.getElementById('shareCaptionPreview').textContent = buildWaFeedCaption(it);
+    document.getElementById('shareModal').classList.remove('hidden');
+    if (window.lucide) window.lucide.createIcons();
+  }
+
+  function closeShareModal() {
+    document.getElementById('shareModal')?.classList.add('hidden');
+  }
+
+  async function loadImageForCanvas(url) {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.decoding = 'async';
+    await new Promise((resolve, reject) => {
+      img.onload = resolve;
+      img.onerror = reject;
+      img.src = url;
+    });
+    return img;
+  }
+
+  async function bakeWatermarkedPhotoBlob(photoUrl, logoUrl) {
+    const photoImg = await loadImageForCanvas(photoUrl);
+    const canvas = document.createElement('canvas');
+    canvas.width = photoImg.naturalWidth || photoImg.width;
+    canvas.height = photoImg.naturalHeight || photoImg.height;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(photoImg, 0, 0, canvas.width, canvas.height);
+
+    try {
+      const logoImg = await loadImageForCanvas(logoUrl);
+      const size = Math.round(Math.min(canvas.width, canvas.height) * 0.18);
+      const pad = Math.round(size * 0.16);
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+
+      ctx.save();
+      ctx.globalAlpha = 0.42;
+      ctx.fillStyle = 'rgba(255,255,255,0.82)';
+      ctx.beginPath();
+      ctx.arc(cx, cy, size / 2 + pad, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.globalAlpha = 0.55;
+      ctx.drawImage(logoImg, cx - size / 2, cy - size / 2, size, size);
+      ctx.restore();
+    } catch (_) {}
+
+    return await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.9));
+  }
+
+  async function shareToWaFeed() {
+    const it = _shareTargetItem;
+    if (!it) return;
+    const btn = document.getElementById('btnShareWaFeed');
+    const statusEl = document.getElementById('shareStatusText');
+    const logoUrl = Media.getStoreLogoUrl ? Media.getStoreLogoUrl() : '/logo-jastipin-tan.png?v=20261220';
+    const photos = (Array.isArray(it.gallery) && it.gallery.length ? it.gallery : (it.foto ? [it.foto] : [])).filter(Boolean);
+    const caption = buildWaFeedCaption(it);
+
+    setButtonLock(btn, true, 'Menyiapkan...');
+    statusEl.textContent = `Menyiapkan ${photos.length} foto ber-watermark & caption...`;
+
+    try {
+      const files = [];
+      const slug = String(it.id_produk || 'produk').replace(/[^a-zA-Z0-9_-]/g, '_');
+      for (let i = 0; i < photos.length; i++) {
+        try {
+          const blob = await bakeWatermarkedPhotoBlob(photos[i], logoUrl);
+          if (blob) files.push(new File([blob], `${slug}_${i + 1}.jpg`, { type: 'image/jpeg' }));
+        } catch (_) {}
+      }
+
+      if (navigator.share && files.length && (!navigator.canShare || navigator.canShare({ files }))) {
+        try {
+          await navigator.share({ files, text: caption });
+          statusEl.textContent = 'Siap dibagikan ke WhatsApp.';
+          return;
+        } catch (err) {
+          if (err?.name === 'AbortError') {
+            statusEl.textContent = 'Berbagi dibatalkan.';
+            return;
+          }
+        }
+      }
+
+      try { await navigator.clipboard?.writeText(caption); } catch (_) {}
+      files.forEach((f) => {
+        const url = URL.createObjectURL(f);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = f.name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      });
+      statusEl.textContent = 'Caption disalin ke clipboard & foto ber-watermark diunduh. Tempel di WA Feed/Grup.';
+    } finally {
+      setButtonLock(btn, false);
+    }
+  }
+
+  async function sharePlaceholder(channel) {
+    const it = _shareTargetItem;
+    if (!it) return;
+    const caption = buildWaFeedCaption(it);
+    try { await navigator.clipboard?.writeText(caption); } catch (_) {}
+    document.getElementById('shareStatusText').textContent =
+      `${channel} belum otomatis di-deep-link dari web. Caption sudah disalin; gunakan WA Feed untuk paket foto ber-watermark.`;
   }
 
   function openProdukDropdown() { pickerList.classList.add('open'); renderPickerList(); }
@@ -467,6 +685,7 @@
       media.innerHTML = `<div class="detail-slider" id="detailSlider" onscroll="syncDetailSliderState()">${slidesHtml}</div>${navHtml}${thumbsHtml}`;
       window._detailSlideCount = photos.length; window._detailSlideIndex = 0;
     }
+    document.getElementById('btnDetShare').onclick = () => openShareModal(it.id_produk);
     document.getElementById('btnDetDelete').onclick = async () => { closeProductDetailModal(); await removeFromEvent(it.id_produk); };
     document.getElementById('btnDetEdit').onclick = () => { closeProductDetailModal(); openEditProductModal(it.id_produk); };
     productDetailModal.classList.remove('hidden');
