@@ -57,18 +57,18 @@
   .thumb-916 .del-photo { position: absolute; top: 5px; right: 5px; width: 24px; height: 24px; border-radius: 999px; border: none; background: rgba(0,0,0,0.72); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
   .thumb-badge { position: absolute; left: 5px; bottom: 5px; padding: 2px 6px; border-radius: 999px; background: rgba(0,0,0,0.72); color: #fff; font-size: 0.62rem; font-weight: 700; }
   .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
-  .prod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 240px)); gap: 14px; justify-content: start; }
+  .prod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 270px)); gap: 16px; justify-content: start; }
   .prod-card { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 6px 18px rgba(74, 50, 43, 0.06); cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease; }
   .prod-card:hover { transform: translateY(-2px); border-color: var(--brand, #4A322B); }
   .wm-wrap { position: relative; width: 100%; height: 100%; overflow: hidden; }
-  .wm-logo { position: absolute; right: 10px; bottom: 10px; width: 34px; height: 34px; object-fit: contain; border-radius: 999px; opacity: 0.72; pointer-events: none; user-select: none; background: rgba(255, 255, 255, 0.76); padding: 2px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16); z-index: 6; display: block; }
-  .wm-logo-lg { right: 14px; bottom: 14px; width: 64px; height: 64px; opacity: 0.58; background: rgba(255, 255, 255, 0.78); padding: 4px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25); z-index: 10; }
+  .wm-logo { position: absolute; right: 8px; bottom: 8px; width: 36px; height: 36px; object-fit: contain; border-radius: 999px; opacity: 0.85; pointer-events: none; user-select: none; background: transparent; padding: 0; box-shadow: none; z-index: 6; display: block; }
+  .wm-logo-lg { right: 10px; bottom: 10px; width: 68px; height: 68px; opacity: 0.88; background: transparent; padding: 0; box-shadow: none; z-index: 10; }
   .wm-tile-wrap { position: relative; flex: 0 0 160px; aspect-ratio: 9 / 16; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); cursor: pointer; scroll-snap-align: start; background: var(--bg); }
   .modal-gallery-916.is-scroll .wm-tile-wrap { flex: 0 0 132px; }
   .wm-tile-wrap img.wm-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
   .wm-lightbox-wrap { position: relative; width: 100%; aspect-ratio: 9 / 16; border-radius: 16px; overflow: hidden; background: #111; touch-action: pan-y; }
   .wm-lightbox-wrap img.wm-photo { width: 100%; height: 100%; object-fit: contain; display: block; }
-  .prod-media { position: relative; width: 100%; aspect-ratio: 9 / 16; max-height: 270px; background: var(--bg); overflow: hidden; }
+  .prod-media { position: relative; width: 100%; aspect-ratio: 1 / 1; background: var(--bg); overflow: hidden; }
   .prod-img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .prod-body { padding: 11px 12px 12px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
   .prod-meta { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
@@ -79,9 +79,16 @@
   .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.56); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 999; }
   .modal-card { position: relative; width: 100%; max-width: 720px; max-height: 90vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 20px; box-shadow: 0 22px 54px rgba(0, 0, 0, 0.28); }
   .modal-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
-  .modal-gallery-916 { display: flex; gap: 10px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
-  .modal-gallery-916.is-scroll .wm-tile-wrap { flex: 0 0 132px; }
-  .modal-gallery-916 .wm-tile-wrap img.wm-photo { width: 100%; height: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 0; border: none; display: block; }
+  .detail-stage { position: relative; width: 100%; aspect-ratio: 1 / 1; max-height: 400px; border-radius: 12px; overflow: hidden; background: #111827; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; }
+  .detail-stage img.detail-main-photo { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .detail-counter-badge { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); padding: 3px 10px; border-radius: 999px; background: rgba(0,0,0,0.68); color: #fff; font-size: 0.72rem; font-weight: 700; z-index: 8; pointer-events: none; }
+  .detail-nav-btn { position: absolute; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.28); background: rgba(0,0,0,0.58); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; z-index: 8; }
+  .detail-nav-btn.prev { left: 10px; }
+  .detail-nav-btn.next { right: 10px; }
+  .modal-gallery-916 { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+  .modal-gallery-916 .wm-tile-wrap { flex: 0 0 76px; aspect-ratio: 1 / 1; border-radius: 10px; border: 2px solid transparent; opacity: 0.7; }
+  .modal-gallery-916 .wm-tile-wrap.active { border-color: var(--brand, #4A322B); opacity: 1; }
+  .modal-gallery-916 .wm-tile-wrap img.wm-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
   .kv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0 16px; }
   .kv-box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
   .kv-label { font-size: 0.7rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
@@ -563,22 +570,49 @@
     if (photos.length) openLightbox(photos[idx] || photos[0], photos);
   }
 
+  let detailActiveIdx = 0;
+  function selectDetailPhoto(prodId, idx) {
+    detailActiveIdx = idx;
+    const p = allProducts.find((x) => x.id_produk === id || x.id_produk === prodId);
+    if (!p) return;
+    const rawPhotos = Array.isArray(p.foto_gallery) ? p.foto_gallery : [];
+    const photos = Array.isArray(p._resolvedPhotos) && p._resolvedPhotos.length ? p._resolvedPhotos : rawPhotos;
+    if (!photos.length) return;
+    detailActiveIdx = ((idx % photos.length) + photos.length) % photos.length;
+    const stageImg = document.getElementById('detailStageImg');
+    const counter = document.getElementById('detailStageCounter');
+    if (stageImg) stageImg.src = normalizePhotoUrl(photos[detailActiveIdx]);
+    if (counter) counter.textContent = `${detailActiveIdx + 1} / ${photos.length}`;
+    document.querySelectorAll('#detailModal .wm-tile-wrap').forEach((el, i) => el.classList.toggle('active', i === detailActiveIdx));
+  }
+  function stepDetailPhoto(prodId, delta) {
+    selectDetailPhoto(prodId, detailActiveIdx + delta);
+  }
+
   function openDetail(id) {
     const p = allProducts.find((x) => x.id_produk === id);
     if (!p) return;
+    detailActiveIdx = 0;
     const rawPhotos = Array.isArray(p.foto_gallery) ? p.foto_gallery : [];
     const photos = Array.isArray(p._resolvedPhotos) && p._resolvedPhotos.length ? p._resolvedPhotos : rawPhotos;
     const variants = parseList(p.varian_default);
     const tags = parseList(p.tags);
     const logoUrl = window.JastipinMedia ? window.JastipinMedia.getStoreLogoUrl() : WATERMARK_LOGO_SRC;
-    const galleryClass = photos.length > 1 ? 'modal-gallery-916 is-scroll' : 'modal-gallery-916';
+    const wmLgHtml = window.JastipinMedia ? window.JastipinMedia.watermarkImgAttrs(logoUrl, 'wm-logo wm-logo-lg', true) : `<img class="wm-logo wm-logo-lg" src="${esc(logoUrl)}" alt="Watermark">`;
+    const multi = photos.length > 1;
     const galleryHtml = photos.length
-      ? `<div class="${galleryClass}">${photos.map((u, idx) => {
+      ? `<div class="detail-stage" onclick="openDetailLightbox('${esc(p.id_produk)}', detailActiveIdx)">
+          <img id="detailStageImg" class="detail-main-photo" src="${esc(normalizePhotoUrl(photos[0]))}" alt="${esc(p.nama_produk)}" onerror="if(this.dataset.fb){this.style.display='none';return;}this.dataset.fb='1';this.src='${esc(normalizePhotoUrl(rawPhotos[0] || '/logo-jastipin-tan.png'))}';">
+          ${wmLgHtml}
+          ${multi ? `<button type="button" class="detail-nav-btn prev" aria-label="Foto sebelumnya" onclick="event.stopPropagation();stepDetailPhoto('${esc(p.id_produk)}', -1)"><i data-lucide="chevron-left" size="18"></i></button>
+          <button type="button" class="detail-nav-btn next" aria-label="Foto berikutnya" onclick="event.stopPropagation();stepDetailPhoto('${esc(p.id_produk)}', 1)"><i data-lucide="chevron-right" size="18"></i></button>
+          <div id="detailStageCounter" class="detail-counter-badge">1 / ${photos.length}</div>` : ''}
+        </div>
+        ${multi ? `<div class="modal-gallery-916">${photos.map((u, idx) => {
           const dispUrl = normalizePhotoUrl(u);
           const fallbackUrl = normalizePhotoUrl(rawPhotos[idx] || '/logo-jastipin-tan.png');
-          const wmHtml = window.JastipinMedia ? window.JastipinMedia.watermarkImgAttrs(logoUrl, 'wm-logo wm-logo-lg', true) : `<img class="wm-logo wm-logo-lg" src="${esc(logoUrl)}" alt="Watermark">`;
-          return `<div class="wm-tile-wrap" data-lb-idx="${idx}" onclick="openDetailLightbox('${esc(p.id_produk)}', ${idx})"><img class="wm-photo" src="${esc(dispUrl)}" alt="" onerror="if(this.dataset.fb){this.style.display='none';return;}this.dataset.fb='1';this.src='${esc(fallbackUrl)}';">${wmHtml}</div>`;
-        }).join('')}</div>`
+          return `<div class="wm-tile-wrap ${idx === 0 ? 'active' : ''}" data-lb-idx="${idx}" onclick="selectDetailPhoto('${esc(p.id_produk)}', ${idx})"><img class="wm-photo" src="${esc(dispUrl)}" alt="" onerror="if(this.dataset.fb){this.style.display='none';return;}this.dataset.fb='1';this.src='${esc(fallbackUrl)}';"></div>`;
+        }).join('')}</div>` : ''}`
       : '';
     document.getElementById('detailContent').innerHTML = `
       <div class="modal-top">
