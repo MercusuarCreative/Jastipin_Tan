@@ -524,13 +524,18 @@
         : { mode: 'clipboard_only', copied: false };
 
       if (res.mode === 'native') {
-        statusEl.textContent = 'Menu share terbuka. Pilih WA Feed / Grup / Channel.';
+        statusEl.textContent = `Menu share terbuka (${res.filesCount} foto). Pilih WA Feed / Grup / Channel.`;
+      } else if (res.mode === 'native_single') {
+        statusEl.textContent = 'Menu share terbuka (1 foto utama). Pilih WA Feed / Grup / Channel.';
       } else if (res.mode === 'aborted') {
         statusEl.textContent = 'Berbagi dibatalkan.';
       } else {
+        const hint = res.reason === 'no_files_baked'
+          ? 'Foto gagal diproses (cek CORS bucket Supabase).'
+          : 'Share file langsung tidak didukung di browser/perangkat ini.';
         statusEl.textContent = res.copied
-          ? 'Browser ini belum mendukung share file langsung. Caption sudah disalin ke clipboard.'
-          : 'Browser ini belum mendukung share file langsung.';
+          ? `${hint} Caption sudah disalin ke clipboard.`
+          : hint;
       }
     } finally {
       setButtonLock(btn, false);

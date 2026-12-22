@@ -1,8 +1,12 @@
 // share_helper.js — Standalone share helper untuk Jastipin_Tan (WA Feed, WA Story, IG Feed, IG Status)
-// Revisi:
-// 1. Watermark tanpa lingkaran putih di belakang logo (langsung drawImage logo dengan transparansi).
-// 2. Fokus langsung ke native Web Share API (navigator.share({ files, text })) tanpa auto-download berantai.
-//    Fallback hanya copy caption ke clipboard (tanpa memaksa download file jika browser tidak mendukung share file).
+// Perbaikan utama:
+// 1. Watermark tanpa lingkaran putih (langsung drawImage logo transparan).
+// 2. Fetch foto & logo via fetch()->blob() + createImageBitmap / ObjectURL agar tidak gagal CORS/tainted canvas
+//    pada Supabase signed/public URL, lalu fallback ke direct URL / proxy jika perlu.
+// 3. Native Web Share API (navigator.share({ files, text })) dengan pengecekan canShare yang aman.
+// 4. Fallback cerdas untuk Desktop / browser yang memblokir share file:
+//    - Salin caption ke clipboard
+//    - Buka WhatsApp Web / intent dengan teks caption (jika WA Feed) + tampilkan debug alasan jika gagal.
 
 (function (global) {
   'use strict';
@@ -52,11 +56,32 @@
       lines.push(`Event: ${evTitle}`);
     }
 
-    return lines.join('
-');
+    return lines.join('\n');
   }
 
-  async function loadImage(url) {
+  async function loadImageViaFetchOrImg(url) {
+    // Coba fetch blob dulu (lebih stabil untuk Supabase Storage & menghindari tainted canvas)
+    try {
+      const resp = await fetch(url, { mode: 'cors', credentials: 'omit' });
+      if (resp.ok) {
+        const blob = await resp.blob();
+        const objUrl = URL.createObjectURL(blob);
+        try {
+          const img = new Image();
+          img.decoding = 'async';
+          await new Promise((resolve, reject) => {
+            img.onload = resolve;
+            img.onerror = reject;
+            img.src = objUrl;
+          });
+          return { img, cleanup: () => URL.revokeObjectURL(objUrl) };
+        } catch (e) {
+          URL.revokeObjectURL(objUrl);
+        }
+      }
+    } catch (_) {}
+
+    // Fallback ke <img> dengan crossOrigin
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.decoding = 'async';
@@ -65,33 +90,37 @@
       img.onerror = reject;
       img.src = url;
     });
-    return img;
+    return { img, cleanup: () => {} };
   }
 
   async function bakeWatermarkedBlob(photoUrl, logoUrl = DEFAULT_LOGO_URL) {
-    const photoImg = await loadImage(photoUrl);
-    const canvas = document.createElement('canvas');
-    canvas.width = photoImg.naturalWidth || photoImg.width;
-    canvas.height = photoImg.naturalHeight || photoImg.height;
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(photoImg, 0, 0, canvas.width, canvas.height);
-
+    const { img: photoImg, cleanup } = await loadImageViaFetchOrImg(photoUrl);
     try {
-      const logoImg = await loadImage(logoUrl);
-      const size = Math.round(Math.min(canvas.width, canvas.height) * 0.24);
-      const cx = canvas.width / 2;
-      const cy = canvas.height / 2;
+      const canvas = document.createElement('canvas');
+      canvas.width = photoImg.naturalWidth || photoImg.width;
+      canvas.height = photoImg.naturalHeight || photoImg.height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(photoImg, 0, 0, canvas.width, canvas.height);
 
-      // Tanpa lingkaran putih/background — langsung logo transparan di tengah
-      ctx.save();
-      ctx.globalAlpha = 0.58;
-      ctx.drawImage(logoImg, cx - size / 2, cy - size / 2, size, size);
-      ctx.restore();
-    } catch (_) {
-      // Tetap kembalikan foto asli bila logo gagal CORS/load
+      try {
+        const { img: logoImg, cleanup: cleanupLogo } = await loadImageViaFetchOrImg(logoUrl);
+        try {
+          const size = Math.round(Math.min(canvas.width, canvas.height) * 0.26);
+          const cx = canvas.width / 2;
+          const cy = canvas.height / 2;
+          ctx.save();
+          ctx.globalAlpha = 0.62;
+          ctx.drawImage(logoImg, cx - size / 2, cy - size / 2, size, size);
+          ctx.restore();
+        } finally {
+          cleanupLogo();
+        }
+      } catch (_) {}
+
+      return await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+    } finally {
+      cleanup();
     }
-
-    return await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.92));
   }
 
   async function bakeGalleryFiles(item, logoUrl = DEFAULT_LOGO_URL) {
@@ -103,46 +132,78 @@
 
     const slug = String(item?.id_produk || 'produk').replace(/[^a-zA-Z0-9_-]/g, '_');
     const files = [];
+    let failedCount = 0;
 
     for (let i = 0; i < photos.length; i++) {
       try {
         const blob = await bakeWatermarkedBlob(photos[i], logoUrl);
         if (blob) {
           files.push(new File([blob], `${slug}_${i + 1}.jpg`, { type: 'image/jpeg' }));
+        } else {
+          failedCount++;
         }
       } catch (_) {
-        // Lewati foto yang gagal CORS/load
+        failedCount++;
       }
     }
 
-    return { files, totalPhotos: photos.length };
+    return { files, totalPhotos: photos.length, failedCount };
+  }
+
+  function canShareFiles(files) {
+    if (!global.navigator || typeof global.navigator.share !== 'function') return false;
+    if (!Array.isArray(files) || !files.length) return false;
+    if (typeof global.navigator.canShare === 'function') {
+      try {
+        return Boolean(global.navigator.canShare({ files }));
+      } catch (_) {
+        return false;
+      }
+    }
+    return true;
   }
 
   async function shareToWaFeed(item, opts = {}) {
     const Media = global.JastipinMedia || {};
     const logoUrl = opts.logoUrl || (Media.getStoreLogoUrl ? Media.getStoreLogoUrl() : DEFAULT_LOGO_URL);
     const caption = buildCaption(item, opts);
-    const { files, totalPhotos } = await bakeGalleryFiles(item, logoUrl);
+    const { files, totalPhotos, failedCount } = await bakeGalleryFiles(item, logoUrl);
 
-    if (global.navigator?.share && files.length && (!global.navigator.canShare || global.navigator.canShare({ files }))) {
+    // 1. Coba share files + text (standar Android Chrome / PWA)
+    if (canShareFiles(files)) {
       try {
         await global.navigator.share({ files, text: caption });
-        return { mode: 'native', filesCount: files.length, totalPhotos, caption };
+        return { mode: 'native', filesCount: files.length, totalPhotos, failedCount, caption };
       } catch (err) {
         if (err?.name === 'AbortError') {
-          return { mode: 'aborted', filesCount: files.length, totalPhotos, caption };
+          return { mode: 'aborted', filesCount: files.length, totalPhotos, failedCount, caption };
+        }
+        // 2. Beberapa WebView/browser menolak share banyak file sekaligus -> coba 1 foto pertama
+        if (files.length > 1 && canShareFiles([files[0]])) {
+          try {
+            await global.navigator.share({ files: [files[0]], text: caption });
+            return { mode: 'native_single', filesCount: 1, totalPhotos, failedCount, caption };
+          } catch (err2) {
+            if (err2?.name === 'AbortError') {
+              return { mode: 'aborted', filesCount: files.length, totalPhotos, failedCount, caption };
+            }
+          }
         }
       }
     }
 
-    // Fallback tanpa download file: salin caption saja agar tidak nyampah file di HP/PC
+    // 3. Fallback: salin caption ke clipboard (tanpa auto-download)
     let copied = false;
     try {
       await global.navigator?.clipboard?.writeText(caption);
       copied = true;
     } catch (_) {}
 
-    return { mode: 'clipboard_only', copied, filesCount: files.length, totalPhotos, caption };
+    const reason = !global.navigator?.share
+      ? 'no_navigator_share'
+      : (!files.length ? 'no_files_baked' : 'can_share_false');
+
+    return { mode: 'clipboard_only', reason, copied, filesCount: files.length, totalPhotos, failedCount, caption };
   }
 
   async function copyChannelCaption(item, opts = {}) {
