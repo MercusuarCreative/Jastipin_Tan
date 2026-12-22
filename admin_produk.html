@@ -411,15 +411,59 @@
     padding: 18px;
     z-index: 1200;
   }
-  .lightbox-box { position: relative; max-width: 420px; width: 100%; }
+  .lightbox-box { position: relative; max-width: 440px; width: 100%; }
+  .wm-lightbox-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #111;
+    touch-action: pan-y;
+  }
   .lightbox-box img.wm-photo {
     width: 100%;
     height: 100%;
-    aspect-ratio: 9 / 16;
-    object-fit: contain;
-    border-radius: 16px;
-    background: #111;
+    object-fit: cover;
     display: block;
+  }
+  .wm-lightbox-wrap .wm-logo-lg {
+    right: 6%;
+    bottom: 14%;
+    max-width: 22%;
+    max-height: 22%;
+    opacity: 0.42;
+  }
+  .lightbox-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(0,0,0,0.58);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 5;
+  }
+  .lightbox-nav.prev { left: 10px; }
+  .lightbox-nav.next { right: 10px; }
+  .lightbox-counter {
+    position: absolute;
+    left: 50%;
+    bottom: 12px;
+    transform: translateX(-50%);
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(0,0,0,0.65);
+    color: #fff;
+    font-size: 0.74rem;
+    font-weight: 700;
+    z-index: 5;
   }
   .lightbox-close {
     position: absolute;
@@ -633,10 +677,17 @@
     <button type="button" class="lightbox-close" title="Tutup" aria-label="Tutup" onclick="closeLightbox()">
       <i data-lucide="x" size="18"></i>
     </button>
-    <div class="wm-lightbox-wrap">
+    <button type="button" id="lbPrevBtn" class="lightbox-nav prev hidden" title="Foto sebelumnya" aria-label="Foto sebelumnya" onclick="event.stopPropagation();stepLightbox(-1)">
+      <i data-lucide="chevron-left" size="20"></i>
+    </button>
+    <button type="button" id="lbNextBtn" class="lightbox-nav next hidden" title="Foto berikutnya" aria-label="Foto berikutnya" onclick="event.stopPropagation();stepLightbox(1)">
+      <i data-lucide="chevron-right" size="20"></i>
+    </button>
+    <div id="wmLightboxWrap" class="wm-lightbox-wrap">
       <img id="lightboxImg" class="wm-photo" src="" alt="Preview Foto">
       <img class="wm-logo wm-logo-lg" src="/logo-jastipin-tan.png" alt="" aria-hidden="true" onerror="this.style.display='none'">
     </div>
+    <div id="lbCounter" class="lightbox-counter hidden">1 / 1</div>
   </div>
 </div>
 
@@ -838,13 +889,60 @@
     return `produk/${cleanName}-${seq4}.${ext}`;
   }
 
-  function openLightbox(url) {
+  let lightboxPhotos = [];
+  let lightboxIndex = 0;
+  let lbTouchStartX = 0;
+
+  function renderLightboxSlide() {
+    if (!lightboxPhotos.length) return;
+    lightboxIndex = ((lightboxIndex % lightboxPhotos.length) + lightboxPhotos.length) % lightboxPhotos.length;
+    document.getElementById('lightboxImg').src = lightboxPhotos[lightboxIndex];
+    const multi = lightboxPhotos.length > 1;
+    document.getElementById('lbPrevBtn').classList.toggle('hidden', !multi);
+    document.getElementById('lbNextBtn').classList.toggle('hidden', !multi);
+    const counter = document.getElementById('lbCounter');
+    counter.textContent = `${lightboxIndex + 1} / ${lightboxPhotos.length}`;
+    counter.classList.toggle('hidden', !multi);
+  }
+
+  function stepLightbox(delta) {
+    if (lightboxPhotos.length <= 1) return;
+    lightboxIndex += delta;
+    renderLightboxSlide();
+  }
+
+  function openLightbox(url, galleryList = null) {
     if (!url) return;
-    document.getElementById('lightboxImg').src = url;
+    const list = Array.isArray(galleryList) && galleryList.length ? galleryList.filter(Boolean) : [url];
+    const idx = list.indexOf(url);
+    lightboxPhotos = list;
+    lightboxIndex = idx >= 0 ? idx : 0;
+    renderLightboxSlide();
     document.getElementById('lightboxModal').classList.remove('hidden');
     if (window.lucide) window.lucide.createIcons();
   }
   function closeLightbox() { document.getElementById('lightboxModal').classList.add('hidden'); }
+
+  document.addEventListener('keydown', (e) => {
+    const modal = document.getElementById('lightboxModal');
+    if (!modal || modal.classList.contains('hidden')) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') stepLightbox(-1);
+    if (e.key === 'ArrowRight') stepLightbox(1);
+  });
+
+  (function initLightboxSwipe() {
+    const wrap = document.getElementById('wmLightboxWrap');
+    if (!wrap) return;
+    wrap.addEventListener('touchstart', (e) => {
+      lbTouchStartX = e.changedTouches?.[0]?.clientX || 0;
+    }, { passive: true });
+    wrap.addEventListener('touchend', (e) => {
+      const endX = e.changedTouches?.[0]?.clientX || 0;
+      const dx = endX - lbTouchStartX;
+      if (Math.abs(dx) > 40) stepLightbox(dx < 0 ? 1 : -1);
+    }, { passive: true });
+  })();
 
   function openFormModal(prod = null) {
     clearLocalPreviews();
@@ -1053,7 +1151,7 @@
       const src = item.previewUrl || item.remoteUrl || '/logo-jastipin-tan.png';
       const badge = item.file ? `<span class="thumb-badge">${esc(item.fileName || 'Draft')}</span>` : (item.error ? '<span class="thumb-badge">Gagal</span>' : '');
       return `
-        <div class="thumb-916" onclick="openLightbox('${esc(src)}')">
+        <div class="thumb-916" onclick="openLightbox('${esc(src)}', fotoItems.map((x) => x.previewUrl || x.remoteUrl || '/logo-jastipin-tan.png'))">
           <img src="${esc(src)}" alt="" onerror="this.onerror=null;this.src='/logo-jastipin-tan.png';">
           ${badge}
           <button type="button" class="del-photo" title="Hapus foto" onclick="event.stopPropagation();removePhotoAt(${idx})">×</button>
@@ -1213,6 +1311,15 @@
     if (window.lucide) window.lucide.createIcons();
   }
 
+  function openDetailLightbox(prodId, idx = 0) {
+    const p = allProducts.find((x) => x.id_produk === prodId);
+    if (!p) return;
+    const rawPhotos = Array.isArray(p.foto_gallery) ? p.foto_gallery : [];
+    const photos = (Array.isArray(p._resolvedPhotos) && p._resolvedPhotos.length ? p._resolvedPhotos : rawPhotos).map(normalizePhotoUrl);
+    if (!photos.length) return;
+    openLightbox(photos[idx] || photos[0], photos);
+  }
+
   function openDetail(id) {
     const p = allProducts.find((x) => x.id_produk === id);
     if (!p) return;
@@ -1227,7 +1334,7 @@
           const dispUrl = normalizePhotoUrl(u);
           const fallbackUrl = normalizePhotoUrl(rawPhotos[idx] || '/logo-jastipin-tan.png');
           return `
-            <div class="wm-tile-wrap" onclick="openLightbox('${esc(dispUrl)}')">
+            <div class="wm-tile-wrap" data-lb-idx="${idx}" onclick="openDetailLightbox('${esc(p.id_produk)}', ${idx})">
               <img class="wm-photo" src="${esc(dispUrl)}" alt="" onerror="this.onerror=null;this.src='${esc(fallbackUrl)}';">
               <img class="wm-logo" src="${esc(WATERMARK_LOGO_SRC)}" alt="" aria-hidden="true" onerror="this.style.display='none'">
             </div>
