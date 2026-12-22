@@ -379,7 +379,8 @@
       return cached.url;
     }
 
-    const bucketOrder = [ref.bucket, 'PRODUK', 'produk', ...BUCKET_CANDIDATES].filter((v, i, a) => v && a.indexOf(v) === i);
+    const fallbackBuckets = Array.isArray(window.BUCKET_CANDIDATES) ? window.BUCKET_CANDIDATES : ['PRODUK', 'produk', 'event', 'EVENT', 'katalog', 'KATALOG'];
+    const bucketOrder = [ref.bucket, 'PRODUK', 'produk', ...fallbackBuckets].filter((v, i, a) => v && a.indexOf(v) === i);
     for (const b of bucketOrder) {
       try {
         const { data, error } = await window.sb.storage.from(b).createSignedUrl(ref.path, 3600);
