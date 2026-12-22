@@ -340,7 +340,12 @@
   (async function () {
     try {
       if (window.lucide) window.lucide.createIcons();
-      if (typeof loadStoreProfile === 'function') await loadStoreProfile();
+      for (let i = 0; i < 20 && !window.sb; i++) {
+        await new Promise((r) => setTimeout(r, 100));
+      }
+      if (typeof loadStoreProfile === 'function') {
+        try { await loadStoreProfile(); } catch (_) {}
+      }
       const member = typeof getMemberSession === 'function' ? getMemberSession() : null;
       if (!member || !window.RBAC || !window.RBAC.isAdminRole(member.role)) { location.href = '/'; return; }
       if (typeof renderAdminSidebar === 'function') renderAdminSidebar({ activeKey: 'event' });
@@ -352,7 +357,7 @@
         await new Promise((r) => setTimeout(r, 150));
       }
       if (!window.sb) {
-        titleEl = document.getElementById('evTitle');
+        const titleEl = document.getElementById('evTitle');
         if (titleEl) titleEl.textContent = eventId || 'Event';
         document.getElementById('evSub').textContent = 'Supabase client tidak terinisialisasi (cek /rbac.js atau env).';
         itemsGrid.innerHTML = '<div style="color:var(--danger)">Gagal koneksi ke database. Coba refresh atau cek console.</div>';
@@ -373,9 +378,13 @@
     if (!eventId) { titleEl.textContent = 'Event tidak ditemukan'; return; }
     if (!window.sb) { titleEl.textContent = eventId; document.getElementById('evSub').textContent = 'Koneksi Supabase belum siap.'; return; }
     try {
-      let { data, error } = await window.sb.from('event').select('*').eq('id_event', eventId).maybeSingle();
+      const withEvTimeout = (p, ms = 8000) => Promise.race([
+        p,
+        new Promise((resolve) => setTimeout(() => resolve({ data: null, error: { message: 'Timeout memuat event' } }), ms))
+      ]);
+      let { data, error } = await withEvTimeout(window.sb.from('event').select('*').eq('id_event', eventId).maybeSingle());
       if (error || !data) {
-        const alt = await window.sb.from('event').select('*').eq('kode_event', eventId).maybeSingle();
+        const alt = await withEvTimeout(window.sb.from('event').select('*').eq('kode_event', eventId).maybeSingle());
         if (!alt.error && alt.data) { data = alt.data; error = null; }
       }
       if (error || !data) {
@@ -621,26 +630,19 @@
   }
 
   function stripUrls(text) {
-    return String(text || '').replace(/https?:\/\/\S+/gi, '').replace(/
-{3,}/g, '
-
-').trim();
+    return String(text || '').replace(/https?:\/\/\S+/gi, '').replace(/\n{3,}/g, '\n\n').trim();
   }
 
   function buildSingleLinkCaption(it) {
     const evTitle = document.getElementById('evTitle')?.textContent?.trim() || '';
     const rawCap = window.JastipinShare && typeof window.JastipinShare.buildCaption === 'function'
       ? window.JastipinShare.buildCaption(it, { eventTitle: evTitle, fmtRp })
-      : `*${it.nama_produk || it.id_produk}*
-Harga: ${fmtRp(it.harga_jual)}`;
+      : `*${it.nama_produk || it.id_produk}*\nHarga: ${fmtRp(it.harga_jual)}`;
     const clean = stripUrls(rawCap);
     const url = buildPublicProductUrl(it);
     if (!url) return clean;
     if (clean.includes(url)) return clean;
-    return `${clean}
-
-Lihat detail & foto lengkap:
-${url}`;
+    return `${clean}\n\nLihat detail & foto lengkap:\n${url}`;
   }
 
   function pickAutoTierCount(totalPhotos, maxPhotos = 8) {
