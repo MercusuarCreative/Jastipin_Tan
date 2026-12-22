@@ -62,17 +62,17 @@
   .prod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 270px)); gap: 16px; justify-content: start; align-items: start; }
   .prod-card { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 6px 18px rgba(74, 50, 43, 0.06); cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease; }
   .prod-card:hover { transform: translateY(-2px); border-color: var(--brand, #4A322B); }
-  .prod-media { position: relative; width: 100%; aspect-ratio: 9 / 16; max-height: 440px; background: color-mix(in srgb, var(--surface) 75%, var(--brand) 25%); overflow: hidden; }
+  .prod-media { position: relative; width: 100%; aspect-ratio: 1 / 1; background: color-mix(in srgb, var(--surface) 75%, var(--brand) 25%); overflow: hidden; }
   .prod-thumb { width: 100%; height: 100%; object-fit: cover; display: block; }
   .prod-thumb-ph { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 0.72rem; font-weight: 700; }
   .prod-watermark { position: absolute; right: 8px; bottom: 8px; pointer-events: none; display: flex; align-items: center; justify-content: center; z-index: 6; }
-  .prod-watermark img { width: 36px; height: 36px; object-fit: contain; border-radius: 999px; opacity: 0.72; background: rgba(255, 255, 255, 0.72); padding: 2px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14); }
+  .prod-watermark img { width: 30px; height: 30px; object-fit: contain; border-radius: 999px; opacity: 0.72; background: rgba(255, 255, 255, 0.72); padding: 2px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14); }
   .detail-media { position: relative; width: 100%; border-radius: 14px; overflow: hidden; background: #f8fafc; margin-bottom: 14px; }
   .detail-slider { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; gap: 0; width: 100%; scrollbar-width: none; }
   .detail-slider::-webkit-scrollbar { display: none; }
-  .detail-slide { position: relative; flex: 0 0 100%; width: 100%; aspect-ratio: 9 / 16; scroll-snap-align: center; display: flex; align-items: center; justify-content: center; background: #111827; overflow: hidden; }
+  .detail-slide { position: relative; flex: 0 0 100%; width: 100%; aspect-ratio: 4 / 3; max-height: 380px; scroll-snap-align: center; display: flex; align-items: center; justify-content: center; background: #111827; overflow: hidden; }
   .detail-slide::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 4; }
-  .detail-slide img.detail-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .detail-slide img.detail-photo { width: 100%; height: 100%; object-fit: contain; display: block; }
   .detail-watermark { position: absolute; right: 14px; bottom: 14px; pointer-events: none; display: flex; align-items: center; justify-content: center; z-index: 10; }
   .detail-watermark img { width: 64px; height: 64px; max-width: none; max-height: none; object-fit: contain; border-radius: 999px; opacity: 0.55; background: rgba(255, 255, 255, 0.78); padding: 4px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25); display: block !important; }
   .slider-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.3); background: rgba(0,0,0,0.52); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; z-index: 5; }
@@ -98,7 +98,7 @@
   .kv-label { font-size: 0.7rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
   .kv-val { font-size: 0.86rem; font-weight: 800; margin-top: 2px; word-break: break-word; }
   .lightbox-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.86); display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 1200; }
-  .lightbox-box { position: relative; max-width: 390px; width: 100%; display: flex; justify-content: center; }
+  .lightbox-box { position: relative; max-width: 680px; width: 100%; display: flex; justify-content: center; }
   .lightbox-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.28); background: rgba(0,0,0,0.58); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; z-index: 5; }
   .lightbox-nav.prev { left: 10px; }
   .lightbox-nav.next { right: 10px; }
@@ -474,20 +474,12 @@
         width = img.el.naturalWidth || img.el.width; height = img.el.naturalHeight || img.el.height; source = img.el; revokeUrl = img.url;
       }
       if (!width || !height) { if (revokeUrl) URL.revokeObjectURL(revokeUrl); if (bitmap?.close) bitmap.close(); return file; }
-      const targetW = 675;
-      const targetH = 1200;
-      const canvas = document.createElement('canvas');
-      canvas.width = targetW;
-      canvas.height = targetH;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#111827';
-      ctx.fillRect(0, 0, targetW, targetH);
-      const scale = Math.min(targetW / width, targetH / height);
-      const drawW = Math.round(width * scale);
-      const drawH = Math.round(height * scale);
-      const dx = Math.round((targetW - drawW) / 2);
-      const dy = Math.round((targetH - drawH) / 2);
-      ctx.drawImage(source, dx, dy, drawW, drawH);
+      if (width > maxDim || height > maxDim) {
+        if (width >= height) { height = Math.round((height * maxDim) / width); width = maxDim; }
+        else { width = Math.round((width * maxDim) / height); height = maxDim; }
+      }
+      const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
+      canvas.getContext('2d').drawImage(source, 0, 0, width, height);
       if (revokeUrl) URL.revokeObjectURL(revokeUrl); if (bitmap?.close) bitmap.close();
       const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
       return blob && blob.size ? new File([blob], (file.name || 'foto').replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' }) : file;
