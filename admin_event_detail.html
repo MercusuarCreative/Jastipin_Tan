@@ -64,6 +64,17 @@
   .inline-err.show { display: block; }
   .field-err { margin-top: 6px; font-size: 0.78rem; font-weight: 700; color: #b91c1c; }
   .input.input-err { border-color: #dc2626; }
+  .combo-wrap { position: relative; }
+  .combo-dropdown { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 40; max-height: 220px; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 12px 28px rgba(0,0,0,0.16); padding: 6px; display: none; }
+  .combo-dropdown.open { display: block; }
+  .combo-item { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 11px; border-radius: 9px; border: 0; background: transparent; color: var(--text); cursor: pointer; text-align: left; }
+  .combo-item:hover, .combo-item.selected { background: color-mix(in srgb, var(--bg) 75%, var(--brand) 25%); }
+  .selected-prod-chip { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--text); background: color-mix(in srgb, var(--bg) 75%, var(--brand) 25%); margin-top: 8px; }
+  .card-actions { display: inline-flex; align-items: center; gap: 6px; }
+  .icon-act { width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface); color: var(--text); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+  .icon-act:hover { border-color: var(--brand); color: var(--brand); }
+  .icon-act.danger { border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); background: color-mix(in srgb, var(--danger) 10%, var(--surface)); color: var(--danger); }
+  .icon-act.danger:hover { border-color: var(--danger); }
 
 </style>
 <script src="https://unpkg.com/lucide@latest"></script>
@@ -126,16 +137,19 @@
   <div class="modal-panel">
     <div class="modal-head">
       <div>
-        <h2 style="font-size:1.15rem;font-weight:800;margin:0">Pilih Produk dari Master</h2>
+        <h2 id="addProductModalTitle" style="font-size:1.15rem;font-weight:800;margin:0">Pilih Produk dari Master</h2>
         </div>
       <button type="button" class="icon-btn" onclick="closeAddProductModal()" aria-label="Tutup"><i data-lucide="x" size="16"></i></button>
     </div>
 
     <div class="field">
-      <label>Cari Produk Tersimpan</label>
-      <input type="text" id="qProduk" class="input" oninput="renderPickerList()">
+      <label>Pilih Produk</label>
+      <div class="combo-wrap">
+        <input type="text" id="qProduk" class="input" autocomplete="off" onfocus="openProdukDropdown()" oninput="openProdukDropdown(); renderPickerList();">
+        <div id="pickerList" class="combo-dropdown"></div>
+      </div>
+      <div id="selectedProdukCard" class="selected-prod-chip hidden"></div>
     </div>
-    <div id="pickerList" class="picker-list"></div>
 
     <div id="addProductError" class="inline-err"></div>
     <form id="fAddEventProduct" onsubmit="saveToEvent(event)">
@@ -289,6 +303,19 @@
     allMasterProduk = data || [];
   }
 
+  function extractFotoUrl(m, r) {
+    const raw =
+      (Array.isArray(m?.foto_gallery) && m.foto_gallery[0]) ||
+      (typeof m?.foto_gallery === 'string' && m.foto_gallery.trim().startsWith('[') ? (() => { try { const a = JSON.parse(m.foto_gallery); return Array.isArray(a) ? a[0] : ''; } catch (_) { return ''; } })() : '') ||
+      (typeof m?.foto_gallery === 'string' && /^https?:\/\//i.test(m.foto_gallery.trim()) ? m.foto_gallery.trim() : '') ||
+      m?.foto_utama ||
+      m?.foto_url ||
+      m?.foto ||
+      r?.foto_snapshot ||
+      '';
+    return typeof raw === 'string' ? raw.trim() : '';
+  }
+
   async function loadEventProducts() {
     if (!eventId) {
       itemsGrid.innerHTML = '<div style="color:var(--muted)">Parameter event kosong.</div>';
@@ -298,26 +325,25 @@
     let rows = [];
 
     const phRes = await window.sb.from('produk_harga').select('*').eq('id_event', eventId);
+    const epRes = await window.sb.from('event_produk').select('*').eq('id_event', eventId);
     if (!phRes.error && (phRes.data || []).length) {
+      const epMap = new Map((epRes.data || []).map((x) => [String(x.id_produk), x]));
       rows = phRes.data.map((r) => {
         const m = masterMap.get(String(r.id_produk)) || {};
+        const ep = epMap.get(String(r.id_produk)) || {};
         return {
           id_produk: r.id_produk,
-          nama_produk: m.nama_produk || r.nama_snapshot || r.id_produk,
+          nama_produk: m.nama_produk || ep.nama_snapshot || r.nama_snapshot || r.id_produk,
           brand: m.brand || '',
           kategori: m.kategori || '',
-          foto: Array.isArray(m.foto_gallery) ? m.foto_gallery[0] : (r.foto_snapshot || ''),
-          harga_jual: r.harga_jual,
-          stok_event: r.stok_event,
-          catatan: r.catatan
+          foto: extractFotoUrl(m, ep) || extractFotoUrl(m, r),
+          harga_modal: r.harga_modal ?? null,
+          harga_jual: r.harga_jual ?? ep.harga_idr ?? 0,
+          stok_event: r.stok_event ?? null,
+          catatan: r.catatan ?? ''
         };
       });
-    } else {
-      const epRes = await window.sb.from('event_produk').select('*').eq('id_event', eventId);
-      if (epRes.error) {
-        itemsGrid.innerHTML = `<div style="color:var(--danger)">Gagal memuat barang: ${esc(epRes.error.message)}</div>`;
-        return;
-      }
+    } else if (!epRes.error) {
       rows = (epRes.data || []).map((r) => {
         const m = masterMap.get(String(r.id_produk)) || {};
         return {
@@ -325,12 +351,16 @@
           nama_produk: m.nama_produk || r.nama_snapshot || r.id_produk,
           brand: m.brand || '',
           kategori: m.kategori || '',
-          foto: Array.isArray(m.foto_gallery) ? m.foto_gallery[0] : (r.foto_snapshot || ''),
+          foto: extractFotoUrl(m, r),
+          harga_modal: null,
           harga_jual: r.harga_idr,
-          stok_event: r.stok_event,
-          catatan: r.catatan
+          stok_event: r.stok_event ?? null,
+          catatan: r.catatan ?? ''
         };
       });
+    } else {
+      itemsGrid.innerHTML = `<div style="color:var(--danger)">Gagal memuat barang: ${esc(epRes.error.message)}</div>`;
+      return;
     }
 
     eventItems = rows;
@@ -342,7 +372,7 @@
 
     itemsGrid.innerHTML = rows.map((it) => {
       const thumb = it.foto
-        ? `<img src="${esc(it.foto)}" alt="${esc(it.nama_produk)}" class="prod-thumb">`
+        ? `<img src="${esc(it.foto)}" alt="${esc(it.nama_produk)}" class="prod-thumb" onerror="this.outerHTML='<div class=\'prod-thumb-ph\'>Tanpa Foto</div>'">`
         : `<div class="prod-thumb-ph">Tanpa Foto</div>`;
       return `
         <article class="prod-card">
@@ -354,7 +384,10 @@
             ${it.catatan ? `<div style="font-size:0.76rem;color:var(--muted)">${esc(it.catatan)}</div>` : ''}
             <div class="prod-foot">
               <span style="font-size:0.76rem;color:var(--muted);font-weight:700">${it.stok_event != null ? 'Kuota: ' + esc(it.stok_event) : 'Master Linked'}</span>
-              <button type="button" class="btn-danger" style="padding:6px 10px;font-size:0.76rem" onclick="removeFromEvent('${esc(it.id_produk)}')">Hapus</button>
+              <div class="card-actions">
+                <button type="button" class="icon-act" title="Edit" aria-label="Edit ${esc(it.nama_produk)}" onclick="openEditProductModal('${esc(it.id_produk)}')"><i data-lucide="pencil" size="15"></i></button>
+                <button type="button" class="icon-act danger" title="Hapus" aria-label="Hapus ${esc(it.nama_produk)}" onclick="removeFromEvent('${esc(it.id_produk)}')"><i data-lucide="trash-2" size="15"></i></button>
+              </div>
             </div>
           </div>
         </article>
@@ -363,36 +396,89 @@
     if (window.lucide) window.lucide.createIcons();
   }
 
+  function openProdukDropdown() {
+    pickerList.classList.add('open');
+    renderPickerList();
+  }
+  function closeProdukDropdown() {
+    pickerList.classList.remove('open');
+  }
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.combo-wrap')) closeProdukDropdown();
+  });
+
+  function renderSelectedProdukChip() {
+    const chip = document.getElementById('selectedProdukCard');
+    if (!chip) return;
+    const prod = allMasterProduk.find((p) => String(p.id_produk) === String(selectedProdukId.value));
+    if (!prod) {
+      chip.classList.add('hidden');
+      chip.innerHTML = '';
+      return;
+    }
+    chip.classList.remove('hidden');
+    chip.innerHTML = `
+      <div>
+        <div style="font-weight:800;font-size:0.88rem">${esc(prod.nama_produk)}</div>
+        <div style="font-size:0.74rem;color:var(--muted)">${esc(prod.id_produk)}${prod.brand ? ' • ' + esc(prod.brand) : ''}</div>
+      </div>
+      <span style="font-size:0.74rem;font-weight:700;color:var(--muted)">${esc(prod.satuan || 'pcs')}</span>
+    `;
+  }
+
   function openAddProductModal() {
+    document.getElementById('addProductModalTitle').textContent = 'Pilih Produk dari Master';
     qProduk.value = '';
+    qProduk.disabled = false;
     fAddEventProduct.reset();
     selectedProdukId.value = '';
+    renderSelectedProdukChip();
+    closeProdukDropdown();
     const errBox = document.getElementById('addProductError');
     if (errBox) { errBox.textContent = ''; errBox.classList.remove('show'); }
     validateHargaJualVsModal();
-    renderPickerList();
     addProductModal.classList.remove('hidden');
     if (window.lucide) window.lucide.createIcons();
   }
+
+  function openEditProductModal(prodId) {
+    const item = eventItems.find((x) => String(x.id_produk) === String(prodId));
+    if (!item) return;
+    document.getElementById('addProductModalTitle').textContent = 'Edit Detail Barang Event';
+    fAddEventProduct.reset();
+    selectedProdukId.value = item.id_produk;
+    qProduk.value = item.nama_produk || item.id_produk;
+    qProduk.disabled = true;
+    renderSelectedProdukChip();
+    closeProdukDropdown();
+    setMoneyInput(document.getElementById('fHargaModal'), item.harga_modal);
+    setMoneyInput(document.getElementById('fHargaJual'), item.harga_jual);
+    setMoneyInput(document.getElementById('fStokEvent'), item.stok_event);
+    document.getElementById('fCatatanEvent').value = item.catatan || '';
+    const errBox = document.getElementById('addProductError');
+    if (errBox) { errBox.textContent = ''; errBox.classList.remove('show'); }
+    validateHargaJualVsModal();
+    addProductModal.classList.remove('hidden');
+    if (window.lucide) window.lucide.createIcons();
+  }
+
   function closeAddProductModal() {
+    closeProdukDropdown();
     addProductModal.classList.add('hidden');
   }
+
   function renderPickerList() {
     const q = (qProduk.value || '').toLowerCase().trim();
     const filtered = allMasterProduk.filter((p) => !q || [p.id_produk, p.nama_produk, p.brand, p.kategori].some((x) => String(x || '').toLowerCase().includes(q)));
     if (!filtered.length) {
-      pickerList.innerHTML = '<div style="color:var(--muted);font-size:0.84rem">Tidak ada produk di tabel <code>produk</code>.</div>';
-      selectedProdukId.value = '';
+      pickerList.innerHTML = '<div style="color:var(--muted);font-size:0.84rem;padding:8px 10px">Tidak ada produk yang cocok.</div>';
       return;
     }
-    const currentId = selectedProdukId.value && filtered.some((p) => String(p.id_produk) === String(selectedProdukId.value))
-      ? selectedProdukId.value
-      : filtered[0].id_produk;
-    selectedProdukId.value = currentId;
+    const currentId = selectedProdukId.value;
     pickerList.innerHTML = filtered.map((p) => {
       const sel = String(p.id_produk) === String(currentId) ? 'selected' : '';
       return `
-        <button type="button" class="picker-item ${sel}" onclick="selectPickerProduk('${esc(p.id_produk)}')">
+        <button type="button" class="combo-item ${sel}" onclick="selectPickerProduk('${esc(p.id_produk)}')">
           <div>
             <div style="font-weight:800;font-size:0.88rem">${esc(p.nama_produk)}</div>
             <div style="font-size:0.74rem;color:var(--muted)">${esc(p.id_produk)}${p.brand ? ' • ' + esc(p.brand) : ''}</div>
@@ -402,11 +488,14 @@
       `;
     }).join('');
   }
+
   function selectPickerProduk(id) {
     selectedProdukId.value = id;
-    renderPickerList();
+    const prod = allMasterProduk.find((p) => String(p.id_produk) === String(id));
+    qProduk.value = prod ? prod.nama_produk : '';
+    renderSelectedProdukChip();
+    closeProdukDropdown();
   }
-
 
   function setButtonLock(btn, locked, loadingText = 'Menyimpan...') {
     if (!btn) return;
