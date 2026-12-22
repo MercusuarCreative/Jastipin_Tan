@@ -139,8 +139,8 @@
     <form id="fAddEventProduct" onsubmit="saveToEvent(event)">
       <input type="hidden" id="selectedProdukId">
       <div class="form-row-2">
-        <div class="field"><label>Harga Jual Event (IDR) *</label><input type="text" id="fHargaJual" class="input" required placeholder="Contoh: 85.000"></div>
         <div class="field"><label>Harga Modal (IDR)</label><input type="text" id="fHargaModal" class="input" placeholder="Opsional (cth: 70.000)"></div>
+        <div class="field"><label>Harga Jual Event (IDR) *</label><input type="text" id="fHargaJual" class="input" required placeholder="Contoh: 85.000"></div>
       </div>
       <div class="form-row-2">
         <div class="field"><label>Stok / Kuota Event</label><input type="text" id="fStokEvent" class="input" placeholder="Opsional (cth: 100)"></div>
@@ -148,7 +148,7 @@
       </div>
       <div class="modal-foot">
         <button type="button" class="btn-ghost" onclick="closeAddProductModal()">Batal</button>
-        <button type="submit" class="portal-btn" style="padding:10px 18px">Simpan ke Event</button>
+        <button type="submit" id="btnSaveEventProduct" class="portal-btn" style="padding:10px 18px">Simpan ke Event</button>
       </div>
     </form>
   </div>
@@ -374,6 +374,25 @@
     renderPickerList();
   }
 
+
+  function setButtonLock(btn, locked, loadingText = 'Menyimpan...') {
+    if (!btn) return;
+    if (locked) {
+      if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.setAttribute('aria-busy', 'true');
+      btn.style.opacity = '0.65';
+      btn.style.cursor = 'not-allowed';
+      btn.innerHTML = loadingText;
+    } else {
+      btn.disabled = false;
+      btn.removeAttribute('aria-busy');
+      btn.style.opacity = '';
+      btn.style.cursor = '';
+      if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml;
+    }
+  }
+
   function showToast(msg, type = 'ok') {
     const el = document.getElementById('toastBanner');
     if (!el) return;
@@ -385,51 +404,71 @@
 
   async function saveToEvent(e) {
     e.preventDefault();
+    const errBox = document.getElementById('addProductError');
+    if (errBox) { errBox.textContent = ''; errBox.classList.remove('show'); }
     const prodId = selectedProdukId.value;
-    if (!eventId || !prodId) return alert('Pilih produk terlebih dahulu.');
+    if (!eventId || !prodId) {
+      if (errBox) { errBox.textContent = 'Pilih produk terlebih dahulu.'; errBox.classList.add('show'); }
+      return;
+    }
     const p = allMasterProduk.find((x) => String(x.id_produk) === String(prodId));
-    const hargaJual = parseThousandsId(document.getElementById('fHargaJual').value) || 0;
     const hargaModal = parseThousandsId(document.getElementById('fHargaModal').value);
-    const stokEvent = parseThousandsId(document.getElementById('fStokEvent').value);
-    const catatan = document.getElementById('fCatatanEvent').value.trim() || null;
-    const nowIso = new Date().toISOString();
-
-    const { error: phErr } = await window.sb.from('produk_harga').upsert({
-      id_produk: prodId,
-      id_event: eventId,
-      harga_jual: hargaJual,
-      harga_modal: hargaModal,
-      stok_event: stokEvent,
-      catatan,
-      aktif: true,
-      updated_at: nowIso
-    }, { onConflict: 'id_produk,id_event' });
-
-    const { error: epErr } = await window.sb.from('event_produk').upsert({
-      id_event: eventId,
-      id_produk: prodId,
-      harga_idr: hargaJual,
-      nama_snapshot: p?.nama_produk || null,
-      foto_snapshot: Array.isArray(p?.foto_gallery) ? (p.foto_gallery[0] || null) : null,
-      aktif_di_event: true,
-      updated_at: nowIso
-    }, { onConflict: 'id_event,id_produk' });
-
-    if (phErr && epErr) {
-      const errBox = document.getElementById('addProductError');
-      const msg = phErr.message || epErr.message || 'Gagal menyimpan';
+    const hargaJual = parseThousandsId(document.getElementById('fHargaJual').value) || 0;
+    if (hargaModal !== null && hargaJual < hargaModal) {
       if (errBox) {
-        errBox.textContent = /row-level security/i.test(msg)
-          ? 'Ditolak RLS Supabase (produk_harga / event_produk). Periksa policy INSERT/UPSERT atau gunakan RPC.'
-          : 'Gagal menyimpan: ' + msg;
+        errBox.textContent = 'Harga jual tidak boleh lebih rendah dari harga modal.';
         errBox.classList.add('show');
       }
       return;
     }
-    if (phErr) showToast('Tersimpan di event_produk, tapi produk_harga ditolak RLS: ' + phErr.message, 'err');
-    else showToast('Barang berhasil disimpan ke event.', 'ok');
-    closeAddProductModal();
-    await loadEventProducts();
+    const stokEvent = parseThousandsId(document.getElementById('fStokEvent').value);
+    const catatan = document.getElementById('fCatatanEvent').value.trim() || null;
+    const nowIso = new Date().toISOString();
+    const submitBtn = e.submitter || document.getElementById('btnSaveEventProduct');
+    if (submitBtn?.dataset.saving === '1') return;
+    if (submitBtn) submitBtn.dataset.saving = '1';
+    setButtonLock(submitBtn, true, 'Menyimpan...');
+
+    try {
+      const { error: phErr } = await window.sb.from('produk_harga').upsert({
+        id_produk: prodId,
+        id_event: eventId,
+        harga_jual: hargaJual,
+        harga_modal: hargaModal,
+        stok_event: stokEvent,
+        catatan,
+        aktif: true,
+        updated_at: nowIso
+      }, { onConflict: 'id_produk,id_event' });
+
+      const { error: epErr } = await window.sb.from('event_produk').upsert({
+        id_event: eventId,
+        id_produk: prodId,
+        harga_idr: hargaJual,
+        nama_snapshot: p?.nama_produk || null,
+        foto_snapshot: Array.isArray(p?.foto_gallery) ? (p.foto_gallery[0] || null) : null,
+        aktif_di_event: true,
+        updated_at: nowIso
+      }, { onConflict: 'id_event,id_produk' });
+
+      if (phErr && epErr) {
+        const msg = phErr.message || epErr.message || 'Gagal menyimpan';
+        if (errBox) {
+          errBox.textContent = /row-level security/i.test(msg)
+            ? 'Ditolak RLS Supabase pada tabel produk_harga & event_produk (cek policy INSERT/UPDATE atau pakai RPC).'
+            : 'Gagal menyimpan: ' + msg;
+          errBox.classList.add('show');
+        }
+        return;
+      }
+      if (phErr) showToast('Tersimpan di event_produk, tapi produk_harga ditolak RLS: ' + phErr.message, 'err');
+      else showToast('Barang berhasil disimpan ke event.', 'ok');
+      closeAddProductModal();
+      await loadEventProducts();
+    } finally {
+      if (submitBtn) submitBtn.dataset.saving = '0';
+      setButtonLock(submitBtn, false);
+    }
   }
 
   async function removeFromEvent(prodId) {
