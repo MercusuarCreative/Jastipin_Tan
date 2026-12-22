@@ -222,11 +222,11 @@
           <select id="fMasterProduk" class="input" required onchange="onMasterProdukChange()"></select>
         </div>
         <div class="form-row-2">
-          <div class="field"><label>Harga Jual (IDR) *</label><input type="number" id="fHargaJual" class="input" min="0" required placeholder="Contoh: 45000"></div>
-          <div class="field"><label>Harga Modal / Beli (IDR)</label><input type="number" id="fHargaModal" class="input" min="0" placeholder="Opsional"></div>
+          <div class="field"><label>Harga Jual (IDR) *</label><input type="text" id="fHargaJual" class="input" required placeholder="Contoh: 45.000"></div>
+          <div class="field"><label>Harga Modal / Beli (IDR)</label><input type="text" id="fHargaModal" class="input" placeholder="Opsional (cth: 35.000)"></div>
         </div>
         <div class="form-row-2">
-          <div class="field"><label>Kuota / Stok Event</label><input type="number" id="fStokEvent" class="input" min="0" placeholder="Opsional"></div>
+          <div class="field"><label>Kuota / Stok Event</label><input type="text" id="fStokEvent" class="input" placeholder="Opsional (cth: 100)"></div>
           <div class="field"><label>Catatan Event</label><input type="text" id="fCatatanEvent" class="input" placeholder="Contoh: Kurs/fee khusus event"></div>
         </div>
         <div id="addItemPreview" style="font-size:0.78rem;color:var(--muted);background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px 12px"></div>
@@ -273,6 +273,34 @@
   const eventGrid = document.getElementById('eventGrid');
   const eventTableBody = document.getElementById('eventTableBody');
   const tableCount = document.getElementById('tableCount');
+
+
+  function formatThousandsId(val) {
+    const digits = String(val ?? '').replace(/[^0-9]/g, '');
+    if (!digits) return '';
+    return Number(digits).toLocaleString('id-ID');
+  }
+  function parseThousandsId(val) {
+    const digits = String(val ?? '').replace(/[^0-9]/g, '');
+    return digits === '' ? null : Number(digits);
+  }
+  function setMoneyInput(el, num) {
+    if (!el) return;
+    if (num === null || num === undefined || num === '') { el.value = ''; return; }
+    el.value = formatThousandsId(num);
+  }
+  function bindMoneyInputs(ids) {
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.type = 'text';
+      el.inputMode = 'numeric';
+      el.addEventListener('input', () => {
+        const formatted = formatThousandsId(el.value);
+        el.value = formatted;
+      });
+    });
+  }
 
   function esc(v) {
     return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -420,9 +448,9 @@
     if (btn) btn.disabled = true;
 
     const p = masterProdukCache.find((x) => String(x.id_produk) === String(prodId));
-    const hargaJual = Number(document.getElementById('fHargaJual').value || 0);
-    const hargaModal = document.getElementById('fHargaModal').value === '' ? null : Number(document.getElementById('fHargaModal').value);
-    const stokEvent = document.getElementById('fStokEvent').value === '' ? null : Number(document.getElementById('fStokEvent').value);
+    const hargaJual = parseThousandsId(document.getElementById('fHargaJual').value) || 0;
+    const hargaModal = parseThousandsId(document.getElementById('fHargaModal').value);
+    const stokEvent = parseThousandsId(document.getElementById('fStokEvent').value);
     const catatan = document.getElementById('fCatatanEvent').value.trim() || null;
     const nowIso = new Date().toISOString();
 
@@ -489,6 +517,7 @@
     }
   });
 
+  bindMoneyInputs(['fHargaJual', 'fHargaModal', 'fStokEvent']);
   (async function () {
     if (window.lucide) window.lucide.createIcons();
     if (typeof loadStoreProfile === 'function') await loadStoreProfile();
