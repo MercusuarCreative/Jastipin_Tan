@@ -35,15 +35,19 @@
   .prod-media { position: relative; width: 100%; aspect-ratio: 1 / 1; background: color-mix(in srgb, var(--surface) 75%, var(--brand) 25%); overflow: hidden; }
   .prod-thumb { width: 100%; height: 100%; object-fit: cover; display: block; }
   .prod-thumb-ph { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 0.72rem; font-weight: 700; }
-  .prod-watermark { position: absolute; inset: 0; pointer-events: none; display: flex; align-items: center; justify-content: center; padding: 8px; }
-  .prod-watermark span { padding: 3px 8px; border-radius: 6px; background: rgba(74, 50, 43, 0.28); color: rgba(255, 255, 255, 0.88); font-size: 0.65rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; transform: rotate(-18deg); border: 1px solid rgba(255, 255, 255, 0.45); white-space: nowrap; }
+  .prod-watermark { position: absolute; right: 8px; bottom: 8px; pointer-events: none; display: flex; align-items: center; justify-content: center; }
+  .prod-watermark img { width: 30px; height: 30px; object-fit: contain; border-radius: 999px; opacity: 0.72; background: rgba(255, 255, 255, 0.72); padding: 2px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14); }
+  .detail-media { position: relative; width: 100%; max-height: 300px; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; background: color-mix(in srgb, var(--surface) 75%, var(--brand) 25%); margin-bottom: 14px; }
+  .detail-media img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .detail-box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+  .detail-lbl { font-size: 0.7rem; font-weight: 700; color: var(--muted); margin-bottom: 2px; }
+  .detail-val { font-size: 0.9rem; font-weight: 800; color: var(--text); }
   .prod-body { padding: 10px 11px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
   .prod-title { font-size: 0.86rem; font-weight: 800; color: var(--text); margin: 0; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .prod-sku { font-size: 0.64rem; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .prod-price { font-size: 0.88rem; font-weight: 800; color: var(--brand); margin-top: 2px; }
   .prod-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: auto; padding-top: 7px; border-top: 1px solid var(--border); min-height: 30px; }
-  .card-actions { display: none; align-items: center; gap: 5px; margin-left: auto; }
-  .prod-card.actions-open .card-actions { display: inline-flex; }
   .icon-act { width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
   .icon-act:hover { border-color: var(--brand); color: var(--brand); }
   .icon-act.danger { border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); background: color-mix(in srgb, var(--danger) 10%, var(--surface)); color: var(--danger); }
@@ -140,6 +144,33 @@
 </div>
 
 <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
+
+<div id="productDetailModal" class="modal-backdrop hidden" onclick="if (event.target === this) closeProductDetailModal();">
+  <div class="modal-panel" style="max-width:520px">
+    <div class="modal-head">
+      <div>
+        <h2 id="detTitle" style="font-size:1.1rem;font-weight:800;margin:0">Detail Barang</h2>
+        <div id="detSku" style="font-size:0.74rem;color:var(--muted);margin-top:2px"></div>
+      </div>
+      <button type="button" class="icon-btn" onclick="closeProductDetailModal()" aria-label="Tutup"><i data-lucide="x" size="16"></i></button>
+    </div>
+    <div id="detMedia" class="detail-media"></div>
+    <div class="detail-grid">
+      <div class="detail-box"><div class="detail-lbl">Harga Jual Event</div><div class="detail-val" id="detHargaJual">-</div></div>
+      <div class="detail-box"><div class="detail-lbl">Harga Modal</div><div class="detail-val" id="detHargaModal">-</div></div>
+      <div class="detail-box"><div class="detail-lbl">Kuota / Stok Event</div><div class="detail-val" id="detStok">-</div></div>
+      <div class="detail-box"><div class="detail-lbl">Kategori / Brand</div><div class="detail-val" id="detKat">-</div></div>
+    </div>
+    <div id="detCatatanWrap" class="detail-box hidden" style="margin-bottom:12px">
+      <div class="detail-lbl">Catatan Event</div>
+      <div class="detail-val" id="detCatatan" style="font-weight:600;font-size:0.84rem"></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" id="btnDetDelete" class="btn-danger"><i data-lucide="trash-2" size="14"></i>Hapus</button>
+      <button type="button" id="btnDetEdit" class="portal-btn" style="padding:9px 16px"><i data-lucide="pencil" size="14"></i>Edit</button>
+    </div>
+  </div>
+</div>
 
 <div id="addProductModal" class="modal-backdrop hidden" onclick="if (event.target === this) closeAddProductModal();">
   <div class="modal-panel">
@@ -239,7 +270,7 @@
   }
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeAddProductModal();
+    if (e.key === 'Escape') { closeProductDetailModal(); closeAddProductModal(); }
   });
 
   bindMoneyInputs(['fHargaModal', 'fHargaJual', 'fStokEvent']);
@@ -394,17 +425,17 @@
       return;
     }
 
-    const wmText = (document.getElementById('evTitle')?.textContent || 'JASTIPIN_TAN').trim();
+    const storeLogoUrl = window.storeProfile?.logo_url || '/logo-jastipin-tan.png?v=20261220';
     itemsGrid.innerHTML = rows.map((it) => {
       const imgHtml = it.foto
         ? `<img src="${esc(it.foto)}" alt="${esc(it.nama_produk)}" class="prod-thumb" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="prod-thumb-ph" style="display:none">Tanpa Foto</div>`
         : `<div class="prod-thumb-ph">Tanpa Foto</div>`;
       const metaLabel = it.stok_event != null ? `Kuota: ${esc(it.stok_event)}` : (it.kategori ? esc(it.kategori) : 'Event Item');
       return `
-        <article class="prod-card" onclick="toggleCardActions(this, event)">
+        <article class="prod-card" onclick="openProductDetailModal('${esc(it.id_produk)}')">
           <div class="prod-media">
             ${imgHtml}
-            <div class="prod-watermark"><span>${esc(wmText)}</span></div>
+            ${it.foto ? `<div class="prod-watermark"><img src="${esc(storeLogoUrl)}" alt="" onerror="this.style.display='none'"></div>` : ''}
           </div>
           <div class="prod-body">
             <h3 class="prod-title">${esc(it.nama_produk)}</h3>
@@ -413,10 +444,6 @@
             ${it.catatan ? `<div style="font-size:0.7rem;color:var(--muted)">${esc(it.catatan)}</div>` : ''}
             <div class="prod-foot">
               <span style="font-size:0.7rem;color:var(--muted);font-weight:700">${metaLabel}</span>
-              <div class="card-actions" onclick="event.stopPropagation()">
-                <button type="button" class="icon-act" title="Edit" aria-label="Edit ${esc(it.nama_produk)}" onclick="openEditProductModal('${esc(it.id_produk)}')"><i data-lucide="pencil" size="13"></i></button>
-                <button type="button" class="icon-act danger" title="Hapus" aria-label="Hapus ${esc(it.nama_produk)}" onclick="removeFromEvent('${esc(it.id_produk)}')"><i data-lucide="trash-2" size="13"></i></button>
-              </div>
             </div>
           </div>
         </article>
@@ -520,17 +547,42 @@
     }).join('');
   }
 
-  function toggleCardActions(card, event) {
-    if (event?.target?.closest('.card-actions')) return;
-    const wasOpen = card.classList.contains('actions-open');
-    document.querySelectorAll('.prod-card.actions-open').forEach((el) => el.classList.remove('actions-open'));
-    if (!wasOpen) card.classList.add('actions-open');
-  }
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('.prod-card')) {
-      document.querySelectorAll('.prod-card.actions-open').forEach((el) => el.classList.remove('actions-open'));
+  const productDetailModal = document.getElementById('productDetailModal');
+  function openProductDetailModal(prodId) {
+    const it = eventItems.find((x) => String(x.id_produk) === String(prodId));
+    if (!it) return;
+    const storeLogoUrl = window.storeProfile?.logo_url || '/logo-jastipin-tan.png?v=20261220';
+    document.getElementById('detTitle').textContent = it.nama_produk || it.id_produk;
+    document.getElementById('detSku').textContent = it.id_produk;
+    document.getElementById('detHargaJual').textContent = fmtRp(it.harga_jual);
+    document.getElementById('detHargaModal').textContent = it.harga_modal != null ? fmtRp(it.harga_modal) : '-';
+    document.getElementById('detStok').textContent = it.stok_event != null ? String(it.stok_event) : '-';
+    document.getElementById('detKat').textContent = [it.kategori, it.brand].filter(Boolean).join(' • ') || '-';
+    const catWrap = document.getElementById('detCatatanWrap');
+    if (it.catatan) {
+      catWrap.classList.remove('hidden');
+      document.getElementById('detCatatan').textContent = it.catatan;
+    } else {
+      catWrap.classList.add('hidden');
     }
-  });
+    const media = document.getElementById('detMedia');
+    media.innerHTML = it.foto
+      ? `<img src="${esc(it.foto)}" alt="${esc(it.nama_produk)}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="prod-thumb-ph" style="display:none">Tanpa Foto</div><div class="prod-watermark"><img src="${esc(storeLogoUrl)}" alt="" onerror="this.style.display='none'"></div>`
+      : `<div class="prod-thumb-ph">Tanpa Foto</div>`;
+    document.getElementById('btnDetEdit').onclick = () => {
+      closeProductDetailModal();
+      openEditProductModal(it.id_produk);
+    };
+    document.getElementById('btnDetDelete').onclick = async () => {
+      closeProductDetailModal();
+      await removeFromEvent(it.id_produk);
+    };
+    productDetailModal.classList.remove('hidden');
+    if (window.lucide) window.lucide.createIcons();
+  }
+  function closeProductDetailModal() {
+    productDetailModal?.classList.add('hidden');
+  }
 
   function syncClearBtn() {
     const btn = document.getElementById('btnClearProduk');
