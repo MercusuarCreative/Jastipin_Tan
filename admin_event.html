@@ -87,6 +87,38 @@
 <script src="/statusbar.js"></script>
 </head>
 <body>
+<div id="addItemModal" class="modal-backdrop hidden" onclick="if (event.target === this) closeAddItemModal();">
+  <div class="modal-panel" style="max-width:680px">
+    <div class="modal-head">
+      <div>
+        <h2 style="font-size:1.15rem;font-weight:800;margin:0">Tambah Barang ke Event</h2>
+        <div id="addItemSub" style="font-size:0.8rem;color:var(--muted);margin-top:2px">Pilih dari Master Produk lalu atur harga event</div>
+      </div>
+      <button type="button" class="icon-btn" onclick="closeAddItemModal()" aria-label="Tutup"><i data-lucide="x" size="16"></i></button>
+    </div>
+    <form id="fAddItem" onsubmit="saveEventItemFromMaster(event)">
+      <div class="field">
+        <label>Cari / Pilih Produk Tersimpan *</label>
+        <input type="text" id="qMasterProduk" class="input" placeholder="Ketik nama produk atau SKU..." oninput="filterMasterProdukSelect()" style="margin-bottom:8px">
+        <select id="fMasterProduk" class="input" required onchange="onMasterProdukChange()"></select>
+      </div>
+      <div class="form-row-2">
+        <div class="field"><label>Harga Jual (IDR) *</label><input type="number" id="fHargaJual" class="input" min="0" required placeholder="Contoh: 45000"></div>
+        <div class="field"><label>Harga Modal / Beli (IDR)</label><input type="number" id="fHargaModal" class="input" min="0" placeholder="Opsional"></div>
+      </div>
+      <div class="form-row-2">
+        <div class="field"><label>Kuota / Stok Event</label><input type="number" id="fStokEvent" class="input" min="0" placeholder="Opsional"></div>
+        <div class="field"><label>Catatan Event</label><input type="text" id="fCatatanEvent" class="input" placeholder="Contoh: Kurs/fee khusus event"></div>
+      </div>
+      <div id="addItemPreview" style="font-size:0.78rem;color:var(--muted);background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px 12px"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn-ghost" onclick="closeAddItemModal()">Batal</button>
+        <button type="submit" id="btnSaveItem" class="portal-btn" style="padding:10px 18px">Simpan ke Event</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script>renderStatusBar({ mode: 'admin', activeTab: 'admin' });</script>
 
 <div class="admin-shell">
@@ -97,9 +129,10 @@
     </div>
     <div class="side-group">Kelola Admin</div>
     <a href="/admin_dashboard.html" class="side-btn"><span class="side-btn-left"><i data-lucide="layout-dashboard" size="16"></i>Dashboard</span></a>
-    <a href="/admin_event.html" class="side-btn active"><span class="side-btn-left"><i data-lucide="calendar" size="16"></i>Kelola Event</span></a>
-    <a href="/admin_katalog.html" class="side-btn"><span class="side-btn-left"><i data-lucide="package" size="16"></i>Kelola Katalog</span></a>
-    <a href="/admin_keuangan.html" class="side-btn"><span class="side-btn-left"><i data-lucide="receipt" size="16"></i>Keuangan &amp; Order</span></a>
+    <a href="/admin_event.html" class="side-btn active"><span class="side-btn-left"><i data-lucide="calendar" size="16"></i>Event</span></a>
+    <a href="/admin_produk.html" class="side-btn"><span class="side-btn-left"><i data-lucide="boxes" size="16"></i>Produk</span></a>
+    <a href="/admin_katalog.html" class="side-btn"><span class="side-btn-left"><i data-lucide="package" size="16"></i>Katalog</span></a>
+    <a href="/admin_keuangan.html" class="side-btn"><span class="side-btn-left"><i data-lucide="receipt" size="16"></i>Keuangan</span></a>
     <a href="/admin_anggota.html" class="side-btn"><span class="side-btn-left"><i data-lucide="users" size="16"></i>Anggota</span></a>
     <a href="/admin_role.html" class="side-btn" data-rbac="owner"><span class="side-btn-left"><i data-lucide="key-round" size="16"></i>Role</span></a>
     <a href="/admin_profil_toko.html" class="side-btn"><span class="side-btn-left"><i data-lucide="store" size="16"></i>Profil Toko</span></a>
@@ -113,6 +146,7 @@
     <div class="admin-mobile-grid">
       <a href="/admin_dashboard.html" class="admin-tile"><i data-lucide="layout-dashboard" size="15"></i><span>Dashboard</span></a>
       <a href="/admin_event.html" class="admin-tile active"><i data-lucide="calendar" size="15"></i><span>Event</span></a>
+      <a href="/admin_produk.html" class="admin-tile"><i data-lucide="boxes" size="15"></i><span>Produk</span></a>
       <a href="/admin_katalog.html" class="admin-tile"><i data-lucide="package" size="15"></i><span>Katalog</span></a>
       <a href="/admin_keuangan.html" class="admin-tile"><i data-lucide="receipt" size="15"></i><span>Keuangan</span></a>
       <a href="/admin_anggota.html" class="admin-tile"><i data-lucide="users" size="15"></i><span>Anggota</span></a>
@@ -295,9 +329,110 @@
     document.querySelectorAll('#statusTabs .seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
     renderEvents();
   }
-  function goToAddEventItem(eventId) {
+  let masterProdukCache = [];
+
+  async function goToAddEventItem(eventId) {
     if (!eventId) return;
-    location.href = `/admin_katalog.html?event=${encodeURIComponent(eventId)}&mode=create`;
+    document.getElementById('addItemSub').textContent = `Event: ${eventId}`;
+    document.getElementById('fAddItem').reset();
+    document.getElementById('qMasterProduk').value = '';
+    if (!masterProdukCache.length) {
+      const { data, error } = await window.sb.from('produk').select('*').order('nama_produk', { ascending: true });
+      if (error) {
+        alert('Gagal memuat master produk: ' + error.message);
+        return;
+      }
+      masterProdukCache = data || [];
+    }
+    filterMasterProdukSelect();
+    onMasterProdukChange();
+    document.getElementById('addItemModal').classList.remove('hidden');
+    if (window.lucide) window.lucide.createIcons();
+  }
+
+  function closeAddItemModal() {
+    document.getElementById('addItemModal').classList.add('hidden');
+  }
+
+  function filterMasterProdukSelect() {
+    const q = (document.getElementById('qMasterProduk').value || '').toLowerCase().trim();
+    const sel = document.getElementById('fMasterProduk');
+    const rows = masterProdukCache.filter((p) => {
+      if (!q) return true;
+      return [p.id_produk, p.sku_default, p.nama_produk, p.kategori, p.brand].some((x) => String(x || '').toLowerCase().includes(q));
+    });
+    if (!rows.length) {
+      sel.innerHTML = '<option value="">-- Tidak ada produk cocok --</option>';
+      return;
+    }
+    sel.innerHTML = rows.map((p) => {
+      const sku = p.sku_default ? ` [${p.sku_default}]` : '';
+      const kat = p.kategori ? ` • ${p.kategori}` : '';
+      return `<option value="${esc(p.id_produk)}">${esc(p.nama_produk)}${esc(sku)}${esc(kat)}</option>`;
+    }).join('');
+    onMasterProdukChange();
+  }
+
+  function onMasterProdukChange() {
+    const id = document.getElementById('fMasterProduk').value;
+    const p = masterProdukCache.find((x) => String(x.id_produk) === String(id));
+    const prev = document.getElementById('addItemPreview');
+    if (!p) {
+      prev.textContent = 'Pilih produk dari daftar di atas.';
+      return;
+    }
+    prev.innerHTML = `<strong>Snapshot Master:</strong> ${esc(p.nama_produk)} • Brand: ${esc(p.brand || '-')} • Berat: ${esc(p.berat_gram || '-')}g • Satuan: ${esc(p.satuan || 'pcs')}`;
+  }
+
+  async function saveEventItemFromMaster(e) {
+    e.preventDefault();
+    const eventId = activeDetailId;
+    const prodId = document.getElementById('fMasterProduk').value;
+    if (!eventId || !prodId) return;
+    const p = masterProdukCache.find((x) => String(x.id_produk) === String(prodId));
+    const hargaJual = Number(document.getElementById('fHargaJual').value || 0);
+    const hargaModal = document.getElementById('fHargaModal').value === '' ? null : Number(document.getElementById('fHargaModal').value);
+    const stokEvent = document.getElementById('fStokEvent').value === '' ? null : Number(document.getElementById('fStokEvent').value);
+    const catatan = document.getElementById('fCatatanEvent').value.trim() || null;
+    const nowIso = new Date().toISOString();
+
+    const hargaPayload = {
+      id_produk: prodId,
+      id_event: eventId,
+      harga_jual: hargaJual,
+      harga_modal: hargaModal,
+      stok_event: stokEvent,
+      catatan,
+      aktif: true,
+      updated_at: nowIso
+    };
+
+    // Simpan ke tabel produk_harga (jika sudah ada di DB)
+    const { error: phErr } = await window.sb
+      .from('produk_harga')
+      .upsert(hargaPayload, { onConflict: 'id_produk,id_event' });
+
+    // Sinkronkan relasi event_produk + snapshot nama/foto agar aman jika master produk berubah
+    const epPayload = {
+      id_event: eventId,
+      id_produk: prodId,
+      harga_idr: hargaJual,
+      nama_snapshot: p?.nama_produk || null,
+      foto_snapshot: Array.isArray(p?.foto_gallery) ? (p.foto_gallery[0] || null) : null,
+      aktif_di_event: true,
+      updated_at: nowIso
+    };
+    const { error: epErr } = await window.sb
+      .from('event_produk')
+      .upsert(epPayload, { onConflict: 'id_event,id_produk' });
+
+    if (phErr && epErr) {
+      return alert('Gagal menyimpan barang ke event: ' + (phErr.message || epErr.message));
+    }
+
+    closeAddItemModal();
+    await loadData();
+    await loadEventItems(eventId);
   }
 
   document.addEventListener('keydown', (e) => {
@@ -348,15 +483,46 @@
     const box = document.getElementById('detailItemsList');
     if (!box) return;
     box.innerHTML = 'Memuat barang...';
-    const { data, error } = await window.sb
-      .from('v_event_katalog')
-      .select('*')
-      .eq('id_event', eventId);
-    if (error) {
-      box.innerHTML = `<div style="color:var(--danger)">Gagal memuat barang: ${esc(error.message)}</div>`;
-      return;
+
+    let items = [];
+    const viewRes = await window.sb.from('v_event_katalog').select('*').eq('id_event', eventId);
+    if (!viewRes.error) {
+      items = viewRes.data || [];
+    } else {
+      const [phRes, epRes, prRes] = await Promise.all([
+        window.sb.from('produk_harga').select('*').eq('id_event', eventId),
+        window.sb.from('event_produk').select('*').eq('id_event', eventId),
+        window.sb.from('produk').select('id_produk, nama_produk, kategori')
+      ]);
+      const prMap = new Map((prRes.data || []).map((r) => [String(r.id_produk), r]));
+      const phList = phRes.error ? [] : (phRes.data || []);
+      const epList = epRes.error ? [] : (epRes.data || []);
+      if (phList.length) {
+        items = phList.map((row) => {
+          const pr = prMap.get(String(row.id_produk)) || {};
+          return {
+            id_produk: row.id_produk,
+            nama_barang: pr.nama_produk || row.nama_snapshot || row.id_produk,
+            kategori: pr.kategori || '',
+            harga_idr: row.harga_jual
+          };
+        });
+      } else if (epList.length) {
+        items = epList.map((row) => {
+          const pr = prMap.get(String(row.id_produk)) || {};
+          return {
+            id_produk: row.id_produk,
+            nama_barang: pr.nama_produk || row.nama_snapshot || row.id_produk,
+            kategori: pr.kategori || '',
+            harga_idr: row.harga_idr
+          };
+        });
+      } else if (phRes.error && epRes.error) {
+        box.innerHTML = `<div style="color:var(--danger)">Gagal memuat barang: ${esc(viewRes.error.message)}</div>`;
+        return;
+      }
     }
-    const items = data || [];
+
     if (!items.length) {
       box.innerHTML = '<div style="color:var(--muted)">Belum ada barang pada event ini. Klik <strong>Tambah Barang</strong> untuk menambahkan.</div>';
       return;
