@@ -209,21 +209,36 @@ ${url}`;
     };
   }
 
+  async function tryDomImgDrawable(url) {
+    const imgs = Array.from(document.querySelectorAll('img'));
+    const match = imgs.find((im) => im && im.complete && im.naturalWidth > 0 && (im.currentSrc === url || im.src === url));
+    if (!match) throw new Error('NO_DOM_IMG');
+    return {
+      width: match.naturalWidth,
+      height: match.naturalHeight,
+      draw: (ctx, dx, dy, dw, dh) => ctx.drawImage(match, dx, dy, dw, dh),
+      cleanup: () => {},
+    };
+  }
+
+  async function tryProxyDrawable(url) {
+    const proxyBase = String(global.JASTIPIN_IMAGE_PROXY || '').trim();
+    if (!proxyBase) throw new Error('NO_PROXY');
+    const sep = proxyBase.includes('?') ? '&' : '?';
+    const proxyUrl = `${proxyBase}${sep}url=${encodeURIComponent(url)}`;
+    return await tryFetchDrawable(proxyUrl);
+  }
+
   async function loadDrawable(url) {
     const candidates = buildCandidateUrls(url);
     let lastErr = null;
     for (const u of candidates) {
-      try {
-        return await tryFetchDrawable(u);
-      } catch (err) {
-        lastErr = err;
-        try {
-          return await tryImgDrawable(u);
-        } catch (err2) {
-          lastErr = err2;
-        }
-      }
+      try { return await tryFetchDrawable(u); } catch (err) { lastErr = err; }
+      try { return await tryImgDrawable(u); } catch (err2) { lastErr = err2; }
+      try { return await tryDomImgDrawable(u); } catch (err3) { lastErr = err3; }
+      try { return await tryProxyDrawable(u); } catch (err4) { lastErr = err4; }
     }
+    console.warn('[Share] loadDrawable failed:', url, lastErr?.message || lastErr);
     throw lastErr || new Error('LOAD_FAILED');
   }
 
@@ -309,8 +324,9 @@ ${url}`;
 
       try {
         const rects = getGridSpec(tierCount, width, height);
+        const validDrawables = drawables.filter(Boolean);
         rects.forEach((r, i) => {
-          const d = drawables[i];
+          const d = drawables[i] || validDrawables[i % validDrawables.length];
           if (!d) return;
           const x = r.x + gap / 2;
           const y = r.y + gap / 2;

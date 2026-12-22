@@ -676,7 +676,7 @@ ${url}`;
         statusEl.textContent = `Siap dibagikan ke ${preset.label} (${res.filesCount} kolase ${res.tierCount} foto + 1 link publik).`;
       } else if (res?.mode === 'native_link_only') {
         statusEl.textContent = res?.bakeError
-          ? `Foto gagal di-bake (${res.bakeError}). Link publik dibagikan ke ${preset.label} & caption tersalin.`
+          ? `Foto produk terblokir CORS/auth (${res.bakeError}) sehingga hanya link publik yang dibagikan ke ${preset.label}. Cek header CORS bucket Supabase Storage.`
           : `Link publik dibagikan ke ${preset.label} (caption tersalin).`;
       } else if (res?.mode === 'aborted') {
         statusEl.textContent = 'Berbagi dibatalkan.';
