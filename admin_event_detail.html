@@ -35,23 +35,29 @@
   .prod-media { position: relative; width: 100%; aspect-ratio: 1 / 1; background: color-mix(in srgb, var(--surface) 75%, var(--brand) 25%); overflow: hidden; }
   .prod-thumb { width: 100%; height: 100%; object-fit: cover; display: block; }
   .prod-thumb-ph { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 0.72rem; font-weight: 700; }
-  .prod-watermark { position: absolute; right: 8px; bottom: 8px; pointer-events: none; display: flex; align-items: center; justify-content: center; }
-  .prod-watermark img { width: 30px; height: 30px; object-fit: contain; border-radius: 999px; opacity: 0.72; background: rgba(255, 255, 255, 0.72); padding: 2px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14); }
-  .detail-media { position: relative; width: 100%; border-radius: 14px; overflow: hidden; background: #f8fafc; margin-bottom: 14px; }
+  .prod-watermark { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; display: flex; align-items: center; justify-content: center; z-index: 6; }
+  .prod-watermark img { width: 42px; height: 42px; object-fit: contain; border-radius: 999px; opacity: 0.45; background: rgba(255, 255, 255, 0.72); padding: 3px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16); }
+
+  .detail-layout { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+  @media (min-width: 820px) {
+    .detail-layout.has-media { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 20px; }
+  }
+  .detail-info-col { min-width: 0; }
+  .detail-media { position: relative; width: 100%; border-radius: 14px; overflow: hidden; background: #f8fafc; margin-bottom: 8px; }
   .detail-slider { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; gap: 0; width: 100%; scrollbar-width: none; }
   .detail-slider::-webkit-scrollbar { display: none; }
-  .detail-slide { position: relative; flex: 0 0 100%; width: 100%; aspect-ratio: 9 / 16; max-height: 460px; scroll-snap-align: center; display: flex; align-items: center; justify-content: center; background: #111827; overflow: hidden; }
+  .detail-slide { position: relative; flex: 0 0 100%; width: 100%; aspect-ratio: 4 / 3; max-height: 400px; scroll-snap-align: center; display: flex; align-items: center; justify-content: center; background: #111827; overflow: hidden; }
   .detail-slide::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 4; }
   .detail-slide img.detail-photo { width: 100%; height: 100%; object-fit: contain; display: block; }
-  .detail-watermark { position: absolute; right: 14px; bottom: 14px; pointer-events: none; display: flex; align-items: center; justify-content: center; z-index: 10; }
-  .detail-watermark img { width: 64px; height: 64px; max-width: none; max-height: none; object-fit: contain; border-radius: 999px; opacity: 0.55; background: rgba(255, 255, 255, 0.78); padding: 4px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25); display: block !important; }
+  .detail-watermark { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; display: flex; align-items: center; justify-content: center; z-index: 10; }
+  .detail-watermark img { width: 88px; height: 88px; max-width: none; max-height: none; object-fit: contain; border-radius: 999px; opacity: 0.36; background: rgba(255, 255, 255, 0.78); padding: 6px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22); display: block !important; }
   .slider-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.3); background: rgba(0,0,0,0.52); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; z-index: 5; }
   .slider-nav.prev { left: 10px; }
   .slider-nav.next { right: 10px; }
   .slider-nav:hover { background: rgba(0,0,0,0.75); }
   .slider-counter { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); padding: 3px 10px; border-radius: 999px; background: rgba(0,0,0,0.62); color: #fff; font-size: 0.72rem; font-weight: 700; z-index: 5; pointer-events: none; }
   .detail-thumbs { display: flex; gap: 8px; overflow-x: auto; padding: 8px 2px 2px; margin-bottom: 10px; scrollbar-width: thin; }
-  .detail-thumb-btn { flex: 0 0 56px; width: 56px; aspect-ratio: 9 / 16; border-radius: 8px; overflow: hidden; border: 2px solid transparent; padding: 0; background: #111827; cursor: pointer; opacity: 0.65; transition: opacity 0.15s ease, border-color 0.15s ease; }
+  .detail-thumb-btn { flex: 0 0 60px; width: 60px; height: 60px; aspect-ratio: 1 / 1; border-radius: 8px; overflow: hidden; border: 2px solid transparent; padding: 0; background: #111827; cursor: pointer; opacity: 0.65; transition: opacity 0.15s ease, border-color 0.15s ease; }
   .detail-thumb-btn.active { border-color: var(--brand); opacity: 1; }
   .detail-thumb-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
@@ -63,10 +69,6 @@
   .prod-sku { font-size: 0.64rem; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .prod-price { font-size: 0.88rem; font-weight: 800; color: var(--brand); margin-top: 2px; }
   .prod-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: auto; padding-top: 7px; border-top: 1px solid var(--border); min-height: 30px; }
-  .icon-act { width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
-  .icon-act:hover { border-color: var(--brand); color: var(--brand); }
-  .icon-act.danger { border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); background: color-mix(in srgb, var(--danger) 10%, var(--surface)); color: var(--danger); }
-  .icon-act.danger:hover { border-color: var(--danger); }
 
   .modal-backdrop { position: fixed; inset: 0; z-index: 9999; background: rgba(15, 23, 42, 0.56); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; padding: 16px; }
   .modal-panel { width: 100%; max-width: 720px; max-height: 92vh; overflow-y: auto; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 20px; padding: 22px 24px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.32); }
@@ -77,21 +79,6 @@
   @media (min-width: 640px) { .form-row-2 { grid-template-columns: 1fr 1fr; } }
   .field { margin-bottom: 12px; }
   .field label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 5px; }
-  .picker-list { display: grid; grid-template-columns: 1fr; gap: 8px; max-height: 260px; overflow-y: auto; margin-bottom: 12px; padding-right: 2px; }
-  .picker-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); cursor: pointer; text-align: left; }
-  .picker-item.selected { border-color: var(--text); background: color-mix(in srgb, var(--bg) 75%, var(--brand) 25%); }
-  .modal-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
-  .status-pill { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; background: #dcfce7; color: #166534; }
-  .status-pill.inactive { background: #fee2e2; color: #991b1b; }
-
-  .toast-banner { position: fixed; top: 94px; right: 20px; z-index: 10050; max-width: 420px; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); color: var(--text); box-shadow: 0 16px 40px rgba(0,0,0,0.22); font-size: 0.84rem; font-weight: 700; display: none; }
-  .toast-banner.show { display: block; }
-  .toast-banner.err { border-color: #fecaca; background: #fef2f2; color: #991b1b; }
-  .toast-banner.ok { border-color: #bbf7d0; background: #f0fdf4; color: #166534; }
-  .inline-err { padding: 10px 12px; border-radius: 12px; border: 1px solid #fecaca; background: #fef2f2; color: #991b1b; font-size: 0.82rem; font-weight: 700; margin-bottom: 12px; display: none; }
-  .inline-err.show { display: block; }
-  .field-err { margin-top: 6px; font-size: 0.78rem; font-weight: 700; color: #b91c1c; }
-  .input.input-err { border-color: #dc2626; }
   .combo-wrap { position: relative; display: flex; align-items: center; }
   .combo-wrap .input { padding-right: 34px; }
   .combo-clear-btn { position: absolute; right: 7px; width: 22px; height: 22px; border-radius: 999px; border: 0; background: transparent; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
@@ -101,14 +88,25 @@
   .combo-item { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 11px; border-radius: 9px; border: 0; background: transparent; color: var(--text); cursor: pointer; text-align: left; }
   .combo-item:hover, .combo-item.selected { background: color-mix(in srgb, var(--bg) 75%, var(--brand) 25%); }
   .selected-prod-chip { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--text); background: color-mix(in srgb, var(--bg) 75%, var(--brand) 25%); margin-top: 8px; }
-
-
+  .modal-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+  .status-pill { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; background: #dcfce7; color: #166534; }
+  .status-pill.inactive { background: #fee2e2; color: #991b1b; }
+  .toast-banner { position: fixed; top: 94px; right: 20px; z-index: 10050; max-width: 420px; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); color: var(--text); box-shadow: 0 16px 40px rgba(0,0,0,0.22); font-size: 0.84rem; font-weight: 700; display: none; }
+  .toast-banner.show { display: block; }
+  .toast-banner.err { border-color: #fecaca; background: #fef2f2; color: #991b1b; }
+  .toast-banner.ok { border-color: #bbf7d0; background: #f0fdf4; color: #166534; }
+  .inline-err { padding: 10px 12px; border-radius: 12px; border: 1px solid #fecaca; background: #fef2f2; color: #991b1b; font-size: 0.82rem; font-weight: 700; margin-bottom: 12px; display: none; }
+  .inline-err.show { display: block; }
+  .field-err { margin-top: 6px; font-size: 0.78rem; font-weight: 700; color: #b91c1c; }
+  .input.input-err { border-color: #dc2626; }
+  .hidden { display: none !important; }
 </style>
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/rbac.js"></script>
 <script src="/statusbar.js"></script>
 <script src="/admin_layout.js"></script>
+<script src="/media_watermark.js"></script>
 </head>
 <body>
 <script>renderStatusBar({ mode: 'admin', activeTab: 'admin' });</script>
@@ -161,30 +159,33 @@
 <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
 
 <div id="productDetailModal" class="modal-backdrop hidden" onclick="if (event.target === this) closeProductDetailModal();">
-  <div class="modal-panel" style="max-width:520px">
+  <div class="modal-panel" style="max-width:920px">
     <div class="modal-head">
       <div>
         <h2 id="detTitle" style="font-size:1.1rem;font-weight:800;margin:0">Detail Barang</h2>
         <div id="detSku" style="font-size:0.74rem;color:var(--muted);margin-top:2px"></div>
       </div>
       <div style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0">
-        <button type="button" id="btnDetEdit" class="icon-btn" title="Edit" aria-label="Edit barang"><i data-lucide="pencil" size="15"></i></button>
         <button type="button" id="btnDetDelete" class="icon-btn" title="Hapus" aria-label="Hapus barang" style="border-color:color-mix(in srgb, var(--danger) 45%, var(--border));background:color-mix(in srgb, var(--danger) 10%, var(--bg));color:var(--danger)"><i data-lucide="trash-2" size="15"></i></button>
+        <button type="button" id="btnDetEdit" class="icon-btn" title="Edit" aria-label="Edit barang"><i data-lucide="pencil" size="15"></i></button>
         <button type="button" class="icon-btn" onclick="closeProductDetailModal()" aria-label="Tutup"><i data-lucide="x" size="16"></i></button>
       </div>
     </div>
-    <div id="detMedia" class="detail-media"></div>
-    <div class="detail-grid">
-      <div class="detail-box"><div class="detail-lbl">Harga Jual Event</div><div class="detail-val" id="detHargaJual">-</div></div>
-      <div class="detail-box"><div class="detail-lbl">Harga Modal</div><div class="detail-val" id="detHargaModal">-</div></div>
-      <div class="detail-box"><div class="detail-lbl">Kuota / Stok Event</div><div class="detail-val" id="detStok">-</div></div>
-      <div class="detail-box"><div class="detail-lbl">Kategori / Brand</div><div class="detail-val" id="detKat">-</div></div>
+    <div id="detLayout" class="detail-layout">
+      <div id="detMedia" class="detail-media"></div>
+      <div class="detail-info-col">
+        <div class="detail-grid">
+          <div class="detail-box"><div class="detail-lbl">Harga Jual Event</div><div class="detail-val" id="detHargaJual">-</div></div>
+          <div class="detail-box"><div class="detail-lbl">Harga Modal</div><div class="detail-val" id="detHargaModal">-</div></div>
+          <div class="detail-box"><div class="detail-lbl">Kuota / Stok Event</div><div class="detail-val" id="detStok">-</div></div>
+          <div class="detail-box"><div class="detail-lbl">Kategori / Brand</div><div class="detail-val" id="detKat">-</div></div>
+        </div>
+        <div id="detCatatanWrap" class="detail-box hidden" style="margin-bottom:12px">
+          <div class="detail-lbl">Catatan Event</div>
+          <div class="detail-val" id="detCatatan" style="font-weight:600;font-size:0.84rem"></div>
+        </div>
+      </div>
     </div>
-    <div id="detCatatanWrap" class="detail-box hidden" style="margin-bottom:12px">
-      <div class="detail-lbl">Catatan Event</div>
-      <div class="detail-val" id="detCatatan" style="font-weight:600;font-size:0.84rem"></div>
-    </div>
-
   </div>
 </div>
 
@@ -193,7 +194,7 @@
     <div class="modal-head">
       <div>
         <h2 id="addProductModalTitle" style="font-size:1.15rem;font-weight:800;margin:0">Pilih Produk dari Master</h2>
-        </div>
+      </div>
       <button type="button" class="icon-btn" onclick="closeAddProductModal()" aria-label="Tutup"><i data-lucide="x" size="16"></i></button>
     </div>
 
@@ -235,6 +236,7 @@
   const eventId = params.get('event') || params.get('id') || '';
   let allMasterProduk = [];
   let eventItems = [];
+  const Media = window.JastipinMedia || {};
 
   const addProductModal = document.getElementById('addProductModal');
   const fAddEventProduct = document.getElementById('fAddEventProduct');
@@ -244,62 +246,35 @@
   const itemsGrid = document.getElementById('itemsGrid');
   const itemCountBadge = document.getElementById('itemCountBadge');
 
-
-  function formatThousandsId(val) {
-    const digits = String(val ?? '').replace(/[^0-9]/g, '');
-    if (!digits) return '';
-    return Number(digits).toLocaleString('id-ID');
-  }
-  function parseThousandsId(val) {
-    const digits = String(val ?? '').replace(/[^0-9]/g, '');
-    return digits === '' ? null : Number(digits);
-  }
-  function setMoneyInput(el, num) {
-    if (!el) return;
-    if (num === null || num === undefined || num === '') { el.value = ''; return; }
-    el.value = formatThousandsId(num);
-  }
+  function formatThousandsId(val) { const d = String(val ?? '').replace(/[^0-9]/g, ''); return d ? Number(d).toLocaleString('id-ID') : ''; }
+  function parseThousandsId(val) { const d = String(val ?? '').replace(/[^0-9]/g, ''); return d === '' ? null : Number(d); }
+  function setMoneyInput(el, num) { if (el) el.value = (num === null || num === undefined || num === '') ? '' : formatThousandsId(num); }
   function bindMoneyInputs(ids) {
     ids.forEach((id) => {
       const el = document.getElementById(id);
       if (!el) return;
-      el.type = 'text';
-      el.inputMode = 'numeric';
-      el.addEventListener('input', () => {
-        const formatted = formatThousandsId(el.value);
-        el.value = formatted;
-      });
+      el.type = 'text'; el.inputMode = 'numeric';
+      el.addEventListener('input', () => { el.value = formatThousandsId(el.value); });
     });
   }
-
-  function esc(v) {
-    return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-  }
-  function fmtRp(n) {
-    const v = Number(n || 0);
-    return v ? 'Rp ' + v.toLocaleString('id-ID') : 'Hubungi Admin';
-  }
-  function fmtDate(d) {
+  const esc = (v) => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  const fmtRp = (n) => Number(n || 0) ? 'Rp ' + Number(n).toLocaleString('id-ID') : 'Hubungi Admin';
+  const fmtDate = (d) => {
     if (!d) return '-';
     const dt = new Date(String(d).slice(0, 10) + 'T00:00:00');
     return Number.isNaN(dt.getTime()) ? String(d) : dt.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
-  }
+  };
 
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { closeProductDetailModal(); closeAddProductModal(); }
-  });
-
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeProductDetailModal(); closeAddProductModal(); } });
   bindMoneyInputs(['fHargaModal', 'fHargaJual', 'fStokEvent']);
+
   function validateHargaJualVsModal() {
-    const modalEl = document.getElementById('fHargaModal');
-    const jualEl = document.getElementById('fHargaJual');
-    const warnEl = document.getElementById('hargaJualWarning');
-    const btnEl = document.getElementById('btnSaveEventProduct');
-    const modal = parseThousandsId(modalEl?.value);
-    const jual = parseThousandsId(jualEl?.value);
+    const modal = parseThousandsId(document.getElementById('fHargaModal')?.value);
+    const jual = parseThousandsId(document.getElementById('fHargaJual')?.value);
     const isInvalid = modal !== null && jual !== null && jual < modal;
-    jualEl?.classList.toggle('input-err', isInvalid);
-    warnEl?.classList.toggle('hidden', !isInvalid);
+    document.getElementById('fHargaJual')?.classList.toggle('input-err', isInvalid);
+    document.getElementById('hargaJualWarning')?.classList.toggle('hidden', !isInvalid);
+    const btnEl = document.getElementById('btnSaveEventProduct');
     if (btnEl && btnEl.dataset.saving !== '1') {
       btnEl.disabled = isInvalid;
       btnEl.style.opacity = isInvalid ? '0.65' : '';
@@ -309,19 +284,14 @@
   }
   ['fHargaModal', 'fHargaJual'].forEach((id) => {
     const el = document.getElementById(id);
-    if (el) {
-      el.addEventListener('input', validateHargaJualVsModal);
-      el.addEventListener('change', validateHargaJualVsModal);
-    }
+    if (el) { el.addEventListener('input', validateHargaJualVsModal); el.addEventListener('change', validateHargaJualVsModal); }
   });
+
   (async function () {
     if (window.lucide) window.lucide.createIcons();
     if (typeof loadStoreProfile === 'function') await loadStoreProfile();
     const member = typeof getMemberSession === 'function' ? getMemberSession() : null;
-    if (!member || !window.RBAC || !window.RBAC.isAdminRole(member.role)) {
-      location.href = '/';
-      return;
-    }
+    if (!member || !window.RBAC || !window.RBAC.isAdminRole(member.role)) { location.href = '/'; return; }
     if (typeof renderAdminSidebar === 'function') renderAdminSidebar({ activeKey: 'event' });
     if (window.RBAC.applyRbacVisibility) window.RBAC.applyRbacVisibility(member.role);
     const admAvatar = document.getElementById('admAvatar');
@@ -334,15 +304,9 @@
   async function loadEventInfo() {
     const titleEl = document.getElementById('evTitle');
     const statusEl = document.getElementById('evStatus');
-    if (!eventId) {
-      titleEl.textContent = 'Event tidak ditemukan';
-      return;
-    }
+    if (!eventId) { titleEl.textContent = 'Event tidak ditemukan'; return; }
     const { data, error } = await window.sb.from('event').select('*').eq('id_event', eventId).maybeSingle();
-    if (error || !data) {
-      titleEl.textContent = eventId;
-      return;
-    }
+    if (error || !data) { titleEl.textContent = eventId; return; }
     titleEl.textContent = data.nama_event || eventId;
     document.getElementById('evSub').textContent = `${data.id_event}${data.deskripsi ? ' • ' + data.deskripsi : ''}`;
     const st = data.status || 'Aktif';
@@ -359,107 +323,20 @@
     allMasterProduk = data || [];
   }
 
-  const WATERMARK_LOGO_SRC = '/logo-jastipin-tan.png';
-  const produkSignedUrlCache = new Map();
-
-  function parseProdukStorageRef(url) {
-    if (!url || typeof url !== 'string') return null;
-    const raw = url.trim();
-    if (!raw || raw.startsWith('blob:') || raw.startsWith('data:') || raw.startsWith('/')) return null;
-    const m = raw.match(/\/storage\/v1\/object\/(?:public|sign|authenticated)\/([^/?#]+)\/([^?#]+)/i);
-    if (m) {
-      return { bucket: decodeURIComponent(m[1]), path: decodeURIComponent(m[2]) };
-    }
-    if (!raw.startsWith('http')) {
-      const clean = raw.replace(/^\/+/, '');
-      const parts = clean.split('/').filter(Boolean);
-      if (parts.length >= 2) {
-        return { bucket: parts[0], path: parts.slice(1).join('/') };
-      }
-    }
-    return null;
-  }
-
-  async function resolveProdukPhotoUrl(url, seed = '') {
-    if (!url || typeof url !== 'string') return '';
-    const clean = url.trim();
-    if (!clean || clean.startsWith('blob:') || clean.startsWith('data:') || clean.startsWith('/')) return clean;
-    const ref = parseProdukStorageRef(clean);
-    if (!ref || !window.sb?.storage) return clean;
-
-    const cacheKey = `${ref.bucket}/${ref.path}`;
-    const now = Date.now();
-    const cached = produkSignedUrlCache.get(cacheKey);
-    if (cached && cached.expiresAt > now) {
-      return cached.url;
-    }
-
-    const fallbackBuckets = Array.isArray(window.BUCKET_CANDIDATES) ? window.BUCKET_CANDIDATES : ['PRODUK', 'produk', 'event', 'EVENT', 'katalog', 'KATALOG'];
-    const bucketOrder = [ref.bucket, 'PRODUK', 'produk', ...fallbackBuckets].filter((v, i, a) => v && a.indexOf(v) === i);
-    for (const b of bucketOrder) {
-      try {
-        const { data, error } = await window.sb.storage.from(b).createSignedUrl(ref.path, 3600);
-        if (!error && data?.signedUrl) {
-          produkSignedUrlCache.set(cacheKey, { url: data.signedUrl, expiresAt: now + 50 * 60 * 1000 });
-          return data.signedUrl;
-        }
-      } catch (_) {}
-    }
-
-    if (clean.startsWith('http')) return clean;
-    const baseUrl = window.sb?.supabaseUrl || 'https://lsvxjmndfvnnwnkwbvxh.supabase.co';
-    return `${baseUrl}/storage/v1/object/public/${encodeURIComponent(ref.bucket)}/${ref.path.split('/').map(encodeURIComponent).join('/')}`;
-  }
-
-  function extractRawGallery(m, r) {
-    let list = [];
-    const fg = m?.foto_gallery;
-    if (Array.isArray(fg)) {
-      list = fg;
-    } else if (typeof fg === 'string' && fg.trim()) {
-      const s = fg.trim();
-      if (s.startsWith('[')) {
-        try { const parsed = JSON.parse(s); if (Array.isArray(parsed)) list = parsed; } catch (_) {}
-      } else {
-        list = [s];
-      }
-    }
-    const normalized = list
-      .map((g) => typeof g === 'string' ? g : (g && (g.url || g.publicUrl || g.src) ? (g.url || g.publicUrl || g.src) : ''))
-      .filter(Boolean);
-    if (normalized.length) return normalized;
-    const fallback = m?.foto_utama || m?.foto_url || m?.foto || m?.gambar || r?.foto_snapshot || '';
-    return fallback ? [fallback] : [];
-  }
-
   async function hydrateSignedPhotos(rows) {
     if (!Array.isArray(rows) || !rows.length) return rows;
     return await Promise.all(rows.map(async (it) => {
-      const rawList = Array.isArray(it.rawGallery) && it.rawGallery.length
-        ? it.rawGallery
-        : (it.rawFoto ? [it.rawFoto] : []);
+      const rawList = Array.isArray(it.rawGallery) && it.rawGallery.length ? it.rawGallery : (it.rawFoto ? [it.rawFoto] : []);
       if (!rawList.length) return { ...it, foto: '', gallery: [] };
-      const resolved = await Promise.all(
-        rawList.map((u) => resolveProdukPhotoUrl(u, it.id_produk || ''))
-      );
-      const valid = resolved.filter(Boolean);
+      const valid = Media.hydrateGallery ? await Media.hydrateGallery(rawList, it.id_produk || '') : rawList;
       return { ...it, gallery: valid, foto: valid[0] || '' };
     }));
   }
 
-  function extractFotoUrl(m, r) {
-    const rawList = extractRawGallery(m, r);
-    return rawList[0] || '';
-  }
-
   async function loadEventProducts() {
-    if (!eventId) {
-      itemsGrid.innerHTML = '<div style="color:var(--muted)">Parameter event kosong.</div>';
-      return;
-    }
+    if (!eventId) { itemsGrid.innerHTML = '<div style="color:var(--muted)">Parameter event kosong.</div>'; return; }
     const masterMap = new Map(allMasterProduk.map((p) => [String(p.id_produk), p]));
     let rows = [];
-
     const phRes = await window.sb.from('produk_harga').select('*').eq('id_event', eventId);
     const epRes = await window.sb.from('event_produk').select('*').eq('id_event', eventId);
     if (!phRes.error && (phRes.data || []).length) {
@@ -467,38 +344,14 @@
       rows = phRes.data.map((r) => {
         const m = masterMap.get(String(r.id_produk)) || {};
         const ep = epMap.get(String(r.id_produk)) || {};
-        const rawGallery = extractRawGallery(m, Object.keys(ep).length ? ep : r);
-        return {
-          id_produk: r.id_produk,
-          nama_produk: m.nama_produk || ep.nama_snapshot || r.nama_snapshot || r.id_produk,
-          brand: m.brand || '',
-          kategori: m.kategori || '',
-          rawGallery,
-          rawFoto: rawGallery[0] || '',
-          foto: rawGallery[0] || '',
-          harga_modal: r.harga_modal ?? null,
-          harga_jual: r.harga_jual ?? ep.harga_idr ?? 0,
-          stok_event: r.stok_event ?? null,
-          catatan: r.catatan ?? ''
-        };
+        const rawGallery = Media.extractRawGallery ? Media.extractRawGallery(m, Object.keys(ep).length ? ep : r) : [];
+        return { id_produk: r.id_produk, nama_produk: m.nama_produk || ep.nama_snapshot || r.nama_snapshot || r.id_produk, brand: m.brand || '', kategori: m.kategori || '', rawGallery, rawFoto: rawGallery[0] || '', foto: rawGallery[0] || '', harga_modal: r.harga_modal ?? null, harga_jual: r.harga_jual ?? ep.harga_idr ?? 0, stok_event: r.stok_event ?? null, catatan: r.catatan ?? '' };
       });
     } else if (!epRes.error) {
       rows = (epRes.data || []).map((r) => {
         const m = masterMap.get(String(r.id_produk)) || {};
-        const rawGallery = extractRawGallery(m, r);
-        return {
-          id_produk: r.id_produk,
-          nama_produk: m.nama_produk || r.nama_snapshot || r.id_produk,
-          brand: m.brand || '',
-          kategori: m.kategori || '',
-          rawGallery,
-          rawFoto: rawGallery[0] || '',
-          foto: rawGallery[0] || '',
-          harga_modal: null,
-          harga_jual: r.harga_idr,
-          stok_event: r.stok_event ?? null,
-          catatan: r.catatan ?? ''
-        };
+        const rawGallery = Media.extractRawGallery ? Media.extractRawGallery(m, r) : [];
+        return { id_produk: r.id_produk, nama_produk: m.nama_produk || r.nama_snapshot || r.id_produk, brand: m.brand || '', kategori: m.kategori || '', rawGallery, rawFoto: rawGallery[0] || '', foto: rawGallery[0] || '', harga_modal: null, harga_jual: r.harga_idr, stok_event: r.stok_event ?? null, catatan: r.catatan ?? '' };
       });
     } else {
       itemsGrid.innerHTML = `<div style="color:var(--danger)">Gagal memuat barang: ${esc(epRes.error.message)}</div>`;
@@ -513,26 +366,22 @@
       return;
     }
 
-    const storeLogoUrl = window.storeProfile?.logo_url || '/logo-jastipin-tan.png?v=20261220';
+    const storeLogoUrl = Media.getStoreLogoUrl ? Media.getStoreLogoUrl() : '/logo-jastipin-tan.png?v=20261220';
     itemsGrid.innerHTML = rows.map((it) => {
       const imgHtml = it.foto
         ? `<img src="${esc(it.foto)}" alt="${esc(it.nama_produk)}" class="prod-thumb" loading="lazy" onerror="if(this.dataset.fb){this.style.display='none';this.nextElementSibling.style.display='flex';return;}this.dataset.fb='1';this.src=this.src.replace('/object/public/','/object/sign/');"><div class="prod-thumb-ph" style="display:none">Tanpa Foto</div>`
         : `<div class="prod-thumb-ph">Tanpa Foto</div>`;
+      const wmHtml = it.foto && Media.renderWatermarkBadgeHtml ? Media.renderWatermarkBadgeHtml(storeLogoUrl, 'card', { position: 'center' }) : '';
       const metaLabel = it.stok_event != null ? `Kuota: ${esc(it.stok_event)}` : (it.kategori ? esc(it.kategori) : 'Event Item');
       return `
         <article class="prod-card" onclick="openProductDetailModal('${esc(it.id_produk)}')">
-          <div class="prod-media">
-            ${imgHtml}
-            ${it.foto ? `<div class="prod-watermark"><img src="${esc(storeLogoUrl)}" alt="" onerror="if(this.dataset.wmfb){this.style.display='none';return;}this.dataset.wmfb='1';this.src='/logo-jastipin-tan.png';"></div>` : ''}
-          </div>
+          <div class="prod-media">${imgHtml}${wmHtml}</div>
           <div class="prod-body">
             <h3 class="prod-title">${esc(it.nama_produk)}</h3>
             <div class="prod-sku">${esc(it.id_produk)}</div>
             <div class="prod-price">${esc(fmtRp(it.harga_jual))}</div>
             ${it.catatan ? `<div style="font-size:0.7rem;color:var(--muted)">${esc(it.catatan)}</div>` : ''}
-            <div class="prod-foot">
-              <span style="font-size:0.7rem;color:var(--muted);font-weight:700">${metaLabel}</span>
-            </div>
+            <div class="prod-foot"><span style="font-size:0.7rem;color:var(--muted);font-weight:700">${metaLabel}</span></div>
           </div>
         </article>
       `;
@@ -540,45 +389,22 @@
     if (window.lucide) window.lucide.createIcons();
   }
 
-  function openProdukDropdown() {
-    pickerList.classList.add('open');
-    renderPickerList();
-  }
-  function closeProdukDropdown() {
-    pickerList.classList.remove('open');
-  }
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('.combo-wrap')) closeProdukDropdown();
-  });
+  function openProdukDropdown() { pickerList.classList.add('open'); renderPickerList(); }
+  function closeProdukDropdown() { pickerList.classList.remove('open'); }
+  document.addEventListener('click', (e) => { if (!e.target.closest('.combo-wrap')) closeProdukDropdown(); });
 
   function renderSelectedProdukChip() {
     const chip = document.getElementById('selectedProdukCard');
-    if (!chip) return;
     const prod = allMasterProduk.find((p) => String(p.id_produk) === String(selectedProdukId.value));
-    if (!prod) {
-      chip.classList.add('hidden');
-      chip.innerHTML = '';
-      return;
-    }
+    if (!prod) { chip.classList.add('hidden'); chip.innerHTML = ''; return; }
     chip.classList.remove('hidden');
-    chip.innerHTML = `
-      <div>
-        <div style="font-weight:800;font-size:0.88rem">${esc(prod.nama_produk)}</div>
-        <div style="font-size:0.74rem;color:var(--muted)">${esc(prod.id_produk)}${prod.brand ? ' • ' + esc(prod.brand) : ''}</div>
-      </div>
-      <span style="font-size:0.74rem;font-weight:700;color:var(--muted)">${esc(prod.satuan || 'pcs')}</span>
-    `;
+    chip.innerHTML = `<div><div style="font-weight:800;font-size:0.88rem">${esc(prod.nama_produk)}</div><div style="font-size:0.74rem;color:var(--muted)">${esc(prod.id_produk)}${prod.brand ? ' • ' + esc(prod.brand) : ''}</div></div><span style="font-size:0.74rem;font-weight:700;color:var(--muted)">${esc(prod.satuan || 'pcs')}</span>`;
   }
 
   function openAddProductModal() {
     document.getElementById('addProductModalTitle').textContent = 'Pilih Produk dari Master';
-    qProduk.value = '';
-    qProduk.disabled = false;
-    fAddEventProduct.reset();
-    selectedProdukId.value = '';
-    renderSelectedProdukChip();
-    syncClearBtn();
-    closeProdukDropdown();
+    qProduk.value = ''; qProduk.disabled = false; fAddEventProduct.reset(); selectedProdukId.value = '';
+    renderSelectedProdukChip(); syncClearBtn(); closeProdukDropdown();
     const errBox = document.getElementById('addProductError');
     if (errBox) { errBox.textContent = ''; errBox.classList.remove('show'); }
     validateHargaJualVsModal();
@@ -590,13 +416,9 @@
     const item = eventItems.find((x) => String(x.id_produk) === String(prodId));
     if (!item) return;
     document.getElementById('addProductModalTitle').textContent = 'Edit Detail Barang Event';
-    fAddEventProduct.reset();
-    selectedProdukId.value = item.id_produk;
-    qProduk.value = item.nama_produk || item.id_produk;
-    qProduk.disabled = true;
-    renderSelectedProdukChip();
-    syncClearBtn();
-    closeProdukDropdown();
+    fAddEventProduct.reset(); selectedProdukId.value = item.id_produk;
+    qProduk.value = item.nama_produk || item.id_produk; qProduk.disabled = true;
+    renderSelectedProdukChip(); syncClearBtn(); closeProdukDropdown();
     setMoneyInput(document.getElementById('fHargaModal'), item.harga_modal);
     setMoneyInput(document.getElementById('fHargaJual'), item.harga_jual);
     setMoneyInput(document.getElementById('fStokEvent'), item.stok_event);
@@ -607,39 +429,21 @@
     addProductModal.classList.remove('hidden');
     if (window.lucide) window.lucide.createIcons();
   }
-
-  function closeAddProductModal() {
-    closeProdukDropdown();
-    addProductModal.classList.add('hidden');
-  }
+  function closeAddProductModal() { closeProdukDropdown(); addProductModal.classList.add('hidden'); }
 
   function renderPickerList() {
     const q = (qProduk.value || '').toLowerCase().trim();
     const filtered = allMasterProduk.filter((p) => !q || [p.id_produk, p.nama_produk, p.brand, p.kategori].some((x) => String(x || '').toLowerCase().includes(q)));
-    if (!filtered.length) {
-      pickerList.innerHTML = '<div style="color:var(--muted);font-size:0.84rem;padding:8px 10px">Tidak ada produk yang cocok.</div>';
-      return;
-    }
+    if (!filtered.length) { pickerList.innerHTML = '<div style="color:var(--muted);font-size:0.84rem;padding:8px 10px">Tidak ada produk yang cocok.</div>'; return; }
     const currentId = selectedProdukId.value;
-    pickerList.innerHTML = filtered.map((p) => {
-      const sel = String(p.id_produk) === String(currentId) ? 'selected' : '';
-      return `
-        <button type="button" class="combo-item ${sel}" onclick="selectPickerProduk('${esc(p.id_produk)}')">
-          <div>
-            <div style="font-weight:800;font-size:0.88rem">${esc(p.nama_produk)}</div>
-            <div style="font-size:0.74rem;color:var(--muted)">${esc(p.id_produk)}${p.brand ? ' • ' + esc(p.brand) : ''}</div>
-          </div>
-          <span style="font-size:0.74rem;font-weight:700;color:var(--muted)">${esc(p.satuan || 'pcs')}</span>
-        </button>
-      `;
-    }).join('');
+    pickerList.innerHTML = filtered.map((p) => `<button type="button" class="combo-item ${String(p.id_produk) === String(currentId) ? 'selected' : ''}" onclick="selectPickerProduk('${esc(p.id_produk)}')"><div><div style="font-weight:800;font-size:0.88rem">${esc(p.nama_produk)}</div><div style="font-size:0.74rem;color:var(--muted)">${esc(p.id_produk)}${p.brand ? ' • ' + esc(p.brand) : ''}</div></div><span style="font-size:0.74rem;font-weight:700;color:var(--muted)">${esc(p.satuan || 'pcs')}</span></button>`).join('');
   }
 
   const productDetailModal = document.getElementById('productDetailModal');
   function openProductDetailModal(prodId) {
     const it = eventItems.find((x) => String(x.id_produk) === String(prodId));
     if (!it) return;
-    const storeLogoUrl = window.storeProfile?.logo_url || '/logo-jastipin-tan.png?v=20261220';
+    const storeLogoUrl = Media.getStoreLogoUrl ? Media.getStoreLogoUrl() : '/logo-jastipin-tan.png?v=20261220';
     document.getElementById('detTitle').textContent = it.nama_produk || it.id_produk;
     document.getElementById('detSku').textContent = it.id_produk;
     document.getElementById('detHargaJual').textContent = fmtRp(it.harga_jual);
@@ -647,170 +451,50 @@
     document.getElementById('detStok').textContent = it.stok_event != null ? String(it.stok_event) : '-';
     document.getElementById('detKat').textContent = [it.kategori, it.brand].filter(Boolean).join(' • ') || '-';
     const catWrap = document.getElementById('detCatatanWrap');
-    if (it.catatan) {
-      catWrap.classList.remove('hidden');
-      document.getElementById('detCatatan').textContent = it.catatan;
-    } else {
-      catWrap.classList.add('hidden');
-    }
+    if (it.catatan) { catWrap.classList.remove('hidden'); document.getElementById('detCatatan').textContent = it.catatan; } else { catWrap.classList.add('hidden'); }
     const photos = (Array.isArray(it.gallery) && it.gallery.length ? it.gallery : (it.foto ? [it.foto] : [])).filter(Boolean);
+    const detLayout = document.getElementById('detLayout');
+    if (detLayout) detLayout.classList.toggle('has-media', photos.length > 0);
     const media = document.getElementById('detMedia');
     if (!photos.length) {
       media.innerHTML = `<div class="detail-slide" style="background:var(--bg)"><div class="prod-thumb-ph">Tanpa Foto</div></div>`;
     } else {
       const multi = photos.length > 1;
-      const slidesHtml = photos.map((u, idx) => `
-        <div class="detail-slide" data-idx="${idx}">
-          <img class="detail-photo" src="${esc(u)}" alt="${esc(it.nama_produk)} (${idx + 1})" onerror="if(this.dataset.fb){this.style.display='none';this.nextElementSibling.style.display='flex';return;}this.dataset.fb='1';this.src=this.src.replace('/object/public/','/object/sign/');">
-          <div class="prod-thumb-ph" style="display:none;color:#fff">Tanpa Foto</div>
-          <div class="detail-watermark"><img src="${esc(storeLogoUrl)}" alt="Watermark" onerror="if(this.dataset.wmfb){this.style.display='none';return;}this.dataset.wmfb='1';this.src='/logo-jastipin-tan.png';"></div>
-        </div>
-      `).join('');
-      const navHtml = multi ? `
-        <button type="button" class="slider-nav prev" aria-label="Foto sebelumnya" onclick="stepDetailSlide(-1)"><i data-lucide="chevron-left" size="18"></i></button>
-        <button type="button" class="slider-nav next" aria-label="Foto berikutnya" onclick="stepDetailSlide(1)"><i data-lucide="chevron-right" size="18"></i></button>
-        <div class="slider-counter" id="detailSliderCounter">1 / ${photos.length}</div>
-      ` : '';
-      const thumbsHtml = multi ? `
-        <div class="detail-thumbs" id="detailThumbs">
-          ${photos.map((u, idx) => `
-            <button type="button" class="detail-thumb-btn ${idx === 0 ? 'active' : ''}" data-thumb-idx="${idx}" onclick="goDetailSlide(${idx})">
-              <img src="${esc(u)}" alt="Thumb ${idx + 1}">
-            </button>
-          `).join('')}
-        </div>
-      ` : '';
+      const wmHtml = Media.renderWatermarkBadgeHtml ? Media.renderWatermarkBadgeHtml(storeLogoUrl, 'detail', { position: 'center' }) : '';
+      const slidesHtml = photos.map((u, idx) => `<div class="detail-slide" data-idx="${idx}"><img class="detail-photo" src="${esc(u)}" alt="${esc(it.nama_produk)} (${idx + 1})" onerror="if(this.dataset.fb){this.style.display='none';this.nextElementSibling.style.display='flex';return;}this.dataset.fb='1';this.src=this.src.replace('/object/public/','/object/sign/');"><div class="prod-thumb-ph" style="display:none;color:#fff">Tanpa Foto</div>${wmHtml}</div>`).join('');
+      const navHtml = multi ? `<button type="button" class="slider-nav prev" aria-label="Foto sebelumnya" onclick="stepDetailSlide(-1)"><i data-lucide="chevron-left" size="18"></i></button><button type="button" class="slider-nav next" aria-label="Foto berikutnya" onclick="stepDetailSlide(1)"><i data-lucide="chevron-right" size="18"></i></button><div class="slider-counter" id="detailSliderCounter">1 / ${photos.length}</div>` : '';
+      const thumbsHtml = multi ? `<div class="detail-thumbs" id="detailThumbs">${photos.map((u, idx) => `<button type="button" class="detail-thumb-btn ${idx === 0 ? 'active' : ''}" data-thumb-idx="${idx}" onclick="goDetailSlide(${idx})"><img src="${esc(u)}" alt="Thumb ${idx + 1}"></button>`).join('')}</div>` : '';
       media.innerHTML = `<div class="detail-slider" id="detailSlider" onscroll="syncDetailSliderState()">${slidesHtml}</div>${navHtml}${thumbsHtml}`;
-      window._detailSlideCount = photos.length;
-      window._detailSlideIndex = 0;
+      window._detailSlideCount = photos.length; window._detailSlideIndex = 0;
     }
-    document.getElementById('btnDetEdit').onclick = () => {
-      closeProductDetailModal();
-      openEditProductModal(it.id_produk);
-    };
-    document.getElementById('btnDetDelete').onclick = async () => {
-      closeProductDetailModal();
-      await removeFromEvent(it.id_produk);
-    };
+    document.getElementById('btnDetDelete').onclick = async () => { closeProductDetailModal(); await removeFromEvent(it.id_produk); };
+    document.getElementById('btnDetEdit').onclick = () => { closeProductDetailModal(); openEditProductModal(it.id_produk); };
     productDetailModal.classList.remove('hidden');
     if (window.lucide) window.lucide.createIcons();
   }
-  function closeProductDetailModal() {
-    productDetailModal?.classList.add('hidden');
-  }
-
-  function goDetailSlide(idx) {
-    const slider = document.getElementById('detailSlider');
-    if (!slider) return;
-    const total = window._detailSlideCount || slider.children.length || 1;
-    const target = ((idx % total) + total) % total;
-    window._detailSlideIndex = target;
-    slider.scrollTo({ left: target * slider.clientWidth, behavior: 'smooth' });
-    updateDetailSliderUI(target, total);
-  }
-
-  function stepDetailSlide(delta) {
-    goDetailSlide((window._detailSlideIndex || 0) + delta);
-  }
-
-  function syncDetailSliderState() {
-    const slider = document.getElementById('detailSlider');
-    if (!slider || !slider.clientWidth) return;
-    const total = window._detailSlideCount || slider.children.length || 1;
-    const idx = Math.max(0, Math.min(total - 1, Math.round(slider.scrollLeft / slider.clientWidth)));
-    window._detailSlideIndex = idx;
-    updateDetailSliderUI(idx, total);
-  }
-
-  function updateDetailSliderUI(idx, total) {
-    const counter = document.getElementById('detailSliderCounter');
-    if (counter) counter.textContent = `${idx + 1} / ${total}`;
-    const thumbs = document.querySelectorAll('#detailThumbs .detail-thumb-btn');
-    thumbs.forEach((btn, i) => btn.classList.toggle('active', i === idx));
-  }
-
-  function syncClearBtn() {
-    const btn = document.getElementById('btnClearProduk');
-    if (!btn) return;
-    const hasText = Boolean((qProduk.value || '').trim() || selectedProdukId.value) && !qProduk.disabled;
-    btn.classList.toggle('hidden', !hasText);
-  }
-
-  function clearSelectedProduk() {
-    selectedProdukId.value = '';
-    qProduk.value = '';
-    qProduk.disabled = false;
-    renderSelectedProdukChip();
-    syncClearBtn();
-    openProdukDropdown();
-    qProduk.focus();
-  }
-
-  function selectPickerProduk(id) {
-    selectedProdukId.value = id;
-    const prod = allMasterProduk.find((p) => String(p.id_produk) === String(id));
-    qProduk.value = prod ? prod.nama_produk : '';
-    renderSelectedProdukChip();
-    syncClearBtn();
-    closeProdukDropdown();
-  }
-
-  function setButtonLock(btn, locked, loadingText = 'Menyimpan...') {
-    if (!btn) return;
-    if (locked) {
-      if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
-      btn.disabled = true;
-      btn.setAttribute('aria-busy', 'true');
-      btn.style.opacity = '0.65';
-      btn.style.cursor = 'not-allowed';
-      btn.innerHTML = loadingText;
-    } else {
-      btn.disabled = false;
-      btn.removeAttribute('aria-busy');
-      btn.style.opacity = '';
-      btn.style.cursor = '';
-      if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml;
-    }
-  }
-
-  function showToast(msg, type = 'ok') {
-    const el = document.getElementById('toastBanner');
-    if (!el) return;
-    el.textContent = msg;
-    el.className = 'toast-banner show ' + type;
-    clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => el.classList.remove('show'), 4500);
-  }
+  function closeProductDetailModal() { productDetailModal?.classList.add('hidden'); }
+  function goDetailSlide(idx) { const slider = document.getElementById('detailSlider'); if (!slider) return; const total = window._detailSlideCount || slider.children.length || 1; const target = ((idx % total) + total) % total; window._detailSlideIndex = target; slider.scrollTo({ left: target * slider.clientWidth, behavior: 'smooth' }); updateDetailSliderUI(target, total); }
+  function stepDetailSlide(delta) { goDetailSlide((window._detailSlideIndex || 0) + delta); }
+  function syncDetailSliderState() { const slider = document.getElementById('detailSlider'); if (!slider || !slider.clientWidth) return; const total = window._detailSlideCount || slider.children.length || 1; const idx = Math.max(0, Math.min(total - 1, Math.round(slider.scrollLeft / slider.clientWidth))); window._detailSlideIndex = idx; updateDetailSliderUI(idx, total); }
+  function updateDetailSliderUI(idx, total) { const counter = document.getElementById('detailSliderCounter'); if (counter) counter.textContent = `${idx + 1} / ${total}`; document.querySelectorAll('#detailThumbs .detail-thumb-btn').forEach((btn, i) => btn.classList.toggle('active', i === idx)); }
+  function syncClearBtn() { const btn = document.getElementById('btnClearProduk'); if (!btn) return; btn.classList.toggle('hidden', !(((qProduk.value || '').trim() || selectedProdukId.value) && !qProduk.disabled)); }
+  function clearSelectedProduk() { selectedProdukId.value = ''; qProduk.value = ''; qProduk.disabled = false; renderSelectedProdukChip(); syncClearBtn(); openProdukDropdown(); qProduk.focus(); }
+  function selectPickerProduk(id) { selectedProdukId.value = id; const prod = allMasterProduk.find((p) => String(p.id_produk) === String(id)); qProduk.value = prod ? prod.nama_produk : ''; renderSelectedProdukChip(); syncClearBtn(); closeProdukDropdown(); }
+  function setButtonLock(btn, locked, loadingText = 'Menyimpan...') { if (!btn) return; if (locked) { if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML; btn.disabled = true; btn.setAttribute('aria-busy', 'true'); btn.style.opacity = '0.65'; btn.style.cursor = 'not-allowed'; btn.innerHTML = loadingText; } else { btn.disabled = false; btn.removeAttribute('aria-busy'); btn.style.opacity = ''; btn.style.cursor = ''; if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml; } }
+  function showToast(msg, type = 'ok') { const el = document.getElementById('toastBanner'); if (!el) return; el.textContent = msg; el.className = 'toast-banner show ' + type; clearTimeout(window._toastTimer); window._toastTimer = setTimeout(() => el.classList.remove('show'), 4500); }
 
   async function saveToEvent(e) {
     e.preventDefault();
     const errBox = document.getElementById('addProductError');
     if (errBox) { errBox.textContent = ''; errBox.classList.remove('show'); }
     const prodId = selectedProdukId.value;
-    if (!eventId || !prodId) {
-      if (errBox) { errBox.textContent = 'Pilih produk terlebih dahulu.'; errBox.classList.add('show'); }
-      return;
-    }
+    if (!eventId || !prodId) { if (errBox) { errBox.textContent = 'Pilih produk terlebih dahulu.'; errBox.classList.add('show'); } return; }
     const p = allMasterProduk.find((x) => String(x.id_produk) === String(prodId));
     const hargaModal = parseThousandsId(document.getElementById('fHargaModal').value);
-    if (hargaModal === null) {
-      if (errBox) { errBox.textContent = 'Harga modal wajib diisi.'; errBox.classList.add('show'); }
-      document.getElementById('fHargaModal')?.focus();
-      return;
-    }
+    if (hargaModal === null) { if (errBox) { errBox.textContent = 'Harga modal wajib diisi.'; errBox.classList.add('show'); } return; }
     const hargaJual = parseThousandsId(document.getElementById('fHargaJual').value);
-    if (hargaJual === null) {
-      if (errBox) { errBox.textContent = 'Harga jual wajib diisi.'; errBox.classList.add('show'); }
-      document.getElementById('fHargaJual')?.focus();
-      return;
-    }
-    if (!validateHargaJualVsModal() || hargaJual < hargaModal) {
-      if (errBox) {
-        errBox.textContent = 'Harga jual tidak boleh lebih rendah dari harga modal.';
-        errBox.classList.add('show');
-      }
-      return;
-    }
+    if (hargaJual === null) { if (errBox) { errBox.textContent = 'Harga jual wajib diisi.'; errBox.classList.add('show'); } return; }
+    if (!validateHargaJualVsModal() || hargaJual < hargaModal) { if (errBox) { errBox.textContent = 'Harga jual tidak boleh lebih rendah dari harga modal.'; errBox.classList.add('show'); } return; }
     const stokEvent = parseThousandsId(document.getElementById('fStokEvent').value);
     const catatan = document.getElementById('fCatatanEvent').value.trim() || null;
     const nowIso = new Date().toISOString();
@@ -818,63 +502,15 @@
     if (submitBtn?.dataset.saving === '1') return;
     if (submitBtn) submitBtn.dataset.saving = '1';
     setButtonLock(submitBtn, true, 'Menyimpan...');
-
     try {
       const fotoSnap = Array.isArray(p?.foto_gallery) ? (p.foto_gallery[0] || null) : null;
       const namaSnap = p?.nama_produk || null;
-
-      // Coba RPC SECURITY DEFINER terlebih dahulu (mengatasi RLS pada sesi non-Supabase-Auth)
-      const rpcRes = await window.sb.rpc('upsert_event_produk_harga', {
-        p_id_event: eventId,
-        p_id_produk: prodId,
-        p_harga_modal: hargaModal,
-        p_harga_jual: hargaJual,
-        p_stok_event: stokEvent,
-        p_catatan: catatan,
-        p_nama_snapshot: namaSnap,
-        p_foto_snapshot: fotoSnap
-      });
-
-      if (!rpcRes.error) {
-        showToast('Barang berhasil disimpan ke event.', 'ok');
-        closeAddProductModal();
-        await loadEventProducts();
-        return;
-      }
-
-      const { error: phErr } = await window.sb.from('produk_harga').upsert({
-        id_produk: prodId,
-        id_event: eventId,
-        harga_jual: hargaJual,
-        harga_modal: hargaModal,
-        stok_event: stokEvent,
-        catatan,
-        aktif: true,
-        updated_at: nowIso
-      }, { onConflict: 'id_produk,id_event' });
-
-      const { error: epErr } = await window.sb.from('event_produk').upsert({
-        id_event: eventId,
-        id_produk: prodId,
-        harga_idr: hargaJual,
-        nama_snapshot: namaSnap,
-        foto_snapshot: fotoSnap,
-        aktif_di_event: true,
-        updated_at: nowIso
-      }, { onConflict: 'id_event,id_produk' });
-
-      if (phErr && epErr) {
-        const msg = phErr.message || rpcRes.error.message || epErr.message || 'Gagal menyimpan';
-        if (errBox) {
-          errBox.textContent = /row-level security|function .* does not exist/i.test(msg)
-            ? 'Ditolak RLS Supabase pada produk_harga & event_produk. Jalankan SQL RPC upsert_event_produk_harga atau perbaiki policy RLS.'
-            : 'Gagal menyimpan: ' + msg;
-          errBox.classList.add('show');
-        }
-        return;
-      }
-      if (phErr) showToast('Tersimpan di event_produk, tapi produk_harga ditolak RLS: ' + phErr.message, 'err');
-      else showToast('Barang berhasil disimpan ke event.', 'ok');
+      const rpcRes = await window.sb.rpc('upsert_event_produk_harga', { p_id_event: eventId, p_id_produk: prodId, p_harga_modal: hargaModal, p_harga_jual: hargaJual, p_stok_event: stokEvent, p_catatan: catatan, p_nama_snapshot: namaSnap, p_foto_snapshot: fotoSnap });
+      if (!rpcRes.error) { showToast('Barang berhasil disimpan ke event.', 'ok'); closeAddProductModal(); await loadEventProducts(); return; }
+      const { error: phErr } = await window.sb.from('produk_harga').upsert({ id_produk: prodId, id_event: eventId, harga_jual: hargaJual, harga_modal: hargaModal, stok_event: stokEvent, catatan, aktif: true, updated_at: nowIso }, { onConflict: 'id_produk,id_event' });
+      const { error: epErr } = await window.sb.from('event_produk').upsert({ id_event: eventId, id_produk: prodId, harga_idr: hargaJual, nama_snapshot: namaSnap, foto_snapshot: fotoSnap, aktif_di_event: true, updated_at: nowIso }, { onConflict: 'id_event,id_produk' });
+      if (phErr && epErr) { const msg = phErr.message || rpcRes.error.message || epErr.message || 'Gagal menyimpan'; if (errBox) { errBox.textContent = 'Gagal menyimpan: ' + msg; errBox.classList.add('show'); } return; }
+      showToast('Barang berhasil disimpan ke event.', 'ok');
       closeAddProductModal();
       await loadEventProducts();
     } finally {

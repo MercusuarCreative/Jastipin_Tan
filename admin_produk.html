@@ -695,8 +695,8 @@
           <div style="font-size:0.74rem;color:var(--muted);margin-top:2px">${esc(p.sku_default || p.id_produk)}</div>
         </div>
         <div style="display:flex;gap:6px">
-          <button type="button" class="icon-btn" title="Edit" aria-label="Edit" onclick="closeDetail();editById('${esc(p.id_produk)}')"><i data-lucide="pencil" size="15"></i></button>
           <button type="button" class="icon-btn danger" title="Hapus" aria-label="Hapus" onclick="closeDetail();deleteById('${esc(p.id_produk)}','${esc(p.nama_produk)}')"><i data-lucide="trash-2" size="15"></i></button>
+          <button type="button" class="icon-btn" title="Edit" aria-label="Edit" onclick="closeDetail();editById('${esc(p.id_produk)}')"><i data-lucide="pencil" size="15"></i></button>
           <button type="button" class="icon-btn" title="Tutup" aria-label="Tutup" onclick="closeDetail()"><i data-lucide="x" size="16"></i></button>
         </div>
       </div>
@@ -713,8 +713,8 @@
             <div class="kv-box"><div class="kv-label">Berat &amp; Satuan</div><div class="kv-val">${esc(p.berat_gram ? `${p.berat_gram} gram` : '-')} (${esc(p.satuan || 'pcs')})</div></div>
             <div class="kv-box"><div class="kv-label">Varian Bawaan</div><div class="kv-val">${esc(variants.join(', ') || '-')}</div></div>
             <div class="kv-box"><div class="kv-label">Tags</div><div class="kv-val">${esc(tags.join(', ') || '-')}</div></div>
-            <div class="kv-box"><div class="kv-label">Dibuat</div><div class="kv-val">${esc(fmtDate(p.created_at))}</div></div>
-            <div class="kv-box"><div class="kv-label">Diupdate</div><div class="kv-val">${esc(fmtDate(p.updated_at))}</div></div>
+            <div class="kv-box hidden"><div class="kv-label">Dibuat</div><div class="kv-val">${esc(fmtDate(p.created_at))}</div></div>
+            <div class="kv-box hidden"><div class="kv-label">Diupdate</div><div class="kv-val">${esc(fmtDate(p.updated_at))}</div></div>
           </div>
         </div>
       </div>`;
