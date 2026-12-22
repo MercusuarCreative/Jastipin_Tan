@@ -320,35 +320,82 @@
     if (el) { el.addEventListener('input', validateHargaJualVsModal); el.addEventListener('change', validateHargaJualVsModal); }
   });
 
+  function handleMediaImgError(img) {
+    if (!img) return;
+    if (!img.dataset.fb && img.src && img.src.includes('/object/public/')) {
+      img.dataset.fb = '1';
+      const ref = extractStorageRef(img.src);
+      if (ref && window.sb?.storage) {
+        window.sb.storage.from(ref.bucket).createSignedUrl(ref.path, 600).then(({ data }) => {
+          if (data?.signedUrl) img.src = data.signedUrl;
+          else { img.style.display = 'none'; if (img.nextElementSibling) img.nextElementSibling.style.display = 'flex'; }
+        }).catch(() => { img.style.display = 'none'; if (img.nextElementSibling) img.nextElementSibling.style.display = 'flex'; });
+        return;
+      }
+    }
+    img.style.display = 'none';
+    if (img.nextElementSibling) img.nextElementSibling.style.display = 'flex';
+  }
+
   (async function () {
-    if (window.lucide) window.lucide.createIcons();
-    if (typeof loadStoreProfile === 'function') await loadStoreProfile();
-    const member = typeof getMemberSession === 'function' ? getMemberSession() : null;
-    if (!member || !window.RBAC || !window.RBAC.isAdminRole(member.role)) { location.href = '/'; return; }
-    if (typeof renderAdminSidebar === 'function') renderAdminSidebar({ activeKey: 'event' });
-    if (window.RBAC.applyRbacVisibility) window.RBAC.applyRbacVisibility(member.role);
-    const admAvatar = document.getElementById('admAvatar');
-    if (admAvatar && typeof getInitials === 'function') admAvatar.textContent = getInitials(member);
-    if (eventId) document.getElementById('linkKatalog').href = `/admin_katalog.html?event=${encodeURIComponent(eventId)}`;
-    await Promise.all([loadEventInfo(), loadMasterProduk()]);
-    await loadEventProducts();
+    try {
+      if (window.lucide) window.lucide.createIcons();
+      if (typeof loadStoreProfile === 'function') await loadStoreProfile();
+      const member = typeof getMemberSession === 'function' ? getMemberSession() : null;
+      if (!member || !window.RBAC || !window.RBAC.isAdminRole(member.role)) { location.href = '/'; return; }
+      if (typeof renderAdminSidebar === 'function') renderAdminSidebar({ activeKey: 'event' });
+      if (window.RBAC.applyRbacVisibility) window.RBAC.applyRbacVisibility(member.role);
+      const admAvatar = document.getElementById('admAvatar');
+      if (admAvatar && typeof getInitials === 'function') admAvatar.textContent = getInitials(member);
+      if (eventId) document.getElementById('linkKatalog').href = `/admin_katalog.html?event=${encodeURIComponent(eventId)}`;
+      for (let i = 0; i < 25 && !window.sb; i++) {
+        await new Promise((r) => setTimeout(r, 150));
+      }
+      if (!window.sb) {
+        titleEl = document.getElementById('evTitle');
+        if (titleEl) titleEl.textContent = eventId || 'Event';
+        document.getElementById('evSub').textContent = 'Supabase client tidak terinisialisasi (cek /rbac.js atau env).';
+        itemsGrid.innerHTML = '<div style="color:var(--danger)">Gagal koneksi ke database. Coba refresh atau cek console.</div>';
+        return;
+      }
+      await Promise.all([loadEventInfo(), loadMasterProduk()]);
+      await loadEventProducts();
+    } catch (err) {
+      console.error('[admin_event_detail] init error:', err);
+      document.getElementById('evTitle').textContent = eventId || 'Event';
+      itemsGrid.innerHTML = `<div style="color:var(--danger)">Gagal memuat data event: ${esc(err?.message || 'Error')}</div>`;
+    }
   })();
 
   async function loadEventInfo() {
     const titleEl = document.getElementById('evTitle');
     const statusEl = document.getElementById('evStatus');
     if (!eventId) { titleEl.textContent = 'Event tidak ditemukan'; return; }
-    const { data, error } = await window.sb.from('event').select('*').eq('id_event', eventId).maybeSingle();
-    if (error || !data) { titleEl.textContent = eventId; return; }
-    titleEl.textContent = data.nama_event || eventId;
-    document.getElementById('evSub').textContent = `${data.id_event}${data.deskripsi ? ' • ' + data.deskripsi : ''}`;
-    const st = data.status || 'Aktif';
-    statusEl.textContent = st;
-    statusEl.classList.toggle('inactive', /non\s*aktif|nonaktif|tutup/i.test(String(st)));
-    document.getElementById('evLokasi').textContent = data.lokasi || [data.kota, data.negara].filter(Boolean).join(' / ') || '-';
-    document.getElementById('evPeriode').textContent = `${fmtDate(data.tanggal_mulai)} s/d ${fmtDate(data.tanggal_selesai)}`;
-    document.getElementById('evClosePo').textContent = data.close_po ? new Date(data.close_po).toLocaleString('id-ID') : '-';
-    document.getElementById('evReady').textContent = fmtDate(data.tanggal_ready);
+    if (!window.sb) { titleEl.textContent = eventId; document.getElementById('evSub').textContent = 'Koneksi Supabase belum siap.'; return; }
+    try {
+      let { data, error } = await window.sb.from('event').select('*').eq('id_event', eventId).maybeSingle();
+      if (error || !data) {
+        const alt = await window.sb.from('event').select('*').eq('kode_event', eventId).maybeSingle();
+        if (!alt.error && alt.data) { data = alt.data; error = null; }
+      }
+      if (error || !data) {
+        titleEl.textContent = eventId;
+        document.getElementById('evSub').textContent = error?.message ? `Info event: ${error.message}` : 'Data event tidak ditemukan.';
+        return;
+      }
+      titleEl.textContent = data.nama_event || data.judul_event || eventId;
+      document.getElementById('evSub').textContent = `${data.id_event || eventId}${data.deskripsi ? ' • ' + data.deskripsi : ''}`;
+      const st = data.status || 'Aktif';
+      statusEl.textContent = st;
+      statusEl.classList.toggle('inactive', /non\s*aktif|nonaktif|tutup/i.test(String(st)));
+      document.getElementById('evLokasi').textContent = data.lokasi || [data.kota, data.negara].filter(Boolean).join(' / ') || '-';
+      document.getElementById('evPeriode').textContent = `${fmtDate(data.tanggal_mulai)} s/d ${fmtDate(data.tanggal_selesai)}`;
+      document.getElementById('evClosePo').textContent = data.close_po ? new Date(data.close_po).toLocaleString('id-ID') : '-';
+      document.getElementById('evReady').textContent = fmtDate(data.tanggal_ready);
+    } catch (err) {
+      titleEl.textContent = eventId;
+      document.getElementById('evSub').textContent = 'Gagal memuat info event.';
+    }
   }
 
   async function loadMasterProduk() {
@@ -444,8 +491,16 @@
     if (!eventId) { itemsGrid.innerHTML = '<div style="color:var(--muted)">Parameter event kosong.</div>'; return; }
     const masterMap = new Map(allMasterProduk.map((p) => [String(p.id_produk), p]));
     let rows = [];
-    const phRes = await window.sb.from('produk_harga').select('*').eq('id_event', eventId);
-    const epRes = await window.sb.from('event_produk').select('*').eq('id_event', eventId);
+    const withTimeout = (p, ms = 8000) => Promise.race([
+      p,
+      new Promise((resolve) => setTimeout(() => resolve({ data: null, error: { message: 'Timeout memuat data' } }), ms))
+    ]);
+    const phRes = await withTimeout(window.sb.from('produk_harga').select('*').eq('id_event', eventId));
+    const epRes = await withTimeout(window.sb.from('event_produk').select('*').eq('id_event', eventId));
+    if (phRes.error && epRes.error) {
+      itemsGrid.innerHTML = `<div style="color:var(--danger)">Gagal memuat barang: ${esc(phRes.error.message || epRes.error.message)}</div>`;
+      return;
+    }
     if (!phRes.error && (phRes.data || []).length) {
       const epMap = new Map((epRes.data || []).map((x) => [String(x.id_produk), x]));
       rows = phRes.data.map((r) => {
@@ -510,7 +565,7 @@
     const storeLogoUrl = Media.getStoreLogoUrl ? Media.getStoreLogoUrl() : '/logo-jastipin-tan.png?v=20261220';
     itemsGrid.innerHTML = rows.map((it) => {
       const imgHtml = it.foto
-        ? `<img src="${esc(it.foto)}" alt="${esc(it.nama_produk)}" class="prod-thumb" loading="lazy" onerror="if(this.dataset.fb){this.style.display='none';this.nextElementSibling.style.display='flex';return;}this.dataset.fb='1';this.src=this.src.replace('/object/public/','/object/sign/');"><div class="prod-thumb-ph" style="display:none">Tanpa Foto</div>`
+        ? `<img src="${esc(it.foto)}" alt="${esc(it.nama_produk)}" class="prod-thumb" loading="lazy" onerror="if(typeof handleMediaImgError==='function'){handleMediaImgError(this);}else{this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='flex';}"><div class="prod-thumb-ph" style="display:none">Tanpa Foto</div>`
         : `<div class="prod-thumb-ph">Tanpa Foto</div>`;
       const wmHtml = it.foto && Media.renderWatermarkBadgeHtml ? Media.renderWatermarkBadgeHtml(storeLogoUrl, 'card', { position: 'center' }) : '';
       const metaLabel = it.stok_event != null ? `Kuota: ${esc(it.stok_event)}` : (it.kategori ? esc(it.kategori) : 'Event Item');
@@ -762,7 +817,7 @@ ${url}`;
     } else {
       const multi = photos.length > 1;
       const wmHtml = Media.renderWatermarkBadgeHtml ? Media.renderWatermarkBadgeHtml(storeLogoUrl, 'detail', { position: 'center' }) : '';
-      const slidesHtml = photos.map((u, idx) => `<div class="detail-slide" data-idx="${idx}"><img class="detail-photo" src="${esc(u)}" alt="${esc(it.nama_produk)} (${idx + 1})" onerror="if(this.dataset.fb){this.style.display='none';this.nextElementSibling.style.display='flex';return;}this.dataset.fb='1';this.src=this.src.replace('/object/public/','/object/sign/');"><div class="prod-thumb-ph" style="display:none;color:#fff">Tanpa Foto</div>${wmHtml}</div>`).join('');
+      const slidesHtml = photos.map((u, idx) => `<div class="detail-slide" data-idx="${idx}"><img class="detail-photo" src="${esc(u)}" alt="${esc(it.nama_produk)} (${idx + 1})" onerror="if(typeof handleMediaImgError==='function'){handleMediaImgError(this);}else{this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='flex';}"><div class="prod-thumb-ph" style="display:none;color:#fff">Tanpa Foto</div>${wmHtml}</div>`).join('');
       const navHtml = multi ? `<button type="button" class="slider-nav prev" aria-label="Foto sebelumnya" onclick="stepDetailSlide(-1)"><i data-lucide="chevron-left" size="18"></i></button><button type="button" class="slider-nav next" aria-label="Foto berikutnya" onclick="stepDetailSlide(1)"><i data-lucide="chevron-right" size="18"></i></button><div class="slider-counter" id="detailSliderCounter">1 / ${photos.length}</div>` : '';
       const thumbsHtml = multi ? `<div class="detail-thumbs" id="detailThumbs">${photos.map((u, idx) => `<button type="button" class="detail-thumb-btn ${idx === 0 ? 'active' : ''}" data-thumb-idx="${idx}" onclick="goDetailSlide(${idx})"><img src="${esc(u)}" alt="Thumb ${idx + 1}"></button>`).join('')}</div>` : '';
       media.innerHTML = `<div class="detail-slider" id="detailSlider" onscroll="syncDetailSliderState()">${slidesHtml}</div>${navHtml}${thumbsHtml}`;
