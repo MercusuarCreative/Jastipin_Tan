@@ -113,6 +113,7 @@
 <script src="/statusbar.js"></script>
 <script src="/admin_layout.js"></script>
 <script src="/media_watermark.js"></script>
+<script src="/share_helper.js"></script>
 </head>
 <body>
 <script>renderStatusBar({ mode: 'admin', activeTab: 'admin' });</script>
@@ -506,93 +507,31 @@
     document.getElementById('shareModal')?.classList.add('hidden');
   }
 
-  async function loadImageForCanvas(url) {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.decoding = 'async';
-    await new Promise((resolve, reject) => {
-      img.onload = resolve;
-      img.onerror = reject;
-      img.src = url;
-    });
-    return img;
-  }
-
-  async function bakeWatermarkedPhotoBlob(photoUrl, logoUrl) {
-    const photoImg = await loadImageForCanvas(photoUrl);
-    const canvas = document.createElement('canvas');
-    canvas.width = photoImg.naturalWidth || photoImg.width;
-    canvas.height = photoImg.naturalHeight || photoImg.height;
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(photoImg, 0, 0, canvas.width, canvas.height);
-
-    try {
-      const logoImg = await loadImageForCanvas(logoUrl);
-      const size = Math.round(Math.min(canvas.width, canvas.height) * 0.18);
-      const pad = Math.round(size * 0.16);
-      const cx = canvas.width / 2;
-      const cy = canvas.height / 2;
-
-      ctx.save();
-      ctx.globalAlpha = 0.42;
-      ctx.fillStyle = 'rgba(255,255,255,0.82)';
-      ctx.beginPath();
-      ctx.arc(cx, cy, size / 2 + pad, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.globalAlpha = 0.55;
-      ctx.drawImage(logoImg, cx - size / 2, cy - size / 2, size, size);
-      ctx.restore();
-    } catch (_) {}
-
-    return await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.9));
-  }
-
   async function shareToWaFeed() {
     const it = _shareTargetItem;
     if (!it) return;
     const btn = document.getElementById('btnShareWaFeed');
     const statusEl = document.getElementById('shareStatusText');
+    const evTitle = document.getElementById('evTitle')?.textContent?.trim() || '';
     const logoUrl = Media.getStoreLogoUrl ? Media.getStoreLogoUrl() : '/logo-jastipin-tan.png?v=20261220';
-    const photos = (Array.isArray(it.gallery) && it.gallery.length ? it.gallery : (it.foto ? [it.foto] : [])).filter(Boolean);
-    const caption = buildWaFeedCaption(it);
 
     setButtonLock(btn, true, 'Menyiapkan...');
-    statusEl.textContent = `Menyiapkan ${photos.length} foto ber-watermark & caption...`;
+    statusEl.textContent = 'Menyiapkan foto ber-watermark & caption...';
 
     try {
-      const files = [];
-      const slug = String(it.id_produk || 'produk').replace(/[^a-zA-Z0-9_-]/g, '_');
-      for (let i = 0; i < photos.length; i++) {
-        try {
-          const blob = await bakeWatermarkedPhotoBlob(photos[i], logoUrl);
-          if (blob) files.push(new File([blob], `${slug}_${i + 1}.jpg`, { type: 'image/jpeg' }));
-        } catch (_) {}
-      }
+      const res = window.JastipinShare
+        ? await window.JastipinShare.shareToWaFeed(it, { eventTitle: evTitle, logoUrl, fmtRp })
+        : { mode: 'clipboard_only', copied: false };
 
-      if (navigator.share && files.length && (!navigator.canShare || navigator.canShare({ files }))) {
-        try {
-          await navigator.share({ files, text: caption });
-          statusEl.textContent = 'Siap dibagikan ke WhatsApp.';
-          return;
-        } catch (err) {
-          if (err?.name === 'AbortError') {
-            statusEl.textContent = 'Berbagi dibatalkan.';
-            return;
-          }
-        }
+      if (res.mode === 'native') {
+        statusEl.textContent = 'Menu share terbuka. Pilih WA Feed / Grup / Channel.';
+      } else if (res.mode === 'aborted') {
+        statusEl.textContent = 'Berbagi dibatalkan.';
+      } else {
+        statusEl.textContent = res.copied
+          ? 'Browser ini belum mendukung share file langsung. Caption sudah disalin ke clipboard.'
+          : 'Browser ini belum mendukung share file langsung.';
       }
-
-      try { await navigator.clipboard?.writeText(caption); } catch (_) {}
-      files.forEach((f) => {
-        const url = URL.createObjectURL(f);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = f.name;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 4000);
-      });
-      statusEl.textContent = 'Caption disalin ke clipboard & foto ber-watermark diunduh. Tempel di WA Feed/Grup.';
     } finally {
       setButtonLock(btn, false);
     }

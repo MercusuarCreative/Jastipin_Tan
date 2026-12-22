@@ -1,5 +1,8 @@
 // share_helper.js — Standalone share helper untuk Jastipin_Tan (WA Feed, WA Story, IG Feed, IG Status)
-// Memuat logika bake watermark ke foto produk + penyusunan caption + Web Share API / fallback download.
+// Revisi:
+// 1. Watermark tanpa lingkaran putih di belakang logo (langsung drawImage logo dengan transparansi).
+// 2. Fokus langsung ke native Web Share API (navigator.share({ files, text })) tanpa auto-download berantai.
+//    Fallback hanya copy caption ke clipboard (tanpa memaksa download file jika browser tidak mendukung share file).
 
 (function (global) {
   'use strict';
@@ -75,26 +78,20 @@
 
     try {
       const logoImg = await loadImage(logoUrl);
-      const size = Math.round(Math.min(canvas.width, canvas.height) * 0.18);
-      const pad = Math.round(size * 0.16);
+      const size = Math.round(Math.min(canvas.width, canvas.height) * 0.24);
       const cx = canvas.width / 2;
       const cy = canvas.height / 2;
 
+      // Tanpa lingkaran putih/background — langsung logo transparan di tengah
       ctx.save();
-      ctx.globalAlpha = 0.42;
-      ctx.fillStyle = 'rgba(255,255,255,0.82)';
-      ctx.beginPath();
-      ctx.arc(cx, cy, size / 2 + pad, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.globalAlpha = 0.55;
+      ctx.globalAlpha = 0.58;
       ctx.drawImage(logoImg, cx - size / 2, cy - size / 2, size, size);
       ctx.restore();
     } catch (_) {
-      // Fallback ke foto yang sudah tergambar bila logo gagal CORS/load
+      // Tetap kembalikan foto asli bila logo gagal CORS/load
     }
 
-    return await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.9));
+    return await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.92));
   }
 
   async function bakeGalleryFiles(item, logoUrl = DEFAULT_LOGO_URL) {
@@ -138,20 +135,14 @@
       }
     }
 
+    // Fallback tanpa download file: salin caption saja agar tidak nyampah file di HP/PC
+    let copied = false;
     try {
       await global.navigator?.clipboard?.writeText(caption);
+      copied = true;
     } catch (_) {}
 
-    files.forEach((file) => {
-      const url = URL.createObjectURL(file);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = file.name;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
-    });
-
-    return { mode: 'fallback', filesCount: files.length, totalPhotos, caption };
+    return { mode: 'clipboard_only', copied, filesCount: files.length, totalPhotos, caption };
   }
 
   async function copyChannelCaption(item, opts = {}) {
