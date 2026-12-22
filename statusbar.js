@@ -210,9 +210,18 @@
 
   window.loadStoreProfile=async function(){
     if(!window.sb)return null;
-    const{data}=await window.sb.from('profile_toko').select('*').limit(1).maybeSingle();
-    window.applyStoreTheme(data);
-    return data;
+    const candidates=['profil_toko','profile_toko','pengaturan_toko','store_profile'];
+    for(const tbl of candidates){
+      try{
+        const{data,error}=await window.sb.from(tbl).select('*').limit(1).maybeSingle();
+        if(!error && data){
+          window.storeProfile=data;
+          window.applyStoreTheme(data);
+          return data;
+        }
+      }catch(_){}
+    }
+    return window.storeProfile||null;
   };
 
   window.buildDefaultAnggotaId=function(storeName){

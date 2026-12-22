@@ -345,7 +345,7 @@
   }
 
   const signedUrlCache = new Map();
-  const BUCKET_CANDIDATES = ['produk', 'produk-foto', 'product-images', 'images', 'uploads', 'jastip', 'event-produk'];
+  const BUCKET_CANDIDATES = ['produk', 'produk-foto', 'product-images', 'images', 'uploads', 'jastip', 'event-produk', 'jastipin-tan', 'foto-produk', 'katalog'];
 
   function parseStorageRef(val) {
     if (!val || typeof val !== 'string') return null;
@@ -386,24 +386,21 @@
       if (!signedUrlCache.has(key)) candidates.set(key, ref);
     }
     for (const [key, ref] of candidates.entries()) {
-      try {
-        const { data, error } = await window.sb.storage.from(ref.bucket).createSignedUrl(ref.path, 3600);
-        if (!error && data?.signedUrl) {
-          signedUrlCache.set(key, data.signedUrl);
-          continue;
-        }
-      } catch (_) {}
-      // Coba bucket alternatif jika path belum menyertakan nama bucket
-      for (const b of BUCKET_CANDIDATES) {
-        if (b === ref.bucket) continue;
+      let resolvedUrl = '';
+      for (const b of [ref.bucket, ...BUCKET_CANDIDATES.filter((x) => x !== ref.bucket)]) {
         try {
           const { data, error } = await window.sb.storage.from(b).createSignedUrl(ref.path, 3600);
           if (!error && data?.signedUrl) {
-            signedUrlCache.set(key, data.signedUrl);
+            resolvedUrl = data.signedUrl;
             break;
           }
         } catch (_) {}
       }
+      if (!resolvedUrl) {
+        const baseUrl = window.sb?.supabaseUrl || 'https://lsvxjmndfvnnwnkwbvxh.supabase.co';
+        resolvedUrl = `${baseUrl}/storage/v1/object/public/${encodeURIComponent(ref.bucket)}/${ref.path.split('/').map(encodeURIComponent).join('/')}`;
+      }
+      signedUrlCache.set(key, resolvedUrl);
     }
     return rows.map((it) => {
       if (!it.rawFoto) return it;
