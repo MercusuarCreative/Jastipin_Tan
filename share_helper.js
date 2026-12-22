@@ -3,7 +3,7 @@
 // - Cache hasil bake watermark di memori (instan saat share ulang)
 // - Bounded worker pool (concurrency 3) untuk multi-foto tanpa bikin HP freeze
 // - Watermark tanpa lingkaran putih (langsung drawImage logo transparan)
-// - Mode 1 foto (default WA Feed) & mode banyak foto (shareGalleryToWaFeed)
+// - Mode 1 foto (default WA Feed), mode kolase + link (shareCollageToWaFeed), & mode banyak foto (shareGalleryToWaFeed)
 
 (function (global) {
   'use strict';
@@ -11,7 +11,7 @@
   const DEFAULT_LOGO_URL = '/logo-jastipin-tan.png?v=20261220';
   const MAX_SHARE_PHOTOS = 6;
   const BAKE_CONCURRENCY = 3;
-  const bakedCache = new Map(); // key: `${photoUrl}::${logoUrl}::${maxDim}` -> File/Blob promise or Blob
+  const bakedCache = new Map();
 
   function defaultFmtRp(n) {
     return Number(n || 0) ? 'Rp ' + Number(n).toLocaleString('id-ID') : 'Hubungi Admin';
@@ -57,6 +57,26 @@
     }
 
     return lines.join('\n');
+  }
+
+  function buildShareUrl(item, opts = {}) {
+    if (opts.shareUrl) return String(opts.shareUrl);
+    try {
+      const base = global.location?.origin || '';
+      const ev = opts.eventId ? `event=${encodeURIComponent(opts.eventId)}` : '';
+      const pr = item?.id_produk ? `produk=${encodeURIComponent(item.id_produk)}` : '';
+      const qs = [ev, pr].filter(Boolean).join('&');
+      return qs ? `${base}/event_detail.html?${qs}` : (global.location?.href || '');
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function buildCaptionWithLink(item, opts = {}) {
+    const baseCaption = buildCaption(item, opts);
+    const url = buildShareUrl(item, opts);
+    if (!url) return baseCaption;
+    return `${baseCaption}\n\nLihat detail & foto lengkap:\n${url}`;
   }
 
   async function loadDrawable(url) {
@@ -155,6 +175,83 @@
     if (!result) bakedCache.delete(cacheKey);
     else bakedCache.set(cacheKey, Promise.resolve(result));
     return result;
+  }
+
+  async function bakeCollageBlob(item, logoUrl = DEFAULT_LOGO_URL, opts = {}) {
+    const maxPhotos = Math.min(6, Math.max(2, Number(opts.maxPhotos) || 4));
+    const photos = (
+      Array.isArray(item?.gallery) && item.gallery.length
+        ? item.gallery
+        : (item?.foto ? [item.foto] : [])
+    ).filter(Boolean).slice(0, maxPhotos);
+
+    if (!photos.length) return null;
+    if (photos.length === 1) {
+      return await bakeWatermarkedBlob(photos[0], logoUrl, { maxDim: 1280, quality: 0.86 });
+    }
+
+    const canvasW = Number(opts.width) || 1200;
+    const canvasH = Number(opts.height) || 1200;
+    const gap = Number(opts.gap) || 12;
+    const cols = 2;
+    const rows = Math.ceil(photos.length / cols);
+    const cellW = Math.floor((canvasW - gap * (cols + 1)) / cols);
+    const cellH = Math.floor((canvasH - gap * (rows + 1)) / rows);
+
+    const drawables = await Promise.all(
+      photos.map(async (u) => {
+        try { return await loadDrawable(u); } catch (_) { return null; }
+      })
+    );
+
+    const canvas = document.createElement('canvas');
+    canvas.width = canvasW;
+    canvas.height = canvasH;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(0, 0, canvasW, canvasH);
+
+    try {
+      drawables.forEach((d, i) => {
+        if (!d) return;
+        const col = i % cols;
+        const row = Math.floor(i / cols);
+        const x = gap + col * (cellW + gap);
+        const y = gap + row * (cellH + gap);
+
+        const scale = Math.max(cellW / (d.width || 1), cellH / (d.height || 1));
+        const sw = cellW / scale;
+        const sh = cellH / scale;
+        const sx = Math.max(0, ((d.width || 1) - sw) / 2);
+        const sy = Math.max(0, ((d.height || 1) - sh) / 2);
+
+        ctx.save();
+        ctx.beginPath();
+        if (typeof ctx.roundRect === 'function') ctx.roundRect(x, y, cellW, cellH, 14);
+        else ctx.rect(x, y, cellW, cellH);
+        ctx.clip();
+
+        const tmp = document.createElement('canvas');
+        tmp.width = d.width || 1;
+        tmp.height = d.height || 1;
+        d.draw(tmp.getContext('2d'), 0, 0, tmp.width, tmp.height);
+        ctx.drawImage(tmp, sx, sy, sw, sh, x, y, cellW, cellH);
+        ctx.restore();
+      });
+
+      const logo = await getLogoDrawable(logoUrl);
+      if (logo) {
+        const size = Math.round(Math.min(canvasW, canvasH) * 0.22);
+        ctx.save();
+        ctx.globalAlpha = 0.65;
+        logo.draw(ctx, canvasW / 2 - size / 2, canvasH / 2 - size / 2, size, size);
+        ctx.restore();
+      }
+
+      return await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', Number(opts.quality) || 0.85));
+    } finally {
+      drawables.forEach((d) => { if (d && d.cleanup) d.cleanup(); });
+    }
   }
 
   async function bakeGalleryFiles(item, logoUrl = DEFAULT_LOGO_URL, opts = {}) {
@@ -263,7 +360,7 @@
   async function shareToWaFeed(item, opts = {}) {
     const Media = global.JastipinMedia || {};
     const logoUrl = opts.logoUrl || (Media.getStoreLogoUrl ? Media.getStoreLogoUrl() : DEFAULT_LOGO_URL);
-    const caption = buildCaption(item, opts);
+    const caption = buildCaptionWithLink(item, opts);
     const photoUrl = (Array.isArray(item?.gallery) && item.gallery[0]) || item?.foto || '';
     const slug = String(item?.id_produk || 'produk').replace(/[^a-zA-Z0-9_-]/g, '_');
 
@@ -279,127 +376,6 @@
     }
 
     return await shareFilesWithCaption(files, caption, { bakeError, totalPhotos: photoUrl ? 1 : 0 });
-  }
-
-  async function shareGalleryToWaFeed(item, opts = {}) {
-    const Media = global.JastipinMedia || {};
-    const logoUrl = opts.logoUrl || (Media.getStoreLogoUrl ? Media.getStoreLogoUrl() : DEFAULT_LOGO_URL);
-    const caption = buildCaption(item, opts);
-    const { files, totalPhotos, failedCount } = await bakeGalleryFiles(item, logoUrl, {
-      maxDim: 1080,
-      quality: 0.82,
-      maxPhotos: opts.maxPhotos || MAX_SHARE_PHOTOS,
-    });
-    return await shareFilesWithCaption(files, caption, { totalPhotos, failedCount });
-  }
-
-  async function copyChannelCaption(item, opts = {}) {
-    const caption = buildCaption(item, opts);
-    const copied = await copyCaptionQuietly(caption);
-    return { copied, caption };
-  }
-
-
-  function buildShareUrl(item, opts = {}) {
-    if (opts.shareUrl) return String(opts.shareUrl);
-    try {
-      const u = new URL(global.location.href);
-      if (opts.eventId) u.searchParams.set('event', String(opts.eventId));
-      if (item?.id_produk) u.searchParams.set('produk', String(item.id_produk));
-      // Prefer public product/event page if available
-      const base = global.location.origin || '';
-      const ev = opts.eventId ? `event=${encodeURIComponent(opts.eventId)}` : '';
-      const pr = item?.id_produk ? `produk=${encodeURIComponent(item.id_produk)}` : '';
-      const qs = [ev, pr].filter(Boolean).join('&');
-      return qs ? `${base}/event_detail.html?${qs}` : u.toString();
-    } catch (_) {
-      return '';
-    }
-  }
-
-  function buildCaptionWithLink(item, opts = {}) {
-    const baseCaption = buildCaption(item, opts);
-    const url = buildShareUrl(item, opts);
-    if (!url) return baseCaption;
-    return `${baseCaption}\n\nLihat detail & foto lengkap:\n${url}`;
-  }
-
-  async function bakeCollageBlob(item, logoUrl = DEFAULT_LOGO_URL, opts = {}) {
-    const maxPhotos = Math.min(6, Math.max(2, Number(opts.maxPhotos) || 4));
-    const photos = (
-      Array.isArray(item?.gallery) && item.gallery.length
-        ? item.gallery
-        : (item?.foto ? [item.foto] : [])
-    ).filter(Boolean).slice(0, maxPhotos);
-
-    if (!photos.length) return null;
-    if (photos.length === 1) {
-      return await bakeWatermarkedBlob(photos[0], logoUrl, { maxDim: 1280, quality: 0.86 });
-    }
-
-    const canvasW = Number(opts.width) || 1200;
-    const canvasH = Number(opts.height) || 1200;
-    const gap = Number(opts.gap) || 12;
-    const cols = photos.length <= 2 ? 2 : 2;
-    const rows = Math.ceil(photos.length / cols);
-    const cellW = Math.floor((canvasW - gap * (cols + 1)) / cols);
-    const cellH = Math.floor((canvasH - gap * (rows + 1)) / rows);
-
-    const drawables = await Promise.all(
-      photos.map(async (u) => {
-        try { return await loadDrawable(u); } catch (_) { return null; }
-      })
-    );
-
-    const canvas = document.createElement('canvas');
-    canvas.width = canvasW;
-    canvas.height = canvasH;
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#f8fafc';
-    ctx.fillRect(0, 0, canvasW, canvasH);
-
-    try {
-      drawables.forEach((d, i) => {
-        if (!d) return;
-        const col = i % cols;
-        const row = Math.floor(i / cols);
-        const x = gap + col * (cellW + gap);
-        const y = gap + row * (cellH + gap);
-
-        // Cover crop inside cell
-        const scale = Math.max(cellW / (d.width || 1), cellH / (d.height || 1));
-        const sw = cellW / scale;
-        const sh = cellH / scale;
-        const sx = Math.max(0, ((d.width || 1) - sw) / 2);
-        const sy = Math.max(0, ((d.height || 1) - sh) / 2);
-
-        ctx.save();
-        ctx.beginPath();
-        ctx.roundRect ? ctx.roundRect(x, y, cellW, cellH, 14) : ctx.rect(x, y, cellW, cellH);
-        ctx.clip();
-        ctx.drawImage ? null : null;
-        // Use drawable helper via temp/direct draw
-        const tmp = document.createElement('canvas');
-        tmp.width = d.width || 1;
-        tmp.height = d.height || 1;
-        d.draw(tmp.getContext('2d'), 0, 0, tmp.width, tmp.height);
-        ctx.drawImage(tmp, sx, sy, sw, sh, x, y, cellW, cellH);
-        ctx.restore();
-      });
-
-      const logo = await getLogoDrawable(logoUrl);
-      if (logo) {
-        const size = Math.round(Math.min(canvasW, canvasH) * 0.22);
-        ctx.save();
-        ctx.globalAlpha = 0.65;
-        logo.draw(ctx, canvasW / 2 - size / 2, canvasH / 2 - size / 2, size, size);
-        ctx.restore();
-      }
-
-      return await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', Number(opts.quality) || 0.85));
-    } finally {
-      drawables.forEach((d) => { if (d && d.cleanup) d.cleanup(); });
-    }
   }
 
   async function shareCollageToWaFeed(item, opts = {}) {
@@ -440,17 +416,35 @@
     return { mode: 'clipboard_only', copied, caption, shareUrl, bakeError };
   }
 
+  async function shareGalleryToWaFeed(item, opts = {}) {
+    const Media = global.JastipinMedia || {};
+    const logoUrl = opts.logoUrl || (Media.getStoreLogoUrl ? Media.getStoreLogoUrl() : DEFAULT_LOGO_URL);
+    const caption = buildCaptionWithLink(item, opts);
+    const { files, totalPhotos, failedCount } = await bakeGalleryFiles(item, logoUrl, {
+      maxDim: 1080,
+      quality: 0.82,
+      maxPhotos: opts.maxPhotos || MAX_SHARE_PHOTOS,
+    });
+    return await shareFilesWithCaption(files, caption, { totalPhotos, failedCount });
+  }
+
+  async function copyChannelCaption(item, opts = {}) {
+    const caption = buildCaptionWithLink(item, opts);
+    const copied = await copyCaptionQuietly(caption);
+    return { copied, caption };
+  }
+
   global.JastipinShare = {
     buildCaption,
-    extractVariants,
-    bakeWatermarkedBlob,
-    bakeGalleryFiles,
-    shareToWaFeed,
-    shareGalleryToWaFeed,
-    copyChannelCaption,
     buildShareUrl,
     buildCaptionWithLink,
+    extractVariants,
+    bakeWatermarkedBlob,
     bakeCollageBlob,
+    bakeGalleryFiles,
+    shareToWaFeed,
     shareCollageToWaFeed,
+    shareGalleryToWaFeed,
+    copyChannelCaption,
   };
 })(window);

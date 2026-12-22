@@ -422,18 +422,16 @@
 
     eventItems = rows;
     itemCountBadge.textContent = `${rows.length} item`;
+    if (!rows.length) {
+      itemsGrid.innerHTML = '<div style="color:var(--muted)">Belum ada barang di event ini. Klik <strong>Tambah Barang</strong> untuk memilih dari tabel produk.</div>';
+      return;
+    }
     renderEventGrid(rows);
     hydrateSignedPhotos(rows).then((hydrated) => {
       eventItems = hydrated;
       renderEventGrid(hydrated);
     }).catch(() => {});
-    return;
-    if (!rows.length) {
-      itemsGrid.innerHTML = '<div style="color:var(--muted)">Belum ada barang di event ini. Klik <strong>Tambah Barang</strong> untuk memilih dari tabel produk.</div>';
-      return;
-    }
-
-
+  }
 
   function renderEventGrid(rows) {
     const storeLogoUrl = Media.getStoreLogoUrl ? Media.getStoreLogoUrl() : '/logo-jastipin-tan.png?v=20261220';
@@ -462,42 +460,11 @@
     if (window.lucide) window.lucide.createIcons();
   }
 
-  function extractProductVariants(it) {
-    const raw = it?.variants ?? it?.varian ?? it?.harga_varian ?? null;
-    if (!Array.isArray(raw)) return [];
-    return raw
-      .map((v) => {
-        if (!v || typeof v !== 'object') return null;
-        const label = v.nama || v.nama_varian || v.label || v.varian || '';
-        const price = v.harga ?? v.harga_jual ?? v.harga_idr ?? null;
-        if (!label && (price === null || price === undefined)) return null;
-        return { label: String(label || 'Varian').trim(), price: Number(price || 0) };
-      })
-      .filter(Boolean);
-  }
-
   function buildWaFeedCaption(it) {
-    const lines = [];
-    lines.push(`*${it.nama_produk || it.id_produk}*`);
-    const deskripsi = (it.deskripsi || it.catatan || '').trim();
-    if (deskripsi) lines.push(deskripsi);
-    lines.push(`Harga: ${fmtRp(it.harga_jual)}`);
-
-    const variants = extractProductVariants(it);
-    if (variants.length) {
-      lines.push('');
-      lines.push('Varian:');
-      variants.forEach((v) => {
-        lines.push(`- ${v.label} - ${fmtRp(v.price)}`);
-      });
-    }
-
-    const evTitle = document.getElementById('evTitle')?.textContent?.trim();
-    if (evTitle && evTitle !== 'Memuat Event...') {
-      lines.push('');
-      lines.push(`Event: ${evTitle}`);
-    }
-    return lines.join('\n');
+    const evTitle = document.getElementById('evTitle')?.textContent?.trim() || '';
+    return window.JastipinShare
+      ? window.JastipinShare.buildCaptionWithLink(it, { eventId, eventTitle: evTitle, fmtRp })
+      : `${it.nama_produk || it.id_produk}\nHarga: ${fmtRp(it.harga_jual)}`;
   }
 
   function openShareModal(prodId, ev) {
@@ -507,7 +474,7 @@
     _shareTargetItem = it;
     document.getElementById('shareProdName').textContent = it.nama_produk || it.id_produk;
     document.getElementById('shareStatusText').textContent = '';
-    document.getElementById('shareCaptionPreview').textContent = window.JastipinShare ? window.JastipinShare.buildCaptionWithLink(it, { eventId, eventTitle: document.getElementById('evTitle')?.textContent?.trim() || '', fmtRp }) : buildWaFeedCaption(it);
+    document.getElementById('shareCaptionPreview').textContent = buildWaFeedCaption(it);
     document.getElementById('shareModal').classList.remove('hidden');
     if (window.lucide) window.lucide.createIcons();
   }
@@ -525,26 +492,24 @@
     const logoUrl = Media.getStoreLogoUrl ? Media.getStoreLogoUrl() : '/logo-jastipin-tan.png?v=20261220';
 
     setButtonLock(btn, true, 'Menyiapkan...');
-    statusEl.textContent = 'Menyiapkan foto ber-watermark & caption...';
+    statusEl.textContent = 'Menyiapkan foto ber-watermark & link...';
 
     try {
       const res = window.JastipinShare
-        ? await window.JastipinShare.shareToWaFeed(it, { eventTitle: evTitle, logoUrl, fmtRp })
+        ? await window.JastipinShare.shareToWaFeed(it, { eventId, eventTitle: evTitle, logoUrl, fmtRp })
         : { mode: 'clipboard_only', copied: false };
 
       if (res.mode === 'native') {
-        statusEl.textContent = 'Menu share terbuka (1 foto + caption). Pilih WA Feed / Grup / Channel.';
+        statusEl.textContent = 'Menu share terbuka (1 foto + caption & link).';
       } else if (res.mode === 'native_files_only') {
-        statusEl.textContent = 'Menu share terbuka (1 foto). Caption sudah disalin ke clipboard, tinggal paste di WA.';
+        statusEl.textContent = 'Menu share terbuka (1 foto). Caption + link sudah disalin ke clipboard.';
       } else if (res.mode === 'aborted') {
         statusEl.textContent = 'Berbagi dibatalkan.';
       } else {
         const hint = res.reason === 'no_files_baked'
           ? `Foto gagal diproses (${res.bakeError || 'cek CORS bucket Supabase'}).`
           : 'Share file langsung tidak didukung di browser/perangkat ini.';
-        statusEl.textContent = res.copied
-          ? `${hint} Caption sudah disalin ke clipboard.`
-          : hint;
+        statusEl.textContent = res.copied ? `${hint} Caption + link sudah disalin.` : hint;
       }
     } finally {
       setButtonLock(btn, false);
@@ -596,18 +561,18 @@
 
     try {
       const res = window.JastipinShare
-        ? await window.JastipinShare.shareGalleryToWaFeed(it, { eventTitle: evTitle, logoUrl, fmtRp, maxPhotos: 6 })
+        ? await window.JastipinShare.shareGalleryToWaFeed(it, { eventId, eventTitle: evTitle, logoUrl, fmtRp, maxPhotos: 6 })
         : { mode: 'clipboard_only', copied: false };
 
       if (res.mode === 'native') {
-        statusEl.textContent = `Menu share terbuka (${res.filesCount} foto + caption).`;
+        statusEl.textContent = `Menu share terbuka (${res.filesCount} foto + caption & link).`;
       } else if (res.mode === 'native_single' || res.mode === 'native_files_only') {
-        statusEl.textContent = 'Menu share terbuka (1 foto). Caption sudah disalin ke clipboard.';
+        statusEl.textContent = 'Menu share terbuka (1 foto). Caption + link sudah disalin ke clipboard.';
       } else if (res.mode === 'aborted') {
         statusEl.textContent = 'Berbagi dibatalkan.';
       } else {
         statusEl.textContent = res.copied
-          ? 'Share galeri tidak didukung di perangkat ini. Caption sudah disalin.'
+          ? 'Share galeri tidak didukung di perangkat ini. Caption + link sudah disalin.'
           : 'Share galeri tidak didukung di perangkat ini.';
       }
     } finally {
@@ -621,7 +586,7 @@
     const caption = buildWaFeedCaption(it);
     try { await navigator.clipboard?.writeText(caption); } catch (_) {}
     document.getElementById('shareStatusText').textContent =
-      `${channel} belum otomatis di-deep-link dari web. Caption sudah disalin; gunakan WA Feed untuk paket foto ber-watermark.`;
+      `${channel} belum otomatis di-deep-link dari web. Caption + link sudah disalin; gunakan WA Feed untuk paket foto ber-watermark.`;
   }
 
   function openProdukDropdown() { pickerList.classList.add('open'); renderPickerList(); }
