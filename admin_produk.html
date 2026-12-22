@@ -50,25 +50,35 @@
   .btn-soft { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.82rem; font-weight: 700; cursor: pointer; }
   .icon-btn { width: 32px; height: 32px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
   .icon-btn.danger { color: #991b1b; border-color: #fecaca; background: #fef2f2; }
-  .thumbs-916 { display: flex; gap: 10px; margin-top: 12px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+  .thumbs-916 { display: flex; gap: 10px; margin-top: 12px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; align-items: center; }
   .thumbs-916.single-photo .thumb-916 { flex: 0 0 112px; }
-  .thumb-916 { position: relative; flex: 0 0 96px; aspect-ratio: 9 / 16; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: var(--bg); cursor: pointer; scroll-snap-align: start; }
+  .thumb-916 { position: relative; flex: 0 0 96px; aspect-ratio: 9 / 16; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: #111827; cursor: pointer; scroll-snap-align: start; }
+  .thumb-916[data-ratio="16/9"] { flex: 0 0 144px; aspect-ratio: 16 / 9; }
+  .thumb-916[data-ratio="1/1"] { flex: 0 0 96px; aspect-ratio: 1 / 1; }
   .thumb-916 img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .thumb-916 .del-photo { position: absolute; top: 5px; right: 5px; width: 24px; height: 24px; border-radius: 999px; border: none; background: rgba(0,0,0,0.72); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
   .thumb-badge { position: absolute; left: 5px; bottom: 5px; padding: 2px 6px; border-radius: 999px; background: rgba(0,0,0,0.72); color: #fff; font-size: 0.62rem; font-weight: 700; }
   .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
-  .prod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 270px)); gap: 16px; justify-content: start; }
+  .prod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 270px)); gap: 16px; justify-content: start; align-items: start; }
   .prod-card { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 6px 18px rgba(74, 50, 43, 0.06); cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease; }
   .prod-card:hover { transform: translateY(-2px); border-color: var(--brand, #4A322B); }
-  .wm-wrap { position: relative; width: 100%; height: 100%; overflow: hidden; }
-  .wm-logo { position: absolute; right: 8px; bottom: 8px; width: 36px; height: 36px; object-fit: contain; border-radius: 999px; opacity: 0.85; pointer-events: none; user-select: none; background: transparent; padding: 0; box-shadow: none; z-index: 6; display: block; }
-  .wm-logo-lg { right: 10px; bottom: 10px; width: 68px; height: 68px; opacity: 0.88; background: transparent; padding: 0; box-shadow: none; z-index: 10; }
-  .wm-tile-wrap { position: relative; flex: 0 0 160px; aspect-ratio: 9 / 16; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); cursor: pointer; scroll-snap-align: start; background: var(--bg); }
-  .modal-gallery-916.is-scroll .wm-tile-wrap { flex: 0 0 132px; }
+  .wm-wrap { position: relative; width: 100%; height: 100%; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #111827; }
+  .prod-watermark { position: absolute; right: 8px; bottom: 8px; pointer-events: none; display: flex; align-items: center; justify-content: center; z-index: 6; }
+  .prod-watermark img { width: 30px; height: 30px; object-fit: contain; border-radius: 999px; opacity: 0.72; background: rgba(255, 255, 255, 0.72); padding: 2px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14); display: block; }
+  .detail-watermark { position: absolute; right: 14px; bottom: 14px; pointer-events: none; display: flex; align-items: center; justify-content: center; z-index: 10; }
+  .detail-watermark img { width: 64px; height: 64px; max-width: none; max-height: none; object-fit: contain; border-radius: 999px; opacity: 0.55; background: rgba(255, 255, 255, 0.78); padding: 4px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25); display: block !important; }
+  .wm-tile-wrap { position: relative; flex: 0 0 76px; aspect-ratio: 9 / 16; border-radius: 10px; overflow: hidden; border: 2px solid transparent; cursor: pointer; scroll-snap-align: start; background: #111827; opacity: 0.72; transition: opacity 0.15s ease, border-color 0.15s ease; }
+  .wm-tile-wrap[data-ratio="16/9"] { flex: 0 0 112px; aspect-ratio: 16 / 9; align-self: center; }
+  .wm-tile-wrap[data-ratio="1/1"] { flex: 0 0 84px; aspect-ratio: 1 / 1; align-self: center; }
+  .wm-tile-wrap.active { border-color: var(--brand, #4A322B); opacity: 1; }
   .wm-tile-wrap img.wm-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .wm-lightbox-wrap { position: relative; width: 100%; aspect-ratio: 9 / 16; border-radius: 16px; overflow: hidden; background: #111; touch-action: pan-y; }
+  .wm-lightbox-wrap { position: relative; width: 100%; aspect-ratio: 9 / 16; max-height: 78vh; border-radius: 16px; overflow: hidden; background: #111827; touch-action: pan-y; display: flex; align-items: center; justify-content: center; }
+  .wm-lightbox-wrap[data-ratio="16/9"] { aspect-ratio: 16 / 9; max-width: 780px; }
+  .wm-lightbox-wrap[data-ratio="1/1"] { aspect-ratio: 1 / 1; max-width: 520px; }
   .wm-lightbox-wrap img.wm-photo { width: 100%; height: 100%; object-fit: contain; display: block; }
-  .prod-media { position: relative; width: 100%; aspect-ratio: 1 / 1; background: var(--bg); overflow: hidden; }
+  .prod-media { position: relative; width: 100%; aspect-ratio: 1 / 1; background: color-mix(in srgb, var(--surface) 75%, var(--brand) 25%); overflow: hidden; }
+  .prod-media[data-ratio="9/16"] { aspect-ratio: 9 / 16; max-height: 360px; }
+  .prod-media[data-ratio="16/9"] { aspect-ratio: 16 / 9; }
   .prod-img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .prod-body { padding: 11px 12px 12px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
   .prod-meta { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
@@ -79,22 +89,22 @@
   .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.56); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 999; }
   .modal-card { position: relative; width: 100%; max-width: 720px; max-height: 90vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 20px; box-shadow: 0 22px 54px rgba(0, 0, 0, 0.28); }
   .modal-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
-  .detail-stage { position: relative; width: 100%; aspect-ratio: 1 / 1; max-height: 400px; border-radius: 12px; overflow: hidden; background: #111827; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; }
+  .detail-stage { position: relative; width: 100%; aspect-ratio: 9 / 16; max-height: 460px; border-radius: 14px; overflow: hidden; background: #111827; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; }
+  .detail-stage[data-ratio="16/9"] { aspect-ratio: 16 / 9; max-height: 360px; }
+  .detail-stage[data-ratio="1/1"] { aspect-ratio: 1 / 1; max-height: 420px; }
+  .detail-stage::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 4; }
   .detail-stage img.detail-main-photo { width: 100%; height: 100%; object-fit: contain; display: block; }
   .detail-counter-badge { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); padding: 3px 10px; border-radius: 999px; background: rgba(0,0,0,0.68); color: #fff; font-size: 0.72rem; font-weight: 700; z-index: 8; pointer-events: none; }
   .detail-nav-btn { position: absolute; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.28); background: rgba(0,0,0,0.58); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; z-index: 8; }
   .detail-nav-btn.prev { left: 10px; }
   .detail-nav-btn.next { right: 10px; }
-  .modal-gallery-916 { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
-  .modal-gallery-916 .wm-tile-wrap { flex: 0 0 76px; aspect-ratio: 1 / 1; border-radius: 10px; border: 2px solid transparent; opacity: 0.7; }
-  .modal-gallery-916 .wm-tile-wrap.active { border-color: var(--brand, #4A322B); opacity: 1; }
-  .modal-gallery-916 .wm-tile-wrap img.wm-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .modal-gallery-916 { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; align-items: center; }
   .kv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0 16px; }
   .kv-box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
   .kv-label { font-size: 0.7rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
   .kv-val { font-size: 0.86rem; font-weight: 800; margin-top: 2px; word-break: break-word; }
   .lightbox-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.86); display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 1200; }
-  .lightbox-box { position: relative; max-width: 440px; width: 100%; }
+  .lightbox-box { position: relative; max-width: 440px; width: 100%; display: flex; justify-content: center; }
   .lightbox-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.28); background: rgba(0,0,0,0.58); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; z-index: 5; }
   .lightbox-nav.prev { left: 10px; }
   .lightbox-nav.next { right: 10px; }
@@ -108,7 +118,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/rbac.js"></script>
 <script src="/statusbar.js"></script>
-<script src="/media_watermark.js"></script>
+<script src="/media_watermark_2.js"></script>
 </head>
 <body>
 <script>renderStatusBar({ mode: 'admin', activeTab: 'admin' });</script>
@@ -265,15 +275,23 @@
   const fmtDate = (d) => d ? new Date(d).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : '-';
   const showMsg = (type, text) => { document.getElementById('msg').innerHTML = `<div class="${type === 'ok' ? 'msg-ok' : 'msg-err'}">${esc(text)}</div>`; };
 
+  function syncRatioFromImage(img) {
+    if (!img || !img.naturalWidth || !img.naturalHeight) return;
+    const ratio = window.JastipinMedia ? window.JastipinMedia.detectAspectRatio(img.naturalWidth, img.naturalHeight) : '1/1';
+    [img.closest('.prod-media'), img.closest('.detail-stage'), img.closest('.wm-tile-wrap'), img.closest('.thumb-916'), img.closest('.wm-lightbox-wrap')]
+      .filter(Boolean)
+      .forEach((el) => { el.dataset.ratio = ratio; el.style.aspectRatio = ratio.replace('/', ' / '); });
+  }
+
   function renderWatermarkedPhotoHtml(src, alt, opts = {}) {
     const cls = opts.className || 'prod-img';
     const isLarge = !!opts.large;
     const onErr = opts.onError || "if(this.dataset.fb){this.style.display='none';return;}this.dataset.fb='1';this.src=this.src.replace('/object/public/','/object/sign/');";
     const logoUrl = window.JastipinMedia ? window.JastipinMedia.getStoreLogoUrl() : WATERMARK_LOGO_SRC;
-    const wmHtml = window.JastipinMedia
-      ? window.JastipinMedia.watermarkImgAttrs(logoUrl, `wm-logo ${isLarge ? 'wm-logo-lg' : ''}`, isLarge)
-      : `<img class="wm-logo ${isLarge ? 'wm-logo-lg' : ''}" src="${esc(logoUrl)}" alt="" aria-hidden="true" onerror="if(this.dataset.wmfb){this.style.display='none';return;}this.dataset.wmfb='1';this.src='/logo-jastipin-tan.png';">`;
-    return `<div class="wm-wrap"><img class="${cls}" src="${esc(src)}" alt="${esc(alt || '')}" onerror="${esc(onErr)}">${wmHtml}</div>`;
+    const wmHtml = window.JastipinMedia && window.JastipinMedia.renderWatermarkBadgeHtml
+      ? window.JastipinMedia.renderWatermarkBadgeHtml(logoUrl, isLarge ? 'detail' : 'card')
+      : `<div class="${isLarge ? 'detail-watermark' : 'prod-watermark'}"><img src="${esc(logoUrl)}" alt="" onerror="if(this.dataset.wmfb){this.style.display='none';return;}this.dataset.wmfb='1';this.src='/logo-jastipin-tan.png';"></div>`;
+    return `<div class="wm-wrap"><img class="${cls}" src="${esc(src)}" alt="${esc(alt || '')}" onload="syncRatioFromImage(this)" onerror="${esc(onErr)}">${wmHtml}</div>`;
   }
 
   async function resolvePhotoUrl(url, seed = '') {
@@ -316,11 +334,13 @@
   function renderLightboxSlide() {
     if (!lightboxPhotos.length) return;
     lightboxIndex = ((lightboxIndex % lightboxPhotos.length) + lightboxPhotos.length) % lightboxPhotos.length;
-    document.getElementById('lightboxImg').src = lightboxPhotos[lightboxIndex];
+    const lbImg = document.getElementById('lightboxImg');
+    lbImg.onload = () => syncRatioFromImage(lbImg);
+    lbImg.src = lightboxPhotos[lightboxIndex];
     const logoUrl = window.JastipinMedia ? window.JastipinMedia.getStoreLogoUrl() : WATERMARK_LOGO_SRC;
-    document.getElementById('lbWatermarkMount').innerHTML = window.JastipinMedia
-      ? window.JastipinMedia.watermarkImgAttrs(logoUrl, 'wm-logo wm-logo-lg', true)
-      : `<img class="wm-logo wm-logo-lg" src="${esc(logoUrl)}" alt="Watermark">`;
+    document.getElementById('lbWatermarkMount').innerHTML = window.JastipinMedia && window.JastipinMedia.renderWatermarkBadgeHtml
+      ? window.JastipinMedia.renderWatermarkBadgeHtml(logoUrl, 'detail')
+      : `<div class="detail-watermark"><img src="${esc(logoUrl)}" alt="Watermark" onerror="if(this.dataset.wmfb){this.style.display='none';return;}this.dataset.wmfb='1';this.src='/logo-jastipin-tan.png';"></div>`;
     const multi = lightboxPhotos.length > 1;
     document.getElementById('lbPrevBtn').classList.toggle('hidden', !multi);
     document.getElementById('lbNextBtn').classList.toggle('hidden', !multi);
@@ -474,7 +494,7 @@
     el.innerHTML = fotoItems.map((item, idx) => {
       const src = item.previewUrl || item.remoteUrl || '/logo-jastipin-tan.png';
       const badge = item.file ? `<span class="thumb-badge">${esc(item.fileName || 'Draft')}</span>` : (item.error ? '<span class="thumb-badge">Gagal</span>' : '');
-      return `<div class="thumb-916" onclick="openLightbox('${esc(src)}', fotoItems.map((x) => x.previewUrl || x.remoteUrl || '/logo-jastipin-tan.png'))"><img src="${esc(src)}" alt="" onerror="this.onerror=null;this.src='/logo-jastipin-tan.png';">${badge}<button type="button" class="del-photo" title="Hapus foto" onclick="event.stopPropagation();removePhotoAt(${idx})">×</button></div>`;
+      return `<div class="thumb-916" onclick="openLightbox('${esc(src)}', fotoItems.map((x) => x.previewUrl || x.remoteUrl || '/logo-jastipin-tan.png'))"><img src="${esc(src)}" alt="" onload="syncRatioFromImage(this)" onerror="this.onerror=null;this.src='/logo-jastipin-tan.png';">${badge}<button type="button" class="del-photo" title="Hapus foto" onclick="event.stopPropagation();removePhotoAt(${idx})">×</button></div>`;
     }).join('');
   }
 
@@ -573,7 +593,7 @@
   let detailActiveIdx = 0;
   function selectDetailPhoto(prodId, idx) {
     detailActiveIdx = idx;
-    const p = allProducts.find((x) => x.id_produk === id || x.id_produk === prodId);
+    const p = allProducts.find((x) => x.id_produk === prodId);
     if (!p) return;
     const rawPhotos = Array.isArray(p.foto_gallery) ? p.foto_gallery : [];
     const photos = Array.isArray(p._resolvedPhotos) && p._resolvedPhotos.length ? p._resolvedPhotos : rawPhotos;
@@ -581,7 +601,10 @@
     detailActiveIdx = ((idx % photos.length) + photos.length) % photos.length;
     const stageImg = document.getElementById('detailStageImg');
     const counter = document.getElementById('detailStageCounter');
-    if (stageImg) stageImg.src = normalizePhotoUrl(photos[detailActiveIdx]);
+    if (stageImg) {
+      stageImg.onload = () => syncRatioFromImage(stageImg);
+      stageImg.src = normalizePhotoUrl(photos[detailActiveIdx]);
+    }
     if (counter) counter.textContent = `${detailActiveIdx + 1} / ${photos.length}`;
     document.querySelectorAll('#detailModal .wm-tile-wrap').forEach((el, i) => el.classList.toggle('active', i === detailActiveIdx));
   }
@@ -598,11 +621,13 @@
     const variants = parseList(p.varian_default);
     const tags = parseList(p.tags);
     const logoUrl = window.JastipinMedia ? window.JastipinMedia.getStoreLogoUrl() : WATERMARK_LOGO_SRC;
-    const wmLgHtml = window.JastipinMedia ? window.JastipinMedia.watermarkImgAttrs(logoUrl, 'wm-logo wm-logo-lg', true) : `<img class="wm-logo wm-logo-lg" src="${esc(logoUrl)}" alt="Watermark">`;
+    const wmLgHtml = window.JastipinMedia && window.JastipinMedia.renderWatermarkBadgeHtml
+      ? window.JastipinMedia.renderWatermarkBadgeHtml(logoUrl, 'detail')
+      : `<div class="detail-watermark"><img src="${esc(logoUrl)}" alt="Watermark" onerror="if(this.dataset.wmfb){this.style.display='none';return;}this.dataset.wmfb='1';this.src='/logo-jastipin-tan.png';"></div>`;
     const multi = photos.length > 1;
     const galleryHtml = photos.length
       ? `<div class="detail-stage" onclick="openDetailLightbox('${esc(p.id_produk)}', detailActiveIdx)">
-          <img id="detailStageImg" class="detail-main-photo" src="${esc(normalizePhotoUrl(photos[0]))}" alt="${esc(p.nama_produk)}" onerror="if(this.dataset.fb){this.style.display='none';return;}this.dataset.fb='1';this.src='${esc(normalizePhotoUrl(rawPhotos[0] || '/logo-jastipin-tan.png'))}';">
+          <img id="detailStageImg" class="detail-main-photo" src="${esc(normalizePhotoUrl(photos[0]))}" alt="${esc(p.nama_produk)}" onload="syncRatioFromImage(this)" onerror="if(this.dataset.fb){this.style.display='none';return;}this.dataset.fb='1';this.src='${esc(normalizePhotoUrl(rawPhotos[0] || '/logo-jastipin-tan.png'))}';">
           ${wmLgHtml}
           ${multi ? `<button type="button" class="detail-nav-btn prev" aria-label="Foto sebelumnya" onclick="event.stopPropagation();stepDetailPhoto('${esc(p.id_produk)}', -1)"><i data-lucide="chevron-left" size="18"></i></button>
           <button type="button" class="detail-nav-btn next" aria-label="Foto berikutnya" onclick="event.stopPropagation();stepDetailPhoto('${esc(p.id_produk)}', 1)"><i data-lucide="chevron-right" size="18"></i></button>
@@ -611,7 +636,7 @@
         ${multi ? `<div class="modal-gallery-916">${photos.map((u, idx) => {
           const dispUrl = normalizePhotoUrl(u);
           const fallbackUrl = normalizePhotoUrl(rawPhotos[idx] || '/logo-jastipin-tan.png');
-          return `<div class="wm-tile-wrap ${idx === 0 ? 'active' : ''}" data-lb-idx="${idx}" onclick="selectDetailPhoto('${esc(p.id_produk)}', ${idx})"><img class="wm-photo" src="${esc(dispUrl)}" alt="" onerror="if(this.dataset.fb){this.style.display='none';return;}this.dataset.fb='1';this.src='${esc(fallbackUrl)}';"></div>`;
+          return `<div class="wm-tile-wrap ${idx === 0 ? 'active' : ''}" data-lb-idx="${idx}" onclick="selectDetailPhoto('${esc(p.id_produk)}', ${idx})"><img class="wm-photo" src="${esc(dispUrl)}" alt="" onload="syncRatioFromImage(this)" onerror="if(this.dataset.fb){this.style.display='none';return;}this.dataset.fb='1';this.src='${esc(fallbackUrl)}';"></div>`;
         }).join('')}</div>` : ''}`
       : '';
     document.getElementById('detailContent').innerHTML = `

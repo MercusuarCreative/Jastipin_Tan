@@ -83,6 +83,32 @@
     return resolved.filter(Boolean);
   }
 
+  function detectAspectRatio(width, height) {
+    const w = Number(width || 0);
+    const h = Number(height || 0);
+    if (!w || !h) return '1/1';
+    const r = w / h;
+    if (r >= 1.35) return '16/9';
+    if (r <= 0.72) return '9/16';
+    return '1/1';
+  }
+
+  function applyMediaFrameRatio(el, width, height) {
+    if (!el) return '1/1';
+    const ratio = detectAspectRatio(width, height);
+    el.dataset.ratio = ratio;
+    el.style.aspectRatio = ratio.replace('/', ' / ');
+    return ratio;
+  }
+
+  function renderWatermarkBadgeHtml(logoUrl, variant) {
+    const esc = (v) => String(v ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+    const cls = variant === 'detail' ? 'detail-watermark' : 'prod-watermark';
+    const src = esc(logoUrl || getStoreLogoUrl());
+    const fb = `if(this.dataset.wmfb){this.style.display='none';return;}this.dataset.wmfb='1';this.src='${DEFAULT_WATERMARK_SRC}';`;
+    return `<div class="${cls}" aria-hidden="${variant === 'detail' ? 'false' : 'true'}"><img src="${src}" alt="${variant === 'detail' ? 'Watermark' : ''}" onerror="${fb}"></div>`;
+  }
+
   function watermarkImgAttrs(logoUrl, cls, isDetail) {
     const esc = (v) => String(v ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
     const fb = `if(this.dataset.wmfb){this.style.display='none';return;}this.dataset.wmfb='1';this.src='${DEFAULT_WATERMARK_SRC}';`;
@@ -97,6 +123,9 @@
     resolvePhotoUrl,
     extractRawGallery,
     hydrateGallery,
+    detectAspectRatio,
+    applyMediaFrameRatio,
+    renderWatermarkBadgeHtml,
     watermarkImgAttrs
   };
 })(window);
