@@ -118,7 +118,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/rbac.js"></script>
 <script src="/statusbar.js"></script>
-<script src="/media_watermark_2.js"></script>
+<script src="/media_watermark_3.js"></script>
 </head>
 <body>
 <script>renderStatusBar({ mode: 'admin', activeTab: 'admin' });</script>
@@ -553,7 +553,7 @@
     document.getElementById('kpiTotal').textContent = total;
     document.getElementById('kpiAktif').textContent = aktif;
     document.getElementById('kpiDraft').textContent = total - aktif;
-    document.getElementById('kpiFoto').textContent = allProducts.reduce((acc, p) => acc + (Array.isArray(p.foto_gallery) ? p.foto_gallery.length : 0), 0);
+    document.getElementById('kpiFoto').textContent = allProducts.reduce((acc, p) => acc + Math.max(Array.isArray(p.foto_gallery) ? p.foto_gallery.length : 0, Array.isArray(p._resolvedPhotos) ? p._resolvedPhotos.length : 0), 0);
     const katSelect = document.getElementById('fKategori');
     const currentKat = katSelect.value;
     const kats = [...new Set(allProducts.map((p) => p.kategori).filter(Boolean))].sort();
@@ -576,8 +576,13 @@
     el.innerHTML = rows.map((p) => {
       const rawPhotos = Array.isArray(p.foto_gallery) ? p.foto_gallery : [];
       const photos = Array.isArray(p._resolvedPhotos) && p._resolvedPhotos.length ? p._resolvedPhotos : rawPhotos;
-      const img = photos[0] || '/logo-jastipin-tan.png';
-      return `<article class="prod-card" onclick="openDetail('${esc(p.id_produk)}')"><div class="prod-media">${renderWatermarkedPhotoHtml(img, p.nama_produk, { className: 'prod-img' })}</div><div class="prod-body"><div class="prod-meta"><span class="pill">${esc(p.status || 'aktif')}</span><span class="pill">${photos.length} foto</span>${p.berat_gram ? `<span class="pill">${esc(p.berat_gram)}g</span>` : ''}</div><h3 class="prod-title">${esc(p.nama_produk)}</h3><p class="prod-desc">${esc(p.deskripsi_default || 'Belum ada deskripsi.')}</p><div class="prod-foot"><span>${esc(p.sku_default || p.id_produk)}</span><span>${esc(p.brand || '-')}</span></div></div></article>`;
+      const photoCount = Math.max(rawPhotos.length, photos.length);
+      const hasPhoto = photos.length > 0;
+      const img = hasPhoto ? normalizePhotoUrl(photos[0]) : '/logo-jastipin-tan.png';
+      const mediaHtml = hasPhoto
+        ? renderWatermarkedPhotoHtml(img, p.nama_produk, { className: 'prod-img' })
+        : `<div class="wm-wrap" style="background:color-mix(in srgb,var(--surface) 70%,var(--brand) 12%);flex-direction:column;gap:6px;color:var(--muted)"><img src="${esc(img)}" alt="" style="width:68px;height:68px;object-fit:contain;border-radius:999px;opacity:0.85" onerror="this.style.display='none'"><span style="font-size:0.72rem;font-weight:700">Belum ada foto</span></div>`;
+      return `<article class="prod-card" onclick="openDetail('${esc(p.id_produk)}')"><div class="prod-media" data-ratio="1/1">${mediaHtml}</div><div class="prod-body"><div class="prod-meta"><span class="pill">${esc(p.status || 'aktif')}</span><span class="pill">${photoCount} foto</span>${p.berat_gram ? `<span class="pill">${esc(p.berat_gram)}g</span>` : ''}</div><h3 class="prod-title">${esc(p.nama_produk)}</h3><p class="prod-desc">${esc(p.deskripsi_default || 'Belum ada deskripsi.')}</p><div class="prod-foot"><span>${esc(p.sku_default || p.id_produk)}</span><span>${esc(p.brand || '-')}</span></div></div></article>`;
     }).join('');
     if (window.lucide) window.lucide.createIcons();
   }
@@ -626,7 +631,7 @@
       : `<div class="detail-watermark"><img src="${esc(logoUrl)}" alt="Watermark" onerror="if(this.dataset.wmfb){this.style.display='none';return;}this.dataset.wmfb='1';this.src='/logo-jastipin-tan.png';"></div>`;
     const multi = photos.length > 1;
     const galleryHtml = photos.length
-      ? `<div class="detail-stage" onclick="openDetailLightbox('${esc(p.id_produk)}', detailActiveIdx)">
+      ? `<div class="detail-stage" data-ratio="9/16" onclick="openDetailLightbox('${esc(p.id_produk)}', detailActiveIdx)">
           <img id="detailStageImg" class="detail-main-photo" src="${esc(normalizePhotoUrl(photos[0]))}" alt="${esc(p.nama_produk)}" onload="syncRatioFromImage(this)" onerror="if(this.dataset.fb){this.style.display='none';return;}this.dataset.fb='1';this.src='${esc(normalizePhotoUrl(rawPhotos[0] || '/logo-jastipin-tan.png'))}';">
           ${wmLgHtml}
           ${multi ? `<button type="button" class="detail-nav-btn prev" aria-label="Foto sebelumnya" onclick="event.stopPropagation();stepDetailPhoto('${esc(p.id_produk)}', -1)"><i data-lucide="chevron-left" size="18"></i></button>
