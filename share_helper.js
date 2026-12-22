@@ -1,7 +1,8 @@
 // share_helper.js — Auto-layout collage & public-link share helper untuk Jastipin_Tan
-// - Otomatis pilih layout 1 / 2 / 4 / 6 / 8 foto sesuai jumlah foto tersedia
-// - Preset channel: WA Feed (1:1), WA Story (9:16), IG Feed (4:5), IG Story (9:16)
-// - Link publik tunggal (anti-double link) + fallback aman
+// Revisi:
+// 1. Refresh signed URL otomatis (via item.refreshSignedUrls atau JastipinMedia.hydrateGallery) sebelum bake.
+// 2. Fallback proxy / direct image draw aman agar foto tidak hilang saat fetch CORS bermasalah.
+// 3. Jika semua foto produk gagal di-load, JANGAN bake logo di atas kanvas kosong -> fallback teks+link.
 
 (function (global) {
   'use strict';
@@ -111,7 +112,8 @@
       lines.push(`Event: ${evTitle}`);
     }
 
-    return lines.join('\n');
+    return lines.join('
+');
   }
 
   function buildPublicShareUrl(item, opts = {}) {
@@ -131,7 +133,10 @@
   }
 
   function stripExistingUrls(text) {
-    return String(text || '').replace(/https?:\/\/\S+/gi, '').replace(/\n{3,}/g, '\n\n').trim();
+    return String(text || '').replace(/https?:\/\/\S+/gi, '').replace(/
+{3,}/g, '
+
+').trim();
   }
 
   function buildCaptionWithLink(item, opts = {}) {
@@ -139,40 +144,55 @@
     const url = buildPublicShareUrl(item, opts);
     if (!url) return cleanBase;
     if (cleanBase.includes(url)) return cleanBase;
-    return `${cleanBase}\n\nLihat detail & foto lengkap:\n${url}`;
+    return `${cleanBase}
+
+Lihat detail & foto lengkap:
+${url}`;
   }
 
-  async function loadDrawable(url) {
-    try {
-      const resp = await fetch(url, { mode: 'cors', credentials: 'omit' });
-      if (resp.ok) {
-        const blob = await resp.blob();
-        if (typeof global.createImageBitmap === 'function') {
-          const bmp = await global.createImageBitmap(blob);
-          return {
-            width: bmp.width,
-            height: bmp.height,
-            draw: (ctx, dx, dy, dw, dh) => ctx.drawImage(bmp, dx, dy, dw, dh),
-            cleanup: () => { try { bmp.close(); } catch (_) {} },
-          };
-        }
-        const objUrl = URL.createObjectURL(blob);
-        const img = new Image();
-        img.decoding = 'async';
-        await new Promise((resolve, reject) => {
-          img.onload = resolve;
-          img.onerror = reject;
-          img.src = objUrl;
-        });
-        return {
-          width: img.naturalWidth || img.width,
-          height: img.naturalHeight || img.height,
-          draw: (ctx, dx, dy, dw, dh) => ctx.drawImage(img, dx, dy, dw, dh),
-          cleanup: () => URL.revokeObjectURL(objUrl),
-        };
-      }
-    } catch (_) {}
+  function buildCandidateUrls(url) {
+    const raw = String(url || '').trim();
+    if (!raw) return [];
+    const list = [raw];
+    if (raw.includes('/storage/v1/object/public/')) {
+      list.push(raw.replace('/storage/v1/object/public/', '/storage/v1/object/sign/'));
+    } else if (raw.includes('/storage/v1/object/sign/')) {
+      list.push(raw.split('?')[0].replace('/storage/v1/object/sign/', '/storage/v1/object/public/'));
+    }
+    return [...new Set(list)];
+  }
 
+  async function tryFetchDrawable(url) {
+    const resp = await fetch(url, { mode: 'cors', credentials: 'omit' });
+    if (!resp.ok) throw new Error(`HTTP_${resp.status}`);
+    const blob = await resp.blob();
+    if (!blob || !blob.type.startsWith('image/')) throw new Error('NOT_IMAGE');
+    if (typeof global.createImageBitmap === 'function') {
+      const bmp = await global.createImageBitmap(blob);
+      return {
+        width: bmp.width,
+        height: bmp.height,
+        draw: (ctx, dx, dy, dw, dh) => ctx.drawImage(bmp, dx, dy, dw, dh),
+        cleanup: () => { try { bmp.close(); } catch (_) {} },
+      };
+    }
+    const objUrl = URL.createObjectURL(blob);
+    const img = new Image();
+    img.decoding = 'async';
+    await new Promise((resolve, reject) => {
+      img.onload = resolve;
+      img.onerror = reject;
+      img.src = objUrl;
+    });
+    return {
+      width: img.naturalWidth || img.width,
+      height: img.naturalHeight || img.height,
+      draw: (ctx, dx, dy, dw, dh) => ctx.drawImage(img, dx, dy, dw, dh),
+      cleanup: () => URL.revokeObjectURL(objUrl),
+    };
+  }
+
+  async function tryImgDrawable(url) {
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.decoding = 'async';
@@ -189,12 +209,59 @@
     };
   }
 
+  async function loadDrawable(url) {
+    const candidates = buildCandidateUrls(url);
+    let lastErr = null;
+    for (const u of candidates) {
+      try {
+        return await tryFetchDrawable(u);
+      } catch (err) {
+        lastErr = err;
+        try {
+          return await tryImgDrawable(u);
+        } catch (err2) {
+          lastErr = err2;
+        }
+      }
+    }
+    throw lastErr || new Error('LOAD_FAILED');
+  }
+
   let _logoPromise = null;
   function getLogoDrawable(logoUrl) {
     if (_logoPromise && _logoPromise.url === logoUrl) return _logoPromise.promise;
     const promise = loadDrawable(logoUrl).catch(() => null);
     _logoPromise = { url: logoUrl, promise };
     return promise;
+  }
+
+  async function resolvePhotosForItem(item) {
+    const Media = global.JastipinMedia || {};
+    if (typeof item?.refreshSignedUrls === 'function') {
+      try {
+        const refreshed = await item.refreshSignedUrls();
+        const cleanRefreshed = (Array.isArray(refreshed) ? refreshed : []).filter(Boolean);
+        if (cleanRefreshed.length) return cleanRefreshed;
+      } catch (_) {}
+    }
+
+    const rawList = (
+      Array.isArray(item?.gallery) && item.gallery.length
+        ? item.gallery
+        : (Array.isArray(item?.rawGallery) && item.rawGallery.length
+            ? item.rawGallery
+            : (item?.foto ? [item.foto] : (item?.rawFoto ? [item.rawFoto] : [])))
+    ).filter(Boolean);
+
+    if (!rawList.length) return [];
+    if (typeof Media.hydrateGallery === 'function') {
+      try {
+        const hydrated = await Media.hydrateGallery(rawList, item?.id_produk || '');
+        const clean = (Array.isArray(hydrated) ? hydrated : []).filter(Boolean);
+        if (clean.length) return clean;
+      } catch (_) {}
+    }
+    return rawList;
   }
 
   async function bakeAutoCollageBlob(item, channel = 'wa_feed', opts = {}) {
@@ -207,17 +274,12 @@
     const gap = Number(opts.gap) ?? 10;
     const quality = Number(opts.quality) || preset.quality;
 
-    const rawPhotos = (
-      Array.isArray(item?.gallery) && item.gallery.length
-        ? item.gallery
-        : (item?.foto ? [item.foto] : [])
-    ).filter(Boolean);
-
+    const rawPhotos = await resolvePhotosForItem(item);
     const tierCount = pickTierCount(rawPhotos.length, opts.maxPhotos || preset.maxPhotos);
     if (!tierCount) return null;
 
     const photos = rawPhotos.slice(0, tierCount);
-    const cacheKey = `auto::${channel}::${width}x${height}::${tierCount}::${logoUrl}::${photos.join('|')}`;
+    const cacheKey = `auto_v3::${channel}::${width}x${height}::${tierCount}::${logoUrl}::${photos.join('|')}`;
     if (bakedCache.has(cacheKey)) return await bakedCache.get(cacheKey);
 
     const job = (async () => {
@@ -232,6 +294,11 @@
       await Promise.all(
         Array.from({ length: Math.min(BAKE_CONCURRENCY, photos.length) }, worker)
       );
+
+      const loadedCount = drawables.filter(Boolean).length;
+      if (loadedCount === 0) {
+        throw new Error('ALL_PHOTOS_FAILED_CORS_OR_AUTH');
+      }
 
       const canvas = document.createElement('canvas');
       canvas.width = width;
@@ -286,10 +353,15 @@
     })();
 
     bakedCache.set(cacheKey, job);
-    const res = await job;
-    if (!res) bakedCache.delete(cacheKey);
-    else bakedCache.set(cacheKey, Promise.resolve(res));
-    return res;
+    try {
+      const res = await job;
+      if (!res) bakedCache.delete(cacheKey);
+      else bakedCache.set(cacheKey, Promise.resolve(res));
+      return res;
+    } catch (err) {
+      bakedCache.delete(cacheKey);
+      throw err;
+    }
   }
 
   function canShareFiles(files) {
@@ -316,9 +388,9 @@
     let tierCount = 0;
 
     try {
-      const rawCount = Array.isArray(item?.gallery) && item.gallery.length ? item.gallery.length : (item?.foto ? 1 : 0);
-      tierCount = pickTierCount(rawCount, opts.maxPhotos || preset.maxPhotos);
-      const blob = await bakeAutoCollageBlob(item, channel, opts);
+      const photos = await resolvePhotosForItem(item);
+      tierCount = pickTierCount(photos.length, opts.maxPhotos || preset.maxPhotos);
+      const blob = await bakeAutoCollageBlob({ ...item, gallery: photos }, channel, opts);
       if (blob) {
         files = [new File([blob], `${slug}_${channel}_${tierCount}p.jpg`, { type: 'image/jpeg' })];
       }
@@ -356,6 +428,7 @@
     buildPublicShareUrl,
     buildCaptionWithLink,
     extractVariants,
+    resolvePhotosForItem,
     bakeAutoCollageBlob,
     shareByChannel,
   };

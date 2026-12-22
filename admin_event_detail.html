@@ -356,12 +356,86 @@
     allMasterProduk = data || [];
   }
 
+  function extractStorageRef(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return null;
+    const m = s.match(/\/storage\/v1\/object\/(?:public|sign|authenticated)\/([^/?#]+)\/([^?#]+)/i);
+    if (m) return { bucket: decodeURIComponent(m[1]), path: decodeURIComponent(m[2]) };
+    if (!/^https?:\/\//i.test(s)) {
+      const clean = s.replace(/^\/+/, '');
+      const parts = clean.split('/');
+      if (parts.length >= 2) return { bucket: parts[0], path: parts.slice(1).join('/') };
+    }
+    return null;
+  }
+
+  async function refreshSignedUrlsForItem(item) {
+    const candidates = [
+      ...(Array.isArray(item?.rawGallery) ? item.rawGallery : []),
+      ...(Array.isArray(item?.gallery) ? item.gallery : []),
+      item?.rawFoto,
+      item?.foto,
+    ].filter(Boolean);
+
+    const refs = [];
+    const seen = new Set();
+    for (const c of candidates) {
+      const ref = extractStorageRef(c);
+      if (ref && !seen.has(`${ref.bucket}/${ref.path}`)) {
+        seen.add(`${ref.bucket}/${ref.path}`);
+        refs.push(ref);
+      }
+    }
+
+    const signedMap = new Map();
+    if (window.sb?.storage && refs.length) {
+      const byBucket = new Map();
+      refs.forEach((r) => {
+        if (!byBucket.has(r.bucket)) byBucket.set(r.bucket, []);
+        byBucket.get(r.bucket).push(r.path);
+      });
+      for (const [bucket, paths] of byBucket.entries()) {
+        try {
+          if (typeof window.sb.storage.from(bucket).createSignedUrls === 'function') {
+            const { data, error } = await window.sb.storage.from(bucket).createSignedUrls(paths, 600);
+            if (!error && Array.isArray(data)) {
+              data.forEach((row) => {
+                if (row?.signedUrl && row?.path) signedMap.set(`${bucket}/${row.path}`, row.signedUrl);
+              });
+            }
+          }
+        } catch (_) {}
+        for (const p of paths) {
+          if (signedMap.has(`${bucket}/${p}`)) continue;
+          try {
+            const { data, error } = await window.sb.storage.from(bucket).createSignedUrl(p, 600);
+            if (!error && data?.signedUrl) signedMap.set(`${bucket}/${p}`, data.signedUrl);
+          } catch (_) {}
+        }
+      }
+    }
+
+    const resolved = [];
+    const resolvedSeen = new Set();
+    for (const c of candidates) {
+      const ref = extractStorageRef(c);
+      const url = (ref && signedMap.get(`${ref.bucket}/${ref.path}`)) || c;
+      if (!resolvedSeen.has(url)) {
+        resolvedSeen.add(url);
+        resolved.push(url);
+      }
+    }
+    return resolved;
+  }
+
   async function hydrateSignedPhotos(rows) {
     if (!Array.isArray(rows) || !rows.length) return rows;
     return await Promise.all(rows.map(async (it) => {
       const rawList = Array.isArray(it.rawGallery) && it.rawGallery.length ? it.rawGallery : (it.rawFoto ? [it.rawFoto] : []);
       if (!rawList.length) return { ...it, foto: '', gallery: [] };
-      const valid = Media.hydrateGallery ? await Media.hydrateGallery(rawList, it.id_produk || '') : rawList;
+      let valid = Media.hydrateGallery ? await Media.hydrateGallery(rawList, it.id_produk || '') : rawList;
+      valid = (Array.isArray(valid) ? valid : []).filter(Boolean);
+      if (!valid.length) valid = await refreshSignedUrlsForItem({ ...it, rawGallery: rawList });
       return { ...it, gallery: valid, foto: valid[0] || '' };
     }));
   }
@@ -492,19 +566,26 @@
   }
 
   function stripUrls(text) {
-    return String(text || '').replace(/https?:\/\/\S+/gi, '').replace(/\n{3,}/g, '\n\n').trim();
+    return String(text || '').replace(/https?:\/\/\S+/gi, '').replace(/
+{3,}/g, '
+
+').trim();
   }
 
   function buildSingleLinkCaption(it) {
     const evTitle = document.getElementById('evTitle')?.textContent?.trim() || '';
     const rawCap = window.JastipinShare && typeof window.JastipinShare.buildCaption === 'function'
       ? window.JastipinShare.buildCaption(it, { eventTitle: evTitle, fmtRp })
-      : `*${it.nama_produk || it.id_produk}*\nHarga: ${fmtRp(it.harga_jual)}`;
+      : `*${it.nama_produk || it.id_produk}*
+Harga: ${fmtRp(it.harga_jual)}`;
     const clean = stripUrls(rawCap);
     const url = buildPublicProductUrl(it);
     if (!url) return clean;
     if (clean.includes(url)) return clean;
-    return `${clean}\n\nLihat detail & foto lengkap:\n${url}`;
+    return `${clean}
+
+Lihat detail & foto lengkap:
+${url}`;
   }
 
   function pickAutoTierCount(totalPhotos, maxPhotos = 8) {
@@ -543,9 +624,17 @@
     statusEl.textContent = `Menyusun ${preset.label} otomatis...`;
 
     try {
+      const freshGallery = await refreshSignedUrlsForItem(it);
+      const itemForShare = {
+        ...it,
+        gallery: freshGallery.length ? freshGallery : (it.gallery || []),
+        foto: freshGallery[0] || it.foto || '',
+        refreshSignedUrls: () => refreshSignedUrlsForItem(it),
+      };
+
       let res = null;
       if (window.JastipinShare && typeof window.JastipinShare.shareByChannel === 'function') {
-        res = await window.JastipinShare.shareByChannel(it, channel, {
+        res = await window.JastipinShare.shareByChannel(itemForShare, channel, {
           eventId,
           eventTitle: evTitle,
           logoUrl,
@@ -556,7 +645,7 @@
           maxPhotos: preset.maxPhotos,
         });
       } else {
-        const photos = (Array.isArray(it.gallery) && it.gallery.length ? it.gallery : (it.foto ? [it.foto] : [])).filter(Boolean);
+        const photos = (Array.isArray(itemForShare.gallery) && itemForShare.gallery.length ? itemForShare.gallery : (itemForShare.foto ? [itemForShare.foto] : [])).filter(Boolean);
         const tierCount = pickAutoTierCount(photos.length, preset.maxPhotos);
         const blob = window.JastipinShare && typeof window.JastipinShare.bakeCollageBlob === 'function'
           ? await window.JastipinShare.bakeCollageBlob(photos.slice(0, tierCount), {
@@ -579,10 +668,16 @@
         }
       }
 
+      if (res?.bakeError) {
+        console.warn('[Share] bakeError:', res.bakeError, { foto: it.foto, gallery: itemForShare.gallery });
+      }
+
       if (res?.mode === 'native') {
         statusEl.textContent = `Siap dibagikan ke ${preset.label} (${res.filesCount} kolase ${res.tierCount} foto + 1 link publik).`;
       } else if (res?.mode === 'native_link_only') {
-        statusEl.textContent = `Link publik dibagikan ke ${preset.label} (caption tersalin).`;
+        statusEl.textContent = res?.bakeError
+          ? `Foto gagal di-bake (${res.bakeError}). Link publik dibagikan ke ${preset.label} & caption tersalin.`
+          : `Link publik dibagikan ke ${preset.label} (caption tersalin).`;
       } else if (res?.mode === 'aborted') {
         statusEl.textContent = 'Berbagi dibatalkan.';
       } else {
