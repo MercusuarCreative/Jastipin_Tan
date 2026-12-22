@@ -10,23 +10,6 @@
 <title>Detail Event - Jastipin_Tan</title>
 <style>
   html, body { width: 100%; min-height: 100%; margin: 0; padding: 0; }
-  .admin-shell { width: 100%; margin: 18px 0 0; padding: 0 16px 48px; display: block; box-sizing: border-box; }
-  @media (min-width: 1024px) {
-    .admin-shell { display: grid; grid-template-columns: 255px minmax(0, 1fr); gap: 22px; align-items: start; padding: 0 28px 56px; }
-  }
-  .admin-sidebar { display: none; }
-  @media (min-width: 1024px) {
-    .admin-sidebar { display: flex; flex-direction: column; gap: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 16px 12px; box-shadow: 0 10px 30px rgba(74, 50, 43, 0.06); position: sticky; top: 92px; }
-  }
-  .side-group { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; padding: 10px 12px 4px; }
-  .side-btn { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; border: none; background: none; color: var(--muted); text-align: left; cursor: pointer; font-size: 0.88rem; font-weight: 600; text-decoration: none; }
-  .side-btn-left { display: flex; align-items: center; gap: 10px; }
-  .side-btn.active, .side-btn:hover { background: var(--text); color: var(--bg); }
-  .admin-main { width: 100%; min-width: 0; }
-  .admin-mobile-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
-  @media (min-width: 1024px) { .admin-mobile-grid { display: none; } }
-  .admin-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 7px 4px; border-radius: 11px; background: var(--surface); border: 1px solid var(--border); font-size: 0.66rem; font-weight: 700; color: var(--muted); text-align: center; line-height: 1.15; text-decoration: none; }
-  .admin-tile.active, .admin-tile:hover { background: var(--text); color: var(--bg); border-color: var(--text); }
 
   .top-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
   .btn-ghost { display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.85rem; font-weight: 700; text-decoration: none; cursor: pointer; }
@@ -71,50 +54,22 @@
   .picker-item.selected { border-color: var(--text); background: color-mix(in srgb, var(--bg) 75%, var(--brand) 25%); }
   .modal-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
   .status-pill { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; background: #dcfce7; color: #166534; }
-  .hidden { display: none !important; }
+  .status-pill.inactive { background: #fee2e2; color: #991b1b; }
 </style>
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/rbac.js"></script>
 <script src="/statusbar.js"></script>
+<script src="/admin_layout.js"></script>
 </head>
 <body>
 <script>renderStatusBar({ mode: 'admin', activeTab: 'admin' });</script>
 
 <div class="admin-shell">
-  <aside class="admin-sidebar">
-    <div style="display:flex;align-items:center;gap:10px;padding:6px 8px 12px;border-bottom:1px solid var(--border)">
-      <span class="avatar-circle" id="admAvatar">JT</span>
-      <div style="font-weight:800;font-size:0.92rem" data-store-name>Jastipin_Tan</div>
-    </div>
-    <div class="side-group">Kelola Admin</div>
-    <a href="/admin_dashboard.html" class="side-btn"><span class="side-btn-left"><i data-lucide="layout-dashboard" size="16"></i>Dashboard</span></a>
-    <a href="/admin_event.html" class="side-btn active"><span class="side-btn-left"><i data-lucide="calendar" size="16"></i>Event</span></a>
-    <a href="/admin_produk.html" class="side-btn"><span class="side-btn-left"><i data-lucide="boxes" size="16"></i>Produk</span></a>
-    <a href="/admin_katalog.html" class="side-btn"><span class="side-btn-left"><i data-lucide="package" size="16"></i>Katalog</span></a>
-    <a href="/admin_keuangan.html" class="side-btn"><span class="side-btn-left"><i data-lucide="receipt" size="16"></i>Keuangan</span></a>
-    <a href="/admin_anggota.html" class="side-btn"><span class="side-btn-left"><i data-lucide="users" size="16"></i>Anggota</span></a>
-    <a href="/admin_role.html" class="side-btn" data-rbac="owner"><span class="side-btn-left"><i data-lucide="key-round" size="16"></i>Role</span></a>
-    <a href="/admin_profil_toko.html" class="side-btn"><span class="side-btn-left"><i data-lucide="store" size="16"></i>Profil Toko</span></a>
-    <a href="/admin_pengaturan.html" class="side-btn"><span class="side-btn-left"><i data-lucide="settings" size="16"></i>Pengaturan</span></a>
-    <button type="button" class="side-btn" onclick="logoutMember()" style="color:var(--danger);margin-top:8px">
-      <span class="side-btn-left"><i data-lucide="log-out" size="16"></i>Keluar</span>
-    </button>
-  </aside>
+  <div id="adminSidebarMount"></div>
 
   <main class="admin-main">
-    <div class="admin-mobile-grid">
-      <a href="/admin_dashboard.html" class="admin-tile"><i data-lucide="layout-dashboard" size="15"></i><span>Dashboard</span></a>
-      <a href="/admin_event.html" class="admin-tile active"><i data-lucide="calendar" size="15"></i><span>Event</span></a>
-      <a href="/admin_produk.html" class="admin-tile"><i data-lucide="boxes" size="15"></i><span>Produk</span></a>
-      <a href="/admin_katalog.html" class="admin-tile"><i data-lucide="package" size="15"></i><span>Katalog</span></a>
-      <a href="/admin_keuangan.html" class="admin-tile"><i data-lucide="receipt" size="15"></i><span>Keuangan</span></a>
-      <a href="/admin_anggota.html" class="admin-tile"><i data-lucide="users" size="15"></i><span>Anggota</span></a>
-      <a href="/admin_role.html" class="admin-tile" data-rbac="owner"><i data-lucide="key-round" size="15"></i><span>Role</span></a>
-      <a href="/admin_profil_toko.html" class="admin-tile"><i data-lucide="store" size="15"></i><span>Profil Toko</span></a>
-      <a href="/admin_pengaturan.html" class="admin-tile"><i data-lucide="settings" size="15"></i><span>Pengaturan</span></a>
-      <a href="/" class="admin-tile"><i data-lucide="home" size="15"></i><span>Beranda</span></a>
-    </div>
+    <div id="adminMobileMount"></div>
 
     <div class="top-bar">
       <a href="/admin_event.html" class="btn-ghost"><i data-lucide="arrow-left" size="15"></i>Kembali ke Kelola Event</a>
@@ -162,7 +117,7 @@
         <h2 style="font-size:1.15rem;font-weight:800;margin:0">Pilih Produk dari Master</h2>
         <div style="font-size:0.8rem;color:var(--muted);margin-top:2px">Simpan harga jual event ke <code>produk_harga</code></div>
       </div>
-      <button type="button" class="icon-btn" onclick="closeAddProductModal()"><i data-lucide="x" size="16"></i></button>
+      <button type="button" class="icon-btn" onclick="closeAddProductModal()" aria-label="Tutup"><i data-lucide="x" size="16"></i></button>
     </div>
 
     <div class="field">
@@ -195,6 +150,14 @@
   let allMasterProduk = [];
   let eventItems = [];
 
+  const addProductModal = document.getElementById('addProductModal');
+  const fAddEventProduct = document.getElementById('fAddEventProduct');
+  const selectedProdukId = document.getElementById('selectedProdukId');
+  const qProduk = document.getElementById('qProduk');
+  const pickerList = document.getElementById('pickerList');
+  const itemsGrid = document.getElementById('itemsGrid');
+  const itemCountBadge = document.getElementById('itemCountBadge');
+
   function esc(v) {
     return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   }
@@ -208,34 +171,44 @@
     return Number.isNaN(dt.getTime()) ? String(d) : dt.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
   }
 
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeAddProductModal();
+  });
+
   (async function () {
     if (window.lucide) window.lucide.createIcons();
-    await loadStoreProfile();
-    const member = getMemberSession();
+    if (typeof loadStoreProfile === 'function') await loadStoreProfile();
+    const member = typeof getMemberSession === 'function' ? getMemberSession() : null;
     if (!member || !window.RBAC || !window.RBAC.isAdminRole(member.role)) {
       location.href = '/';
       return;
     }
+    if (typeof renderAdminSidebar === 'function') renderAdminSidebar({ activeKey: 'event' });
     if (window.RBAC.applyRbacVisibility) window.RBAC.applyRbacVisibility(member.role);
-    document.getElementById('admAvatar').textContent = getInitials(member);
+    const admAvatar = document.getElementById('admAvatar');
+    if (admAvatar && typeof getInitials === 'function') admAvatar.textContent = getInitials(member);
     if (eventId) document.getElementById('linkKatalog').href = `/admin_katalog.html?event=${encodeURIComponent(eventId)}`;
     await Promise.all([loadEventInfo(), loadMasterProduk()]);
     await loadEventProducts();
   })();
 
   async function loadEventInfo() {
+    const titleEl = document.getElementById('evTitle');
+    const statusEl = document.getElementById('evStatus');
     if (!eventId) {
-      document.getElementById('evTitle').textContent = 'Event tidak ditemukan';
+      titleEl.textContent = 'Event tidak ditemukan';
       return;
     }
     const { data, error } = await window.sb.from('event').select('*').eq('id_event', eventId).maybeSingle();
     if (error || !data) {
-      document.getElementById('evTitle').textContent = eventId;
+      titleEl.textContent = eventId;
       return;
     }
-    document.getElementById('evTitle').textContent = data.nama_event || eventId;
-    document.getElementById('evSub').textContent = `${data.id_event} • ${data.deskripsi || ''}`;
-    document.getElementById('evStatus').textContent = data.status || 'Aktif';
+    titleEl.textContent = data.nama_event || eventId;
+    document.getElementById('evSub').textContent = `${data.id_event}${data.deskripsi ? ' • ' + data.deskripsi : ''}`;
+    const st = data.status || 'Aktif';
+    statusEl.textContent = st;
+    statusEl.classList.toggle('inactive', /non\s*aktif|nonaktif|tutup/i.test(String(st)));
     document.getElementById('evLokasi').textContent = data.lokasi || [data.kota, data.negara].filter(Boolean).join(' / ') || '-';
     document.getElementById('evPeriode').textContent = `${fmtDate(data.tanggal_mulai)} s/d ${fmtDate(data.tanggal_selesai)}`;
     document.getElementById('evClosePo').textContent = data.close_po ? new Date(data.close_po).toLocaleString('id-ID') : '-';
@@ -248,10 +221,8 @@
   }
 
   async function loadEventProducts() {
-    const grid = document.getElementById('itemsGrid');
-    const badge = document.getElementById('itemCountBadge');
     if (!eventId) {
-      grid.innerHTML = '<div style="color:var(--muted)">Parameter event kosong.</div>';
+      itemsGrid.innerHTML = '<div style="color:var(--muted)">Parameter event kosong.</div>';
       return;
     }
     const masterMap = new Map(allMasterProduk.map((p) => [String(p.id_produk), p]));
@@ -275,7 +246,7 @@
     } else {
       const epRes = await window.sb.from('event_produk').select('*').eq('id_event', eventId);
       if (epRes.error) {
-        grid.innerHTML = `<div style="color:var(--danger)">Gagal memuat barang: ${esc(epRes.error.message)}</div>`;
+        itemsGrid.innerHTML = `<div style="color:var(--danger)">Gagal memuat barang: ${esc(epRes.error.message)}</div>`;
         return;
       }
       rows = (epRes.data || []).map((r) => {
@@ -294,13 +265,13 @@
     }
 
     eventItems = rows;
-    badge.textContent = `${rows.length} item`;
+    itemCountBadge.textContent = `${rows.length} item`;
     if (!rows.length) {
-      grid.innerHTML = '<div style="color:var(--muted)">Belum ada barang di event ini. Klik <strong>Tambah Barang</strong> untuk memilih dari tabel produk.</div>';
+      itemsGrid.innerHTML = '<div style="color:var(--muted)">Belum ada barang di event ini. Klik <strong>Tambah Barang</strong> untuk memilih dari tabel produk.</div>';
       return;
     }
 
-    grid.innerHTML = rows.map((it) => {
+    itemsGrid.innerHTML = rows.map((it) => {
       const thumb = it.foto
         ? `<img src="${esc(it.foto)}" alt="${esc(it.nama_produk)}" class="prod-thumb">`
         : `<div class="prod-thumb-ph">Tanpa Foto</div>`;
@@ -324,26 +295,29 @@
   }
 
   function openAddProductModal() {
-    document.getElementById('qProduk').value = '';
-    document.getElementById('fAddEventProduct').reset();
+    qProduk.value = '';
+    fAddEventProduct.reset();
+    selectedProdukId.value = '';
     renderPickerList();
-    document.getElementById('addProductModal').classList.remove('hidden');
+    addProductModal.classList.remove('hidden');
     if (window.lucide) window.lucide.createIcons();
   }
   function closeAddProductModal() {
-    document.getElementById('addProductModal').classList.add('hidden');
+    addProductModal.classList.add('hidden');
   }
   function renderPickerList() {
-    const q = (document.getElementById('qProduk').value || '').toLowerCase().trim();
-    const list = document.getElementById('pickerList');
+    const q = (qProduk.value || '').toLowerCase().trim();
     const filtered = allMasterProduk.filter((p) => !q || [p.id_produk, p.nama_produk, p.brand, p.kategori].some((x) => String(x || '').toLowerCase().includes(q)));
     if (!filtered.length) {
-      list.innerHTML = '<div style="color:var(--muted);font-size:0.84rem">Tidak ada produk di tabel <code>produk</code>.</div>';
+      pickerList.innerHTML = '<div style="color:var(--muted);font-size:0.84rem">Tidak ada produk di tabel <code>produk</code>.</div>';
+      selectedProdukId.value = '';
       return;
     }
-    const currentId = document.getElementById('selectedProdukId').value || filtered[0].id_produk;
-    document.getElementById('selectedProdukId').value = currentId;
-    list.innerHTML = filtered.map((p) => {
+    const currentId = selectedProdukId.value && filtered.some((p) => String(p.id_produk) === String(selectedProdukId.value))
+      ? selectedProdukId.value
+      : filtered[0].id_produk;
+    selectedProdukId.value = currentId;
+    pickerList.innerHTML = filtered.map((p) => {
       const sel = String(p.id_produk) === String(currentId) ? 'selected' : '';
       return `
         <button type="button" class="picker-item ${sel}" onclick="selectPickerProduk('${esc(p.id_produk)}')">
@@ -357,13 +331,13 @@
     }).join('');
   }
   function selectPickerProduk(id) {
-    document.getElementById('selectedProdukId').value = id;
+    selectedProdukId.value = id;
     renderPickerList();
   }
 
   async function saveToEvent(e) {
     e.preventDefault();
-    const prodId = document.getElementById('selectedProdukId').value;
+    const prodId = selectedProdukId.value;
     if (!eventId || !prodId) return alert('Pilih produk terlebih dahulu.');
     const p = allMasterProduk.find((x) => String(x.id_produk) === String(prodId));
     const hargaJual = Number(document.getElementById('fHargaJual').value || 0);
@@ -400,8 +374,11 @@
 
   async function removeFromEvent(prodId) {
     if (!confirm('Keluarkan produk ini dari event?')) return;
-    await window.sb.from('produk_harga').delete().eq('id_event', eventId).eq('id_produk', prodId);
-    await window.sb.from('event_produk').delete().eq('id_event', eventId).eq('id_produk', prodId);
+    const [phRes, epRes] = await Promise.all([
+      window.sb.from('produk_harga').delete().eq('id_event', eventId).eq('id_produk', prodId),
+      window.sb.from('event_produk').delete().eq('id_event', eventId).eq('id_produk', prodId)
+    ]);
+    if (phRes.error && epRes.error) return alert('Gagal menghapus: ' + (phRes.error.message || epRes.error.message));
     await loadEventProducts();
   }
 </script>

@@ -382,42 +382,15 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/rbac.js"></script>
 <script src="/statusbar.js"></script>
+<script src="/admin_layout.js"></script>
 </head>
 <body>
 <script>renderStatusBar({ mode: 'admin', activeTab: 'admin' });</script>
 
 <div class="admin-shell">
-  <aside class="admin-sidebar">
-    <div style="display:flex;align-items:center;gap:10px;padding:6px 8px 12px;border-bottom:1px solid var(--border)">
-      <span class="avatar-circle" id="admAvatar">JT</span>
-      <div style="font-weight:800;font-size:0.92rem" data-store-name>Jastipin_Tan</div>
-    </div>
-    <div class="side-group">Kelola Admin</div>
-    <a href="/admin_dashboard.html" class="side-btn"><span class="side-btn-left"><i data-lucide="layout-dashboard" size="16"></i>Dashboard</span></a>
-    <a href="/admin_event.html" class="side-btn"><span class="side-btn-left"><i data-lucide="calendar" size="16"></i>Event</span></a>
-    <a href="/admin_katalog.html" class="side-btn"><span class="side-btn-left"><i data-lucide="package" size="16"></i>Katalog</span></a>
-    <a href="/admin_keuangan.html" class="side-btn"><span class="side-btn-left"><i data-lucide="receipt" size="16"></i>Keuangan</span></a>
-    <a href="/admin_anggota.html" class="side-btn"><span class="side-btn-left"><i data-lucide="users" size="16"></i>Anggota</span></a>
-    <a href="/admin_role.html" class="side-btn" data-rbac="owner"><span class="side-btn-left"><i data-lucide="key-round" size="16"></i>Role</span></a>
-    <a href="/admin_profil_toko.html" class="side-btn active"><span class="side-btn-left"><i data-lucide="store" size="16"></i>Profil Toko</span></a>
-    <a href="/admin_pengaturan.html" class="side-btn"><span class="side-btn-left"><i data-lucide="settings" size="16"></i>Pengaturan</span></a>
-    <button type="button" class="side-btn" onclick="logoutMember()" style="color:var(--danger);margin-top:8px">
-      <span class="side-btn-left"><i data-lucide="log-out" size="16"></i>Keluar</span>
-    </button>
-  </aside>
-
+  <div id="adminSidebarMount"></div>
   <main class="admin-main">
-    <div class="admin-mobile-grid">
-      <a href="/admin_dashboard.html" class="admin-tile"><i data-lucide="layout-dashboard" size="15"></i><span>Dashboard</span></a>
-      <a href="/admin_event.html" class="admin-tile"><i data-lucide="calendar" size="15"></i><span>Event</span></a>
-      <a href="/admin_katalog.html" class="admin-tile"><i data-lucide="package" size="15"></i><span>Katalog</span></a>
-      <a href="/admin_keuangan.html" class="admin-tile"><i data-lucide="receipt" size="15"></i><span>Keuangan</span></a>
-      <a href="/admin_anggota.html" class="admin-tile"><i data-lucide="users" size="15"></i><span>Anggota</span></a>
-      <a href="/admin_role.html" class="admin-tile" data-rbac="owner"><i data-lucide="key-round" size="15"></i><span>Role</span></a>
-      <a href="/admin_profil_toko.html" class="admin-tile active"><i data-lucide="store" size="15"></i><span>Profil Toko</span></a>
-      <a href="/admin_pengaturan.html" class="admin-tile"><i data-lucide="settings" size="15"></i><span>Pengaturan</span></a>
-      <a href="/" class="admin-tile"><i data-lucide="home" size="15"></i><span>Beranda</span></a>
-    </div>
+    <div id="adminMobileMount"></div>
 
     <div class="admin-head">
       <div>
@@ -725,7 +698,7 @@
       window.RBAC.applyRbacVisibility(member.role);
     }
 
-    document.getElementById('admAvatar').textContent = getInitials(member);
+    if (typeof renderAdminSidebar === 'function') renderAdminSidebar({ activeKey: 'profil_toko' });
     if (window.initAdminPage) {
       await window.initAdminPage();
     }
@@ -808,8 +781,7 @@
     const surface = normalizeHex(document.getElementById('pPermukaan').value, '#FDF5F3');
     const ketBersih = stripPaletteTag(document.getElementById('pKeterangan').value);
     const paletteTag = `[PALETTE:${primary},${accent},${surface}]`;
-    const keteranganGabung = ketBersih ? `${ketBersih}
-${paletteTag}` : paletteTag;
+    const keteranganGabung = ketBersih ? `${ketBersih}\n${paletteTag}` : paletteTag;
 
     const idToko = (document.getElementById('pIdToko').value || currentToko?.id_toko || 'TOKO-01').trim();
     const nowIso = new Date().toISOString();

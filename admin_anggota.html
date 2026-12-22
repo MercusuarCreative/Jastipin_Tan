@@ -81,87 +81,6 @@
     color: #854d0e;
   }
 
-  .admin-shell {
-    width: 100%;
-    max-width: none;
-    margin: 18px 0 0;
-    padding: 0 16px 48px;
-    display: block;
-    box-sizing: border-box;
-  }
-
-  @media (min-width: 1024px) {
-    .admin-shell {
-      display: grid;
-      grid-template-columns: 255px minmax(0, 1fr);
-      gap: 22px;
-      align-items: start;
-      padding: 0 28px 56px;
-    }
-  }
-
-  .admin-sidebar {
-    display: none;
-  }
-
-  @media (min-width: 1024px) {
-    .admin-sidebar {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 16px 12px;
-      box-shadow: 0 10px 30px rgba(74, 50, 43, 0.06);
-      position: sticky;
-      top: 92px;
-    }
-  }
-
-  .side-group {
-    font-size: 0.68rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    color: var(--muted);
-    text-transform: uppercase;
-    padding: 10px 12px 4px;
-  }
-
-  .side-btn {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 10px 12px;
-    border-radius: 12px;
-    border: none;
-    background: none;
-    color: var(--muted);
-    text-align: left;
-    cursor: pointer;
-    font-size: 0.88rem;
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  .side-btn-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .side-btn.active,
-  .side-btn:hover {
-    background: var(--text);
-    color: var(--bg);
-  }
-
-  .admin-main {
-    width: 100%;
-    min-width: 0;
-  }
-
   .admin-head {
     display: flex;
     flex-wrap: wrap;
@@ -169,44 +88,6 @@
     justify-content: space-between;
     gap: 12px;
     margin-bottom: 16px;
-  }
-
-  .admin-mobile-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-    margin-bottom: 12px;
-  }
-
-  @media (min-width: 1024px) {
-    .admin-mobile-grid {
-      display: none;
-    }
-  }
-
-  .admin-tile {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    padding: 7px 4px;
-    border-radius: 11px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    font-size: 0.66rem;
-    font-weight: 700;
-    color: var(--muted);
-    text-align: center;
-    line-height: 1.15;
-    text-decoration: none;
-  }
-
-  .admin-tile.active,
-  .admin-tile:hover {
-    background: var(--text);
-    color: var(--bg);
-    border-color: var(--text);
   }
 
   .toolbar {
@@ -533,42 +414,16 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/rbac.js"></script>
 <script src="/statusbar.js"></script>
+<script src="/admin_layout.js"></script>
 </head>
 <body>
 <script>renderStatusBar({ mode: 'admin', activeTab: 'admin' });</script>
 
 <div class="admin-shell">
-  <aside class="admin-sidebar">
-    <div style="display:flex;align-items:center;gap:10px;padding:6px 8px 12px;border-bottom:1px solid var(--border)">
-      <span class="avatar-circle" id="admAvatar">JT</span>
-      <div style="font-weight:800;font-size:0.92rem" data-store-name>Jastipin_Tan</div>
-    </div>
-    <div class="side-group">Kelola Admin</div>
-    <a href="/admin_dashboard.html" class="side-btn"><span class="side-btn-left"><i data-lucide="layout-dashboard" size="16"></i>Dashboard</span></a>
-    <a href="/admin_event.html" class="side-btn"><span class="side-btn-left"><i data-lucide="calendar" size="16"></i>Event</span></a>
-    <a href="/admin_katalog.html" class="side-btn"><span class="side-btn-left"><i data-lucide="package" size="16"></i>Katalog</span></a>
-    <a href="/admin_keuangan.html" class="side-btn"><span class="side-btn-left"><i data-lucide="receipt" size="16"></i>Keuangan</span></a>
-    <a href="/admin_anggota.html" class="side-btn active"><span class="side-btn-left"><i data-lucide="users" size="16"></i>Anggota</span></a>
-    <a href="/admin_role.html" class="side-btn" data-rbac="owner"><span class="side-btn-left"><i data-lucide="key-round" size="16"></i>Role</span></a>
-    <a href="/admin_profil_toko.html" class="side-btn"><span class="side-btn-left"><i data-lucide="store" size="16"></i>Profil Toko</span></a>
-    <a href="/admin_pengaturan.html" class="side-btn"><span class="side-btn-left"><i data-lucide="settings" size="16"></i>Pengaturan</span></a>
-    <button type="button" class="side-btn" onclick="logoutMember()" style="color:var(--danger);margin-top:8px">
-      <span class="side-btn-left"><i data-lucide="log-out" size="16"></i>Keluar</span>
-    </button>
-  </aside>
+  <div id="adminSidebarMount"></div>
 
   <main class="admin-main">
-    <div class="admin-mobile-grid">
-      <a href="/admin_dashboard.html" class="admin-tile"><i data-lucide="layout-dashboard" size="15"></i><span>Dashboard</span></a>
-      <a href="/admin_event.html" class="admin-tile"><i data-lucide="calendar" size="15"></i><span>Event</span></a>
-      <a href="/admin_katalog.html" class="admin-tile"><i data-lucide="package" size="15"></i><span>Katalog</span></a>
-      <a href="/admin_keuangan.html" class="admin-tile"><i data-lucide="receipt" size="15"></i><span>Keuangan</span></a>
-      <a href="/admin_anggota.html" class="admin-tile active"><i data-lucide="users" size="15"></i><span>Anggota</span></a>
-      <a href="/admin_role.html" class="admin-tile" data-rbac="owner"><i data-lucide="key-round" size="15"></i><span>Role</span></a>
-      <a href="/admin_profil_toko.html" class="admin-tile"><i data-lucide="store" size="15"></i><span>Profil Toko</span></a>
-      <a href="/admin_pengaturan.html" class="admin-tile"><i data-lucide="settings" size="15"></i><span>Pengaturan</span></a>
-      <a href="/" class="admin-tile"><i data-lucide="home" size="15"></i><span>Beranda</span></a>
-    </div>
+    <div id="adminMobileMount"></div>
 
     <div class="admin-head">
       <h1 style="font-size:1.35rem;font-weight:800;margin:0">Anggota</h1>
@@ -691,6 +546,38 @@
   let selectedRole = 'semua';
   let currentDetailId = null;
 
+  const anggotaModal = document.getElementById('anggotaModal');
+  const detailModal = document.getElementById('detailModal');
+  const anggotaModalTitle = document.getElementById('anggotaModalTitle');
+  const fAnggota = document.getElementById('fAnggota');
+  const editMode = document.getElementById('editMode');
+  const fId = document.getElementById('fId');
+  const fStatus = document.getElementById('fStatus');
+  const fNama = document.getElementById('fNama');
+  const fUser = document.getElementById('fUser');
+  const fHp = document.getElementById('fHp');
+  const fEmail = document.getElementById('fEmail');
+  const fRole = document.getElementById('fRole');
+  const fJoin = document.getElementById('fJoin');
+  const fJk = document.getElementById('fJk');
+  const fLahir = document.getElementById('fLahir');
+  const fAlamat = document.getElementById('fAlamat');
+  const fKoordinat = document.getElementById('fKoordinat');
+  const fPass = document.getElementById('fPass');
+  const detailBody = document.getElementById('detailBody');
+  const qSearch = document.getElementById('qSearch');
+  const statusLabel = document.getElementById('statusLabel');
+  const statusMenu = document.getElementById('statusMenu');
+  const statusFilterSearch = document.getElementById('statusFilterSearch');
+  const clrStatusFilter = document.getElementById('clrStatusFilter');
+  const statusOptions = document.getElementById('statusOptions');
+  const roleLabel = document.getElementById('roleLabel');
+  const roleMenu = document.getElementById('roleMenu');
+  const roleFilterSearch = document.getElementById('roleFilterSearch');
+  const clrRoleFilter = document.getElementById('clrRoleFilter');
+  const roleOptions = document.getElementById('roleOptions');
+  const memberCards = document.getElementById('memberCards');
+
   function escapeHtml(value) {
     return String(value ?? '')
       .replace(/&/g, '&amp;')
@@ -736,10 +623,7 @@
   function birthToDDMMYY(dateStr) {
     const m = String(dateStr || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
     if (!m) return '';
-    const yyyy = m[1];
-    const mm = m[2];
-    const dd = m[3];
-    return `${dd}${mm}${yyyy.slice(-2)}`;
+    return `${m[3]}${m[2]}${m[1].slice(-2)}`;
   }
 
   function syncDefaultPasswordFromBirth() {
@@ -754,20 +638,28 @@
     if (window.lucide && typeof window.lucide.createIcons === 'function') {
       window.lucide.createIcons();
     }
-    await loadStoreProfile();
+    if (typeof loadStoreProfile === 'function') {
+      await loadStoreProfile();
+    }
 
-    const member = getMemberSession();
+    const member = typeof getMemberSession === 'function' ? getMemberSession() : null;
     if (!member || !window.RBAC || !window.RBAC.isAdminRole(member.role)) {
       location.href = '/';
       return;
     }
 
     me = member;
+    if (typeof renderAdminSidebar === 'function') {
+      renderAdminSidebar({ activeKey: 'anggota' });
+    }
     if (window.RBAC.applyRbacVisibility) {
       window.RBAC.applyRbacVisibility(member.role);
     }
 
-    document.getElementById('admAvatar').textContent = getInitials(member);
+    const admAvatar = document.getElementById('admAvatar');
+    if (admAvatar && typeof getInitials === 'function') {
+      admAvatar.textContent = getInitials(member);
+    }
     fPass.addEventListener('input', () => {
       fPass.dataset.manualEdited = fPass.value.trim() ? '1' : '';
     });
@@ -777,6 +669,14 @@
 
     document.addEventListener('click', (e) => {
       if (!e.target.closest('.dd')) {
+        document.querySelectorAll('.dd-menu').forEach((m) => m.classList.add('hidden'));
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeAnggotaModal();
+        closeDetailModal();
         document.querySelectorAll('.dd-menu').forEach((m) => m.classList.add('hidden'));
       }
     });
@@ -831,8 +731,7 @@
     const { data } = await window.sb.from('role').select('*').order('id_role');
     rolesList = data || [];
     rolesMap = {};
-    const sel = document.getElementById('fRole');
-    sel.innerHTML = '';
+    fRole.innerHTML = '';
 
     const entries = rolesList.length
       ? rolesList.map((r) => [String(r.id_role), String(r.nama_role || r.id_role).replace(/_/g, ' ').toUpperCase()])
@@ -849,7 +748,7 @@
       const opt = document.createElement('option');
       opt.value = id;
       opt.textContent = label;
-      sel.appendChild(opt);
+      fRole.appendChild(opt);
     });
 
     renderStatusOptions();
@@ -865,7 +764,11 @@
   }
 
   async function loadAnggota() {
-    const { data } = await window.sb.from('anggota').select('*').order('created_at', { ascending: false });
+    const { data, error } = await window.sb.from('anggota').select('*').order('created_at', { ascending: false });
+    if (error) {
+      memberCards.innerHTML = `<div class="card" style="color:var(--danger)">Gagal memuat anggota: ${escapeHtml(error.message)}</div>`;
+      return;
+    }
     allAnggota = (data || []).slice().sort((a, b) => {
       const pa = rolePriority(a.role);
       const pb = rolePriority(b.role);
@@ -1048,7 +951,8 @@
     await loadAnggota();
     fId.value = toUpperSafe(nextAnggotaId(allAnggota));
     fStatus.value = 'aktif';
-    fJoin.value = new Date().toISOString().slice(0, 10);
+    const nowLocal = new Date();
+    fJoin.value = `${nowLocal.getFullYear()}-${String(nowLocal.getMonth() + 1).padStart(2, '0')}-${String(nowLocal.getDate()).padStart(2, '0')}`;
     fPass.value = birthToDDMMYY(fLahir.value) || '123456';
     fPass.required = false;
     bindTitleCaseInputs();
@@ -1076,7 +980,6 @@
     fAlamat.value = a.alamat ? toTitleCase(a.alamat) : '';
     fKoordinat.value = a.koordinat || '';
     fPass.value = '';
-    fPass.value = birthToDDMMYY(fLahir.value) || '123456';
     fPass.required = false;
     bindTitleCaseInputs();
     anggotaModal.classList.remove('hidden');
@@ -1193,6 +1096,7 @@
     const a = allAnggota.find((x) => String(x.id_anggota) === String(id));
     if (!a) return;
     const w = window.open('', '_blank', 'width=600,height=650');
+    if (!w) return;
     w.document.write(`
       <html><head><title>Profil ${escapeHtml(a.id_anggota)}</title><style>body{font-family:sans-serif;padding:24px}h2{margin-bottom:4px}table{width:100%;border-collapse:collapse;margin-top:16px}td{padding:8px;border-bottom:1px solid #ddd}</style></head>
       <body>
@@ -1203,7 +1107,7 @@
           <tr><td>Nama</td><td>${escapeHtml(toTitleCase(a.nama_anggota || '-'))}</td></tr>
           <tr><td>Username</td><td>@${escapeHtml(a.username || '-')}</td></tr>
           <tr><td>No. HP</td><td>${escapeHtml(a.hp || '-')}</td></tr>
-          <tr><td>Email</td><td>${escapeHtml(a.email || '-')}</td></tr>
+          <tr><td>Email</td><td>${escapeHtml(toLowerSafe(a.email) || '-')}</td></tr>
           <tr><td>Jenis Kelamin</td><td>${escapeHtml(formatGender(a.jeniskelamin))}</td></tr>
           <tr><td>Alamat</td><td>${escapeHtml(a.alamat ? toTitleCase(a.alamat) : '-')}</td></tr>
           <tr><td>Koordinat</td><td>${escapeHtml(a.koordinat || '-')}</td></tr>
