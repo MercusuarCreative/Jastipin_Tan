@@ -169,7 +169,7 @@
       <div class="field"><label>Deskripsi</label><input type="text" id="fDeskripsi" class="input cap-title" oninput="capField(this)"></div>
       <div class="modal-foot">
         <button type="button" class="btn-ghost" onclick="closeEventModal()">Batal</button>
-        <button type="submit" class="portal-btn" style="padding:10px 18px">Simpan Event</button>
+        <button type="submit" id="btnSaveEvent" class="portal-btn" style="padding:10px 18px">Simpan Event</button>
       </div>
     </form>
   </div>
@@ -222,8 +222,8 @@
           <select id="fMasterProduk" class="input" required onchange="onMasterProdukChange()"></select>
         </div>
         <div class="form-row-2">
-          <div class="field"><label>Harga Jual (IDR) *</label><input type="text" id="fHargaJual" class="input" required placeholder="Contoh: 45.000"></div>
           <div class="field"><label>Harga Modal / Beli (IDR)</label><input type="text" id="fHargaModal" class="input" placeholder="Opsional (cth: 35.000)"></div>
+          <div class="field"><label>Harga Jual (IDR) *</label><input type="text" id="fHargaJual" class="input" required placeholder="Contoh: 45.000"></div>
         </div>
         <div class="form-row-2">
           <div class="field"><label>Kuota / Stok Event</label><input type="text" id="fStokEvent" class="input" placeholder="Opsional (cth: 100)"></div>
@@ -353,6 +353,25 @@
     renderEvents();
   }
 
+
+  function setButtonLock(btn, locked, loadingText = 'Menyimpan...') {
+    if (!btn) return;
+    if (locked) {
+      if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.setAttribute('aria-busy', 'true');
+      btn.style.opacity = '0.65';
+      btn.style.cursor = 'not-allowed';
+      btn.innerHTML = loadingText;
+    } else {
+      btn.disabled = false;
+      btn.removeAttribute('aria-busy');
+      btn.style.opacity = '';
+      btn.style.cursor = '';
+      if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml;
+    }
+  }
+
   function showToast(msg, type = 'ok') {
     const el = document.getElementById('toastBanner');
     if (!el) return;
@@ -444,65 +463,76 @@
     addItemError.textContent = '';
     addItemError.classList.remove('show');
 
-    const btn = document.getElementById('btnSaveItem');
-    if (btn) btn.disabled = true;
-
-    const p = masterProdukCache.find((x) => String(x.id_produk) === String(prodId));
-    const hargaJual = parseThousandsId(document.getElementById('fHargaJual').value) || 0;
     const hargaModal = parseThousandsId(document.getElementById('fHargaModal').value);
-    const stokEvent = parseThousandsId(document.getElementById('fStokEvent').value);
-    const catatan = document.getElementById('fCatatanEvent').value.trim() || null;
-    const nowIso = new Date().toISOString();
-
-    const hargaPayload = {
-      id_produk: prodId,
-      id_event: eventId,
-      harga_jual: hargaJual,
-      harga_modal: hargaModal,
-      stok_event: stokEvent,
-      catatan,
-      aktif: true,
-      updated_at: nowIso
-    };
-
-    const { error: phErr } = await window.sb
-      .from('produk_harga')
-      .upsert(hargaPayload, { onConflict: 'id_produk,id_event' });
-
-    const epPayload = {
-      id_event: eventId,
-      id_produk: prodId,
-      harga_idr: hargaJual,
-      nama_snapshot: p?.nama_produk || null,
-      foto_snapshot: Array.isArray(p?.foto_gallery) ? (p.foto_gallery[0] || null) : null,
-      aktif_di_event: true,
-      updated_at: nowIso
-    };
-    const { error: epErr } = await window.sb
-      .from('event_produk')
-      .upsert(epPayload, { onConflict: 'id_event,id_produk' });
-
-    if (btn) btn.disabled = false;
-
-    if (phErr && epErr) {
-      const msg = phErr.message || epErr.message || 'Gagal menyimpan';
-      const isRls = /row-level security/i.test(msg);
-      addItemError.textContent = isRls
-        ? 'Ditolak RLS Supabase (produk_harga / event_produk). Periksa policy INSERT/UPSERT atau gunakan RPC.'
-        : 'Gagal menyimpan barang ke event: ' + msg;
+    const hargaJual = parseThousandsId(document.getElementById('fHargaJual').value) || 0;
+    if (hargaModal !== null && hargaJual < hargaModal) {
+      addItemError.textContent = 'Harga jual tidak boleh lebih rendah dari harga modal.';
       addItemError.classList.add('show');
       return;
     }
 
-    if (phErr) {
-      showToast('Tersimpan di event_produk, tapi produk_harga ditolak RLS: ' + phErr.message, 'err');
-    } else {
-      showToast('Barang berhasil disimpan ke event.', 'ok');
-    }
+    const btn = e.submitter || document.getElementById('btnSaveItem');
+    if (btn?.dataset.saving === '1') return;
+    if (btn) btn.dataset.saving = '1';
+    setButtonLock(btn, true, 'Menyimpan...');
 
-    await loadData();
-    await loadEventItems(eventId);
-    setDetailModalStep('detail');
+    try {
+      const p = masterProdukCache.find((x) => String(x.id_produk) === String(prodId));
+      const stokEvent = parseThousandsId(document.getElementById('fStokEvent').value);
+      const catatan = document.getElementById('fCatatanEvent').value.trim() || null;
+      const nowIso = new Date().toISOString();
+
+      const hargaPayload = {
+        id_produk: prodId,
+        id_event: eventId,
+        harga_jual: hargaJual,
+        harga_modal: hargaModal,
+        stok_event: stokEvent,
+        catatan,
+        aktif: true,
+        updated_at: nowIso
+      };
+
+      const { error: phErr } = await window.sb
+        .from('produk_harga')
+        .upsert(hargaPayload, { onConflict: 'id_produk,id_event' });
+
+      const epPayload = {
+        id_event: eventId,
+        id_produk: prodId,
+        harga_idr: hargaJual,
+        nama_snapshot: p?.nama_produk || null,
+        foto_snapshot: Array.isArray(p?.foto_gallery) ? (p.foto_gallery[0] || null) : null,
+        aktif_di_event: true,
+        updated_at: nowIso
+      };
+      const { error: epErr } = await window.sb
+        .from('event_produk')
+        .upsert(epPayload, { onConflict: 'id_event,id_produk' });
+
+      if (phErr && epErr) {
+        const msg = phErr.message || epErr.message || 'Gagal menyimpan';
+        const isRls = /row-level security/i.test(msg);
+        addItemError.textContent = isRls
+          ? 'Ditolak RLS Supabase pada tabel produk_harga & event_produk (cek policy INSERT/UPDATE atau pakai RPC).'
+          : 'Gagal menyimpan barang ke event: ' + msg;
+        addItemError.classList.add('show');
+        return;
+      }
+
+      if (phErr) {
+        showToast('Tersimpan di event_produk, tapi produk_harga ditolak RLS: ' + phErr.message, 'err');
+      } else {
+        showToast('Barang berhasil disimpan ke event.', 'ok');
+      }
+
+      await loadData();
+      await loadEventItems(eventId);
+      setDetailModalStep('detail');
+    } finally {
+      if (btn) btn.dataset.saving = '0';
+      setButtonLock(btn, false);
+    }
   }
 
   document.addEventListener('keydown', (e) => {
@@ -775,31 +805,41 @@
   async function saveEvent(e) {
     e.preventDefault();
     syncDateConstraints();
-    const isEdit = editMode.value === '1';
-    const id = (fIdEvent.value || nextEventId()).toUpperCase();
-    const existing = allEvents.find((x) => String(x.id_event || x.id) === id);
-    const actor = me?.id_anggota || me?.nama || null;
-    const nowIso = new Date().toISOString();
-    const payload = {
-      id_event: id,
-      nama_event: capText(fNamaEvent.value),
-      lokasi: fLokasi.value.trim() ? capText(fLokasi.value) : null,
-      tanggal_mulai: fMulai.value || null,
-      tanggal_selesai: fSelesai.value || null,
-      close_po: fClosePo.value ? new Date(fClosePo.value).toISOString() : null,
-      tanggal_ready: fTglReady.value || null,
-      deskripsi: fDeskripsi.value.trim() ? capText(fDeskripsi.value) : null,
-      status: isEdit ? (existing?.status || 'aktif') : 'aktif',
-      updated_by: actor,
-      updated_at: nowIso
-    };
-    if (!isEdit) { payload.created_by = actor; payload.created_at = nowIso; }
-    const res = isEdit
-      ? await window.sb.from('event').update(payload).eq('id_event', id)
-      : await window.sb.from('event').insert(payload);
-    if (res.error) return alert(res.error.message);
-    closeEventModal();
-    await loadData();
+    const btn = e.submitter || document.getElementById('btnSaveEvent');
+    if (btn?.dataset.saving === '1') return;
+    if (btn) btn.dataset.saving = '1';
+    setButtonLock(btn, true, 'Menyimpan...');
+    try {
+      const isEdit = editMode.value === '1';
+      const id = (fIdEvent.value || nextEventId()).toUpperCase();
+      const existing = allEvents.find((x) => String(x.id_event || x.id) === id);
+      const actor = me?.id_anggota || me?.nama || null;
+      const nowIso = new Date().toISOString();
+      const payload = {
+        id_event: id,
+        nama_event: capText(fNamaEvent.value),
+        lokasi: fLokasi.value.trim() ? capText(fLokasi.value) : null,
+        tanggal_mulai: fMulai.value || null,
+        tanggal_selesai: fSelesai.value || null,
+        close_po: fClosePo.value ? new Date(fClosePo.value).toISOString() : null,
+        tanggal_ready: fTglReady.value || null,
+        deskripsi: fDeskripsi.value.trim() ? capText(fDeskripsi.value) : null,
+        status: isEdit ? (existing?.status || 'aktif') : 'aktif',
+        updated_by: actor,
+        updated_at: nowIso
+      };
+      if (!isEdit) { payload.created_by = actor; payload.created_at = nowIso; }
+      const res = isEdit
+        ? await window.sb.from('event').update(payload).eq('id_event', id)
+        : await window.sb.from('event').insert(payload);
+      if (res.error) { showToast(res.error.message, 'err'); return; }
+      closeEventModal();
+      showToast('Event berhasil disimpan.', 'ok');
+      await loadData();
+    } finally {
+      if (btn) btn.dataset.saving = '0';
+      setButtonLock(btn, false);
+    }
   }
   async function deleteEvent(id) {
     if (!confirm('Nonaktifkan event ' + id + '?')) return;
