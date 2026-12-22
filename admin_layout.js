@@ -11,6 +11,125 @@
     { key: 'pengaturan', label: 'Pengaturan', href: '/admin_pengaturan.html', icon: 'settings' }
   ];
 
+  const ADMIN_LAYOUT_CSS = `
+    .admin-shell {
+      width: 100%;
+      max-width: none;
+      margin: 18px 0 0;
+      padding: 0 16px 56px;
+      display: block;
+      box-sizing: border-box;
+    }
+    @media (min-width: 1024px) {
+      .admin-shell {
+        display: grid;
+        grid-template-columns: 255px minmax(0, 1fr);
+        gap: 22px;
+        align-items: start;
+        padding: 0 28px 64px;
+      }
+    }
+    .admin-sidebar {
+      display: none;
+    }
+    @media (min-width: 1024px) {
+      .admin-sidebar {
+        display: flex !important;
+        flex-direction: column;
+        gap: 4px;
+        background: var(--surface, #fff);
+        border: 1px solid var(--border, #e5e7eb);
+        border-radius: 20px;
+        padding: 16px 12px;
+        box-shadow: 0 10px 30px rgba(74, 50, 43, 0.06);
+        position: sticky;
+        top: 92px;
+      }
+    }
+    .side-group {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--muted, #6b7280);
+      text-transform: uppercase;
+      padding: 10px 12px 4px;
+    }
+    .side-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: none;
+      background: none;
+      color: var(--muted, #6b7280);
+      text-align: left;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .side-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .side-btn.active,
+    .side-btn:hover {
+      background: var(--text, #111827);
+      color: var(--bg, #fff);
+    }
+    .admin-mobile-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    @media (min-width: 1024px) {
+      .admin-mobile-grid {
+        display: none !important;
+      }
+    }
+    .admin-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 7px 4px;
+      border-radius: 11px;
+      background: var(--surface, #fff);
+      border: 1px solid var(--border, #e5e7eb);
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--muted, #6b7280);
+      text-align: center;
+      line-height: 1.15;
+      text-decoration: none;
+    }
+    .admin-tile.active,
+    .admin-tile:hover {
+      background: var(--text, #111827);
+      color: var(--bg, #fff);
+      border-color: var(--text, #111827);
+    }
+    .admin-main {
+      width: 100%;
+      min-width: 0;
+    }
+  `;
+
+  function ensureLayoutStyle() {
+    if (document.getElementById('adminLayoutStyle')) return;
+    const style = document.createElement('style');
+    style.id = 'adminLayoutStyle';
+    style.textContent = ADMIN_LAYOUT_CSS;
+    document.head.appendChild(style);
+  }
+
   function esc(v) {
     return String(v ?? '')
       .replace(/&/g, '&amp;')
@@ -21,6 +140,8 @@
   }
 
   window.renderAdminSidebar = function renderAdminSidebar(opts = {}) {
+    ensureLayoutStyle();
+
     const activeKey = opts.activeKey || '';
     const member = typeof getMemberSession === 'function' ? getMemberSession() : null;
     const initials = member && typeof getInitials === 'function' ? getInitials(member) : 'JT';
