@@ -62,6 +62,8 @@
   .toast-banner.ok { border-color: #bbf7d0; background: #f0fdf4; color: #166534; }
   .inline-err { padding: 10px 12px; border-radius: 12px; border: 1px solid #fecaca; background: #fef2f2; color: #991b1b; font-size: 0.82rem; font-weight: 700; margin-bottom: 12px; display: none; }
   .inline-err.show { display: block; }
+  .field-err { margin-top: 6px; font-size: 0.78rem; font-weight: 700; color: #b91c1c; }
+  .input.input-err { border-color: #dc2626; }
 
 </style>
 <script src="https://unpkg.com/lucide@latest"></script>
@@ -131,7 +133,7 @@
 
     <div class="field">
       <label>Cari Produk Tersimpan</label>
-      <input type="text" id="qProduk" class="input" placeholder="Ketik nama produk, brand, atau ID..." oninput="renderPickerList()">
+      <input type="text" id="qProduk" class="input" oninput="renderPickerList()">
     </div>
     <div id="pickerList" class="picker-list"></div>
 
@@ -139,12 +141,16 @@
     <form id="fAddEventProduct" onsubmit="saveToEvent(event)">
       <input type="hidden" id="selectedProdukId">
       <div class="form-row-2">
-        <div class="field"><label>Harga Modal (IDR)</label><input type="text" id="fHargaModal" class="input" placeholder="Opsional (cth: 70.000)"></div>
-        <div class="field"><label>Harga Jual Event (IDR) *</label><input type="text" id="fHargaJual" class="input" required placeholder="Contoh: 85.000"></div>
+        <div class="field"><label>Harga Modal (IDR) *</label><input type="text" id="fHargaModal" class="input" required></div>
+        <div class="field">
+          <label>Harga Jual Event (IDR) *</label>
+          <input type="text" id="fHargaJual" class="input" required>
+          <div id="hargaJualWarning" class="field-err hidden">Harga jual tidak boleh lebih rendah dari harga modal.</div>
+        </div>
       </div>
       <div class="form-row-2">
-        <div class="field"><label>Stok / Kuota Event</label><input type="text" id="fStokEvent" class="input" placeholder="Opsional (cth: 100)"></div>
-        <div class="field"><label>Catatan Event</label><input type="text" id="fCatatanEvent" class="input" placeholder="Opsional"></div>
+        <div class="field"><label>Stok / Kuota Event</label><input type="text" id="fStokEvent" class="input"></div>
+        <div class="field"><label>Catatan Event</label><input type="text" id="fCatatanEvent" class="input"></div>
       </div>
       <div class="modal-foot">
         <button type="button" class="btn-ghost" onclick="closeAddProductModal()">Batal</button>
@@ -213,7 +219,31 @@
     if (e.key === 'Escape') closeAddProductModal();
   });
 
-  bindMoneyInputs(['fHargaJual', 'fHargaModal', 'fStokEvent']);
+  bindMoneyInputs(['fHargaModal', 'fHargaJual', 'fStokEvent']);
+  function validateHargaJualVsModal() {
+    const modalEl = document.getElementById('fHargaModal');
+    const jualEl = document.getElementById('fHargaJual');
+    const warnEl = document.getElementById('hargaJualWarning');
+    const btnEl = document.getElementById('btnSaveEventProduct');
+    const modal = parseThousandsId(modalEl?.value);
+    const jual = parseThousandsId(jualEl?.value);
+    const isInvalid = modal !== null && jual !== null && jual < modal;
+    jualEl?.classList.toggle('input-err', isInvalid);
+    warnEl?.classList.toggle('hidden', !isInvalid);
+    if (btnEl && btnEl.dataset.saving !== '1') {
+      btnEl.disabled = isInvalid;
+      btnEl.style.opacity = isInvalid ? '0.65' : '';
+      btnEl.style.cursor = isInvalid ? 'not-allowed' : '';
+    }
+    return !isInvalid;
+  }
+  ['fHargaModal', 'fHargaJual'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('input', validateHargaJualVsModal);
+      el.addEventListener('change', validateHargaJualVsModal);
+    }
+  });
   (async function () {
     if (window.lucide) window.lucide.createIcons();
     if (typeof loadStoreProfile === 'function') await loadStoreProfile();
@@ -337,6 +367,9 @@
     qProduk.value = '';
     fAddEventProduct.reset();
     selectedProdukId.value = '';
+    const errBox = document.getElementById('addProductError');
+    if (errBox) { errBox.textContent = ''; errBox.classList.remove('show'); }
+    validateHargaJualVsModal();
     renderPickerList();
     addProductModal.classList.remove('hidden');
     if (window.lucide) window.lucide.createIcons();
@@ -413,8 +446,18 @@
     }
     const p = allMasterProduk.find((x) => String(x.id_produk) === String(prodId));
     const hargaModal = parseThousandsId(document.getElementById('fHargaModal').value);
-    const hargaJual = parseThousandsId(document.getElementById('fHargaJual').value) || 0;
-    if (hargaModal !== null && hargaJual < hargaModal) {
+    if (hargaModal === null) {
+      if (errBox) { errBox.textContent = 'Harga modal wajib diisi.'; errBox.classList.add('show'); }
+      document.getElementById('fHargaModal')?.focus();
+      return;
+    }
+    const hargaJual = parseThousandsId(document.getElementById('fHargaJual').value);
+    if (hargaJual === null) {
+      if (errBox) { errBox.textContent = 'Harga jual wajib diisi.'; errBox.classList.add('show'); }
+      document.getElementById('fHargaJual')?.focus();
+      return;
+    }
+    if (!validateHargaJualVsModal() || hargaJual < hargaModal) {
       if (errBox) {
         errBox.textContent = 'Harga jual tidak boleh lebih rendah dari harga modal.';
         errBox.classList.add('show');
@@ -430,6 +473,28 @@
     setButtonLock(submitBtn, true, 'Menyimpan...');
 
     try {
+      const fotoSnap = Array.isArray(p?.foto_gallery) ? (p.foto_gallery[0] || null) : null;
+      const namaSnap = p?.nama_produk || null;
+
+      // Coba RPC SECURITY DEFINER terlebih dahulu (mengatasi RLS pada sesi non-Supabase-Auth)
+      const rpcRes = await window.sb.rpc('upsert_event_produk_harga', {
+        p_id_event: eventId,
+        p_id_produk: prodId,
+        p_harga_modal: hargaModal,
+        p_harga_jual: hargaJual,
+        p_stok_event: stokEvent,
+        p_catatan: catatan,
+        p_nama_snapshot: namaSnap,
+        p_foto_snapshot: fotoSnap
+      });
+
+      if (!rpcRes.error) {
+        showToast('Barang berhasil disimpan ke event.', 'ok');
+        closeAddProductModal();
+        await loadEventProducts();
+        return;
+      }
+
       const { error: phErr } = await window.sb.from('produk_harga').upsert({
         id_produk: prodId,
         id_event: eventId,
@@ -445,17 +510,17 @@
         id_event: eventId,
         id_produk: prodId,
         harga_idr: hargaJual,
-        nama_snapshot: p?.nama_produk || null,
-        foto_snapshot: Array.isArray(p?.foto_gallery) ? (p.foto_gallery[0] || null) : null,
+        nama_snapshot: namaSnap,
+        foto_snapshot: fotoSnap,
         aktif_di_event: true,
         updated_at: nowIso
       }, { onConflict: 'id_event,id_produk' });
 
       if (phErr && epErr) {
-        const msg = phErr.message || epErr.message || 'Gagal menyimpan';
+        const msg = phErr.message || rpcRes.error.message || epErr.message || 'Gagal menyimpan';
         if (errBox) {
-          errBox.textContent = /row-level security/i.test(msg)
-            ? 'Ditolak RLS Supabase pada tabel produk_harga & event_produk (cek policy INSERT/UPDATE atau pakai RPC).'
+          errBox.textContent = /row-level security|function .* does not exist/i.test(msg)
+            ? 'Ditolak RLS Supabase pada produk_harga & event_produk. Jalankan SQL RPC upsert_event_produk_harga atau perbaiki policy RLS.'
             : 'Gagal menyimpan: ' + msg;
           errBox.classList.add('show');
         }
@@ -468,6 +533,7 @@
     } finally {
       if (submitBtn) submitBtn.dataset.saving = '0';
       setButtonLock(submitBtn, false);
+      validateHargaJualVsModal();
     }
   }
 
