@@ -63,6 +63,16 @@
   .view-toggle { display: inline-flex; align-items: center; padding: 3px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); gap: 2px; }
   .view-toggle-btn { width: 34px; height: 32px; border-radius: 9px; border: none; background: transparent; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
   .view-toggle-btn.active { background: var(--text); color: var(--bg); }
+
+  .toast-banner { position: fixed; top: 82px; right: 20px; z-index: 10050; max-width: 420px; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); color: var(--text); box-shadow: 0 16px 40px rgba(0,0,0,0.22); font-size: 0.84rem; font-weight: 700; display: none; }
+  .toast-banner.show { display: block; }
+  .toast-banner.err { border-color: #fecaca; background: #fef2f2; color: #991b1b; }
+  .toast-banner.ok { border-color: #bbf7d0; background: #f0fdf4; color: #166534; }
+  .inline-err { padding: 10px 12px; border-radius: 12px; border: 1px solid #fecaca; background: #fef2f2; color: #991b1b; font-size: 0.82rem; font-weight: 700; margin-bottom: 12px; display: none; }
+  .inline-err.show { display: block; }
+  .chain-step-bar { display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 800; color: var(--muted); margin-bottom: 12px; }
+  .chain-step-bar .step-active { color: var(--text); background: color-mix(in srgb, var(--brand) 22%, var(--bg)); padding: 3px 9px; border-radius: 999px; }
+
 </style>
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -71,38 +81,6 @@
 <script src="/admin_layout.js"></script>
 </head>
 <body>
-<div id="addItemModal" class="modal-backdrop hidden" onclick="if (event.target === this) closeAddItemModal();">
-  <div class="modal-panel" style="max-width:680px">
-    <div class="modal-head">
-      <div>
-        <h2 style="font-size:1.15rem;font-weight:800;margin:0">Tambah Barang ke Event</h2>
-        <div id="addItemSub" style="font-size:0.8rem;color:var(--muted);margin-top:2px">Pilih dari Master Produk lalu atur harga event</div>
-      </div>
-      <button type="button" class="icon-btn" onclick="closeAddItemModal()" aria-label="Tutup"><i data-lucide="x" size="16"></i></button>
-    </div>
-    <form id="fAddItem" onsubmit="saveEventItemFromMaster(event)">
-      <div class="field">
-        <label>Cari / Pilih Produk Tersimpan *</label>
-        <input type="text" id="qMasterProduk" class="input" placeholder="Ketik nama produk atau SKU..." oninput="filterMasterProdukSelect()" style="margin-bottom:8px">
-        <select id="fMasterProduk" class="input" required onchange="onMasterProdukChange()"></select>
-      </div>
-      <div class="form-row-2">
-        <div class="field"><label>Harga Jual (IDR) *</label><input type="number" id="fHargaJual" class="input" min="0" required placeholder="Contoh: 45000"></div>
-        <div class="field"><label>Harga Modal / Beli (IDR)</label><input type="number" id="fHargaModal" class="input" min="0" placeholder="Opsional"></div>
-      </div>
-      <div class="form-row-2">
-        <div class="field"><label>Kuota / Stok Event</label><input type="number" id="fStokEvent" class="input" min="0" placeholder="Opsional"></div>
-        <div class="field"><label>Catatan Event</label><input type="text" id="fCatatanEvent" class="input" placeholder="Contoh: Kurs/fee khusus event"></div>
-      </div>
-      <div id="addItemPreview" style="font-size:0.78rem;color:var(--muted);background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px 12px"></div>
-      <div class="modal-foot">
-        <button type="button" class="btn-ghost" onclick="closeAddItemModal()">Batal</button>
-        <button type="submit" id="btnSaveItem" class="portal-btn" style="padding:10px 18px">Simpan ke Event</button>
-      </div>
-    </form>
-  </div>
-</div>
-
 <script>renderStatusBar({ mode: 'admin', activeTab: 'admin' });</script>
 
 <div class="admin-shell">
@@ -197,34 +175,69 @@
   </div>
 </div>
 
+<div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
+
 <div id="detailModal" class="modal-backdrop hidden" onclick="if (event.target === this) closeDetailModal();">
   <div class="modal-panel">
     <div class="modal-head">
       <div>
+        <div class="chain-step-bar">
+          <span id="stepBadgeDetail" class="step-active">1. Detail Event</span>
+          <span>&rarr;</span>
+          <span id="stepBadgeAdd">2. Tambah Barang</span>
+        </div>
         <h2 id="detailTitle" style="font-size:1.22rem;font-weight:800;margin:0">Detail Event</h2>
         <div id="detailSub" style="font-size:0.82rem;color:var(--muted);margin-top:2px"></div>
       </div>
       <button type="button" class="icon-btn" onclick="closeDetailModal()" aria-label="Tutup"><i data-lucide="x" size="16"></i></button>
     </div>
-    <div id="detailBody" class="detail-grid"></div>
-    <div class="event-items-box">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
-        <strong style="font-size:0.9rem">Barang di Event Ini</strong>
-        <button type="button" class="portal-btn" onclick="goToAddEventItem(activeDetailId)"><i data-lucide="plus" size="14"></i>Tambah Barang</button>
+
+    <div id="detailStepView">
+      <div id="detailBody" class="detail-grid"></div>
+      <div class="event-items-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+          <strong style="font-size:0.9rem">Barang di Event Ini</strong>
+          <button type="button" class="portal-btn" onclick="goToAddEventItem(activeDetailId)"><i data-lucide="plus" size="14"></i>Tambah Barang</button>
+        </div>
+        <div id="detailItemsList" style="font-size:0.84rem;color:var(--muted)">Memuat barang...</div>
       </div>
-      <div id="detailItemsList" style="font-size:0.84rem;color:var(--muted)">Memuat barang...</div>
+      <div class="modal-foot">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a id="detailPageLink" href="/admin_event_detail.html" class="btn-ghost"><i data-lucide="external-link" size="15"></i>Buka Halaman Detail</a>
+          <a id="detailKatalogLink" href="/admin_katalog.html" class="btn-ghost"><i data-lucide="package" size="15"></i>Buka Katalog Penuh</a>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn-ghost" onclick="editFromDetail()"><i data-lucide="pencil" size="15"></i>Edit</button>
+          <button type="button" class="btn-danger" onclick="deleteFromDetail()"><i data-lucide="trash-2" size="15"></i>Hapus</button>
+        </div>
+      </div>
     </div>
-    <div class="modal-foot">
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <a id="detailPageLink" href="/admin_event_detail.html" class="btn-ghost"><i data-lucide="external-link" size="15"></i>Buka Halaman Detail</a>
-        <a id="detailKatalogLink" href="/admin_katalog.html" class="btn-ghost"><i data-lucide="package" size="15"></i>Buka Katalog Penuh</a>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button type="button" class="btn-ghost" onclick="editFromDetail()"><i data-lucide="pencil" size="15"></i>Edit</button>
-        <button type="button" class="btn-danger" onclick="deleteFromDetail()"><i data-lucide="trash-2" size="15"></i>Hapus</button>
-      </div>
+
+    <div id="addItemStepView" class="hidden">
+      <div id="addItemError" class="inline-err"></div>
+      <form id="fAddItem" onsubmit="saveEventItemFromMaster(event)">
+        <div class="field">
+          <label>Cari / Pilih Produk Tersimpan *</label>
+          <input type="text" id="qMasterProduk" class="input" placeholder="Ketik nama produk atau SKU..." oninput="filterMasterProdukSelect()" style="margin-bottom:8px">
+          <select id="fMasterProduk" class="input" required onchange="onMasterProdukChange()"></select>
+        </div>
+        <div class="form-row-2">
+          <div class="field"><label>Harga Jual (IDR) *</label><input type="number" id="fHargaJual" class="input" min="0" required placeholder="Contoh: 45000"></div>
+          <div class="field"><label>Harga Modal / Beli (IDR)</label><input type="number" id="fHargaModal" class="input" min="0" placeholder="Opsional"></div>
+        </div>
+        <div class="form-row-2">
+          <div class="field"><label>Kuota / Stok Event</label><input type="number" id="fStokEvent" class="input" min="0" placeholder="Opsional"></div>
+          <div class="field"><label>Catatan Event</label><input type="text" id="fCatatanEvent" class="input" placeholder="Contoh: Kurs/fee khusus event"></div>
+        </div>
+        <div id="addItemPreview" style="font-size:0.78rem;color:var(--muted);background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px 12px"></div>
+        <div class="modal-foot">
+          <button type="button" class="btn-ghost" onclick="backToDetailStep()">&larr; Kembali ke Detail</button>
+          <button type="submit" id="btnSaveItem" class="portal-btn" style="padding:10px 18px">Simpan ke Event</button>
+        </div>
+      </form>
     </div>
   </div>
+</div>
 </div>
 
 <script>
@@ -238,7 +251,9 @@
 
   const eventModal = document.getElementById('eventModal');
   const detailModal = document.getElementById('detailModal');
-  const addItemModal = document.getElementById('addItemModal');
+  const detailStepView = document.getElementById('detailStepView');
+  const addItemStepView = document.getElementById('addItemStepView');
+  const addItemError = document.getElementById('addItemError');
   const modalTitle = document.getElementById('modalTitle');
   const editMode = document.getElementById('editMode');
   const fEvent = document.getElementById('fEvent');
@@ -310,27 +325,56 @@
     renderEvents();
   }
 
+  function showToast(msg, type = 'ok') {
+    const el = document.getElementById('toastBanner');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'toast-banner show ' + type;
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => el.classList.remove('show'), 4500);
+  }
+
+  function setDetailModalStep(step) {
+    const isAdd = step === 'add';
+    detailStepView?.classList.toggle('hidden', isAdd);
+    addItemStepView?.classList.toggle('hidden', !isAdd);
+    document.getElementById('stepBadgeDetail')?.classList.toggle('step-active', !isAdd);
+    document.getElementById('stepBadgeAdd')?.classList.toggle('step-active', isAdd);
+    if (addItemError) {
+      addItemError.textContent = '';
+      addItemError.classList.remove('show');
+    }
+  }
+
+  function backToDetailStep() {
+    setDetailModalStep('detail');
+    if (activeDetailId) loadEventItems(activeDetailId);
+  }
+
   async function goToAddEventItem(eventId) {
     if (!eventId) return;
-    document.getElementById('addItemSub').textContent = `Event: ${eventId}`;
+    activeDetailId = eventId;
+    setDetailModalStep('add');
     document.getElementById('fAddItem').reset();
     document.getElementById('qMasterProduk').value = '';
     if (!masterProdukCache.length) {
       const { data, error } = await window.sb.from('produk').select('*').order('nama_produk', { ascending: true });
       if (error) {
-        alert('Gagal memuat master produk: ' + error.message);
+        addItemError.textContent = 'Gagal memuat master produk: ' + error.message;
+        addItemError.classList.add('show');
         return;
       }
       masterProdukCache = data || [];
     }
     filterMasterProdukSelect();
     onMasterProdukChange();
-    addItemModal.classList.remove('hidden');
+    setDetailModalStep('detail');
+    detailModal.classList.remove('hidden');
     if (window.lucide) window.lucide.createIcons();
   }
 
   function closeAddItemModal() {
-    addItemModal.classList.add('hidden');
+    backToDetailStep();
   }
 
   function filterMasterProdukSelect() {
@@ -368,6 +412,13 @@
     const eventId = activeDetailId;
     const prodId = document.getElementById('fMasterProduk').value;
     if (!eventId || !prodId) return;
+
+    addItemError.textContent = '';
+    addItemError.classList.remove('show');
+
+    const btn = document.getElementById('btnSaveItem');
+    if (btn) btn.disabled = true;
+
     const p = masterProdukCache.find((x) => String(x.id_produk) === String(prodId));
     const hargaJual = Number(document.getElementById('fHargaJual').value || 0);
     const hargaModal = document.getElementById('fHargaModal').value === '' ? null : Number(document.getElementById('fHargaModal').value);
@@ -403,13 +454,27 @@
       .from('event_produk')
       .upsert(epPayload, { onConflict: 'id_event,id_produk' });
 
+    if (btn) btn.disabled = false;
+
     if (phErr && epErr) {
-      return alert('Gagal menyimpan barang ke event: ' + (phErr.message || epErr.message));
+      const msg = phErr.message || epErr.message || 'Gagal menyimpan';
+      const isRls = /row-level security/i.test(msg);
+      addItemError.textContent = isRls
+        ? 'Ditolak RLS Supabase (produk_harga / event_produk). Periksa policy INSERT/UPSERT atau gunakan RPC.'
+        : 'Gagal menyimpan barang ke event: ' + msg;
+      addItemError.classList.add('show');
+      return;
     }
 
-    closeAddItemModal();
+    if (phErr) {
+      showToast('Tersimpan di event_produk, tapi produk_harga ditolak RLS: ' + phErr.message, 'err');
+    } else {
+      showToast('Barang berhasil disimpan ke event.', 'ok');
+    }
+
     await loadData();
     await loadEventItems(eventId);
+    setDetailModalStep('detail');
   }
 
   document.addEventListener('keydown', (e) => {
@@ -418,7 +483,6 @@
       document.getElementById('qSearch')?.focus();
     } else if (e.key === 'Escape') {
       closeEventModal();
-      closeAddItemModal();
       closeDetailModal();
     } else if (e.key === 'n' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
       openEventModal();
@@ -658,11 +722,12 @@
       <div class="detail-box"><div class="lbl">Status</div><div class="val">${esc(phase.label)}</div></div>
       <div class="detail-box" style="grid-column:1 / -1"><div class="lbl">Deskripsi</div><div class="val">${esc(ev.deskripsi || '-')}</div></div>
     `;
+    setDetailModalStep('detail');
     detailModal.classList.remove('hidden');
     loadEventItems(id);
     if (window.lucide) window.lucide.createIcons();
   }
-  function closeDetailModal() { detailModal.classList.add('hidden'); }
+  function closeDetailModal() { setDetailModalStep('detail'); detailModal.classList.add('hidden'); }
   function editFromDetail() { const id = activeDetailId; closeDetailModal(); if (id) editEvent(id); }
   async function deleteFromDetail() { const id = activeDetailId; if (!id) return; await deleteEvent(id); closeDetailModal(); }
   function syncDateConstraints() {
