@@ -101,12 +101,24 @@
     return ratio;
   }
 
-  function renderWatermarkBadgeHtml(logoUrl, variant) {
+  function getWatermarkPositionCss(position, variant) {
+    const pos = String(position || 'center').toLowerCase();
+    const isDetail = variant === 'detail';
+    if (pos === 'bottom-right') {
+      return isDetail ? 'right:14px;bottom:14px;transform:none;' : 'right:8px;bottom:8px;transform:none;';
+    }
+    return 'left:50%;top:50%;transform:translate(-50%,-50%);';
+  }
+
+  function renderWatermarkBadgeHtml(logoUrl, variant, options) {
+    const opts = options && typeof options === 'object' ? options : {};
     const esc = (v) => String(v ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
     const cls = variant === 'detail' ? 'detail-watermark' : 'prod-watermark';
     const src = esc(logoUrl || getStoreLogoUrl());
+    const posCss = getWatermarkPositionCss(opts.position || 'center', variant);
+    const zIdx = variant === 'detail' ? '10' : '6';
     const fb = `if(this.dataset.wmfb){this.style.display='none';return;}this.dataset.wmfb='1';this.src='${DEFAULT_WATERMARK_SRC}';`;
-    return `<div class="${cls}" aria-hidden="${variant === 'detail' ? 'false' : 'true'}"><img src="${src}" alt="${variant === 'detail' ? 'Watermark' : ''}" onerror="${fb}"></div>`;
+    return `<div class="${cls} is-centered" style="position:absolute;${posCss}pointer-events:none;display:flex;align-items:center;justify-content:center;z-index:${zIdx};" aria-hidden="${variant === 'detail' ? 'false' : 'true'}"><img src="${src}" alt="${variant === 'detail' ? 'Watermark' : ''}" onerror="${fb}"></div>`;
   }
 
   function watermarkImgAttrs(logoUrl, cls, isDetail) {
@@ -114,6 +126,21 @@
     const fb = `if(this.dataset.wmfb){this.style.display='none';return;}this.dataset.wmfb='1';this.src='${DEFAULT_WATERMARK_SRC}';`;
     return `<img class="${cls || ''}" src="${esc(logoUrl || getStoreLogoUrl())}" alt="${isDetail ? 'Watermark' : ''}" ${isDetail ? '' : 'aria-hidden="true"'} onerror="${fb}">`;
   }
+
+  function injectWatermarkStyles() {
+    if (typeof document === 'undefined' || document.getElementById('jastipin-watermark-style')) return;
+    const style = document.createElement('style');
+    style.id = 'jastipin-watermark-style';
+    style.textContent = [
+      '.prod-watermark { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; display: flex; align-items: center; justify-content: center; z-index: 6; }',
+      '.prod-watermark img { width: 42px; height: 42px; object-fit: contain; border-radius: 999px; opacity: 0.45; background: rgba(255, 255, 255, 0.72); padding: 3px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16); }',
+      '.detail-watermark { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; display: flex; align-items: center; justify-content: center; z-index: 10; }',
+      '.detail-watermark img { width: 88px; height: 88px; max-width: none; max-height: none; object-fit: contain; border-radius: 999px; opacity: 0.36; background: rgba(255, 255, 255, 0.78); padding: 6px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22); display: block !important; }'
+    ].join('\n');
+    (document.head || document.documentElement).appendChild(style);
+  }
+
+  injectWatermarkStyles();
 
   global.JastipinMedia = {
     DEFAULT_WATERMARK_SRC,
@@ -125,7 +152,9 @@
     hydrateGallery,
     detectAspectRatio,
     applyMediaFrameRatio,
+    getWatermarkPositionCss,
     renderWatermarkBadgeHtml,
-    watermarkImgAttrs
+    watermarkImgAttrs,
+    injectWatermarkStyles
   };
 })(window);
