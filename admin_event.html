@@ -610,7 +610,7 @@
       const lokasi = ev.lokasi || [ev.kota, ev.negara].filter(Boolean).join(' / ') || '-';
       const countBrg = catalogCounts[String(id)] || 0;
       return `
-        <article class="ev-card" onclick="openDetailModal('${esc(id)}')">
+        <article class="ev-card" onclick="goToEventDetail('${esc(id)}')">
           <div class="ev-card-head">
             <div style="min-width:0">
               <h3 style="font-size:1.05rem;font-weight:800;margin:0">${esc(capText(ev.nama_event || '-'))}</h3>
@@ -639,7 +639,7 @@
       const lokasi = ev.lokasi || [ev.kota, ev.negara].filter(Boolean).join(' / ') || '-';
       const countBrg = catalogCounts[String(id)] || 0;
       return `
-        <tr onclick="openDetailModal('${esc(id)}')" style="cursor:pointer">
+        <tr onclick="goToEventDetail('${esc(id)}')" style="cursor:pointer">
           <td style="font-weight:700">${esc(id)}</td>
           <td style="font-weight:800">${esc(capText(ev.nama_event || '-'))}</td>
           <td>${esc(capText(lokasi))}</td>
@@ -702,6 +702,10 @@
     if (window.lucide) window.lucide.createIcons();
   }
   function closeEventModal() { eventModal.classList.add('hidden'); }
+  function goToEventDetail(id) {
+    if (!id) return;
+    location.href = `/admin_event_detail.html?event=${encodeURIComponent(id)}`;
+  }
   function openDetailModal(id) {
     const ev = allEvents.find((x) => String(x.id_event || x.id) === String(id));
     if (!ev) return;

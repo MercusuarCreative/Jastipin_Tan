@@ -55,6 +55,14 @@
   .modal-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
   .status-pill { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; background: #dcfce7; color: #166534; }
   .status-pill.inactive { background: #fee2e2; color: #991b1b; }
+
+  .toast-banner { position: fixed; top: 94px; right: 20px; z-index: 10050; max-width: 420px; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); color: var(--text); box-shadow: 0 16px 40px rgba(0,0,0,0.22); font-size: 0.84rem; font-weight: 700; display: none; }
+  .toast-banner.show { display: block; }
+  .toast-banner.err { border-color: #fecaca; background: #fef2f2; color: #991b1b; }
+  .toast-banner.ok { border-color: #bbf7d0; background: #f0fdf4; color: #166534; }
+  .inline-err { padding: 10px 12px; border-radius: 12px; border: 1px solid #fecaca; background: #fef2f2; color: #991b1b; font-size: 0.82rem; font-weight: 700; margin-bottom: 12px; display: none; }
+  .inline-err.show { display: block; }
+
 </style>
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -110,6 +118,8 @@
   </main>
 </div>
 
+<div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
+
 <div id="addProductModal" class="modal-backdrop hidden" onclick="if (event.target === this) closeAddProductModal();">
   <div class="modal-panel">
     <div class="modal-head">
@@ -126,6 +136,7 @@
     </div>
     <div id="pickerList" class="picker-list"></div>
 
+    <div id="addProductError" class="inline-err"></div>
     <form id="fAddEventProduct" onsubmit="saveToEvent(event)">
       <input type="hidden" id="selectedProdukId">
       <div class="form-row-2">
@@ -335,6 +346,15 @@
     renderPickerList();
   }
 
+  function showToast(msg, type = 'ok') {
+    const el = document.getElementById('toastBanner');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'toast-banner show ' + type;
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => el.classList.remove('show'), 4500);
+  }
+
   async function saveToEvent(e) {
     e.preventDefault();
     const prodId = selectedProdukId.value;
@@ -367,7 +387,19 @@
       updated_at: nowIso
     }, { onConflict: 'id_event,id_produk' });
 
-    if (phErr && epErr) return alert('Gagal menyimpan: ' + (phErr.message || epErr.message));
+    if (phErr && epErr) {
+      const errBox = document.getElementById('addProductError');
+      const msg = phErr.message || epErr.message || 'Gagal menyimpan';
+      if (errBox) {
+        errBox.textContent = /row-level security/i.test(msg)
+          ? 'Ditolak RLS Supabase (produk_harga / event_produk). Periksa policy INSERT/UPSERT atau gunakan RPC.'
+          : 'Gagal menyimpan: ' + msg;
+        errBox.classList.add('show');
+      }
+      return;
+    }
+    if (phErr) showToast('Tersimpan di event_produk, tapi produk_harga ditolak RLS: ' + phErr.message, 'err');
+    else showToast('Barang berhasil disimpan ke event.', 'ok');
     closeAddProductModal();
     await loadEventProducts();
   }

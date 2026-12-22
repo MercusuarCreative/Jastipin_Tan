@@ -12,11 +12,14 @@
   ];
 
   const ADMIN_LAYOUT_CSS = `
+    :root {
+      --admin-topbar-offset: 88px;
+    }
     .admin-shell {
       width: 100%;
       max-width: none;
-      margin: 18px 0 0;
-      padding: 0 16px 56px;
+      margin: 0;
+      padding: var(--admin-topbar-offset) 16px 56px;
       display: block;
       box-sizing: border-box;
     }
@@ -26,7 +29,7 @@
         grid-template-columns: 255px minmax(0, 1fr);
         gap: 22px;
         align-items: start;
-        padding: 0 28px 64px;
+        padding: var(--admin-topbar-offset) 28px 64px;
       }
     }
     .admin-sidebar {
@@ -43,7 +46,7 @@
         padding: 16px 12px;
         box-shadow: 0 10px 30px rgba(74, 50, 43, 0.06);
         position: sticky;
-        top: 92px;
+        top: calc(var(--admin-topbar-offset) + 4px);
       }
     }
     .side-group {
