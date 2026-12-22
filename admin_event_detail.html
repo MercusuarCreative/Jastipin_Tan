@@ -152,7 +152,11 @@
         <h2 id="detTitle" style="font-size:1.1rem;font-weight:800;margin:0">Detail Barang</h2>
         <div id="detSku" style="font-size:0.74rem;color:var(--muted);margin-top:2px"></div>
       </div>
-      <button type="button" class="icon-btn" onclick="closeProductDetailModal()" aria-label="Tutup"><i data-lucide="x" size="16"></i></button>
+      <div style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0">
+        <button type="button" id="btnDetEdit" class="icon-btn" title="Edit" aria-label="Edit barang"><i data-lucide="pencil" size="15"></i></button>
+        <button type="button" id="btnDetDelete" class="icon-btn" title="Hapus" aria-label="Hapus barang" style="border-color:color-mix(in srgb, var(--danger) 45%, var(--border));background:color-mix(in srgb, var(--danger) 10%, var(--bg));color:var(--danger)"><i data-lucide="trash-2" size="15"></i></button>
+        <button type="button" class="icon-btn" onclick="closeProductDetailModal()" aria-label="Tutup"><i data-lucide="x" size="16"></i></button>
+      </div>
     </div>
     <div id="detMedia" class="detail-media"></div>
     <div class="detail-grid">
@@ -165,10 +169,7 @@
       <div class="detail-lbl">Catatan Event</div>
       <div class="detail-val" id="detCatatan" style="font-weight:600;font-size:0.84rem"></div>
     </div>
-    <div class="modal-foot">
-      <button type="button" id="btnDetDelete" class="btn-danger"><i data-lucide="trash-2" size="14"></i>Hapus</button>
-      <button type="button" id="btnDetEdit" class="portal-btn" style="padding:9px 16px"><i data-lucide="pencil" size="14"></i>Edit</button>
-    </div>
+
   </div>
 </div>
 
@@ -343,16 +344,76 @@
     allMasterProduk = data || [];
   }
 
-  function resolveStorageUrl(val) {
-    if (!val || typeof val !== 'string') return '';
+  const signedUrlCache = new Map();
+  const BUCKET_CANDIDATES = ['produk', 'produk-foto', 'product-images', 'images', 'uploads', 'jastip', 'event-produk'];
+
+  function parseStorageRef(val) {
+    if (!val || typeof val !== 'string') return null;
     const trimmed = val.trim();
-    if (!trimmed) return '';
-    if (/^(https?:\/\/|data:|blob:|\/)/i.test(trimmed)) return trimmed;
+    if (!trimmed) return null;
+    if (/^(data:|blob:)/i.test(trimmed)) return { direct: trimmed };
+
+    const fullMatch = trimmed.match(/^https?:\/\/[^/]+\/storage\/v1\/object\/(?:public|sign|authenticated)\/([^/?#]+)\/([^?#]+)/i);
+    if (fullMatch) {
+      return { bucket: decodeURIComponent(fullMatch[1]), path: decodeURIComponent(fullMatch[2]), direct: trimmed };
+    }
+    if (/^https?:\/\//i.test(trimmed)) return { direct: trimmed };
+
+    const clean = trimmed.replace(/^\/+/, '').replace(/^storage\/v1\/object\/(?:public|sign|authenticated)\//i, '');
+    const parts = clean.split('/').filter(Boolean);
+    if (parts.length >= 2 && BUCKET_CANDIDATES.includes(parts[0])) {
+      return { bucket: parts[0], path: parts.slice(1).join('/') };
+    }
+    return { bucket: 'produk', path: clean };
+  }
+
+  function resolveStorageUrl(val) {
+    const ref = parseStorageRef(val);
+    if (!ref) return '';
+    if (ref.direct) return ref.direct;
     const baseUrl = window.sb?.supabaseUrl || 'https://lsvxjmndfvnnwknwbvxh.supabase.co';
-    const cleanPath = trimmed.replace(/^\/+/, '');
-    if (cleanPath.startsWith('storage/v1/object/')) return `${baseUrl}/${cleanPath}`;
-    const bucket = cleanPath.includes('/') ? '' : 'produk/';
-    return `${baseUrl}/storage/v1/object/public/${bucket}${cleanPath}`;
+    return `${baseUrl}/storage/v1/object/public/${encodeURIComponent(ref.bucket)}/${ref.path.split('/').map(encodeURIComponent).join('/')}`;
+  }
+
+  async function hydrateSignedPhotos(rows) {
+    if (!window.sb?.storage || !Array.isArray(rows) || !rows.length) return rows;
+    const candidates = new Map();
+    for (const it of rows) {
+      if (!it.rawFoto) continue;
+      const ref = parseStorageRef(it.rawFoto);
+      if (!ref || ref.direct) continue;
+      const key = `${ref.bucket}/${ref.path}`;
+      if (!signedUrlCache.has(key)) candidates.set(key, ref);
+    }
+    for (const [key, ref] of candidates.entries()) {
+      try {
+        const { data, error } = await window.sb.storage.from(ref.bucket).createSignedUrl(ref.path, 3600);
+        if (!error && data?.signedUrl) {
+          signedUrlCache.set(key, data.signedUrl);
+          continue;
+        }
+      } catch (_) {}
+      // Coba bucket alternatif jika path belum menyertakan nama bucket
+      for (const b of BUCKET_CANDIDATES) {
+        if (b === ref.bucket) continue;
+        try {
+          const { data, error } = await window.sb.storage.from(b).createSignedUrl(ref.path, 3600);
+          if (!error && data?.signedUrl) {
+            signedUrlCache.set(key, data.signedUrl);
+            break;
+          }
+        } catch (_) {}
+      }
+    }
+    return rows.map((it) => {
+      if (!it.rawFoto) return it;
+      const ref = parseStorageRef(it.rawFoto);
+      if (ref && !ref.direct) {
+        const signed = signedUrlCache.get(`${ref.bucket}/${ref.path}`);
+        if (signed) return { ...it, foto: signed };
+      }
+      return it;
+    });
   }
 
   function extractFotoUrl(m, r) {
@@ -391,6 +452,7 @@
           nama_produk: m.nama_produk || ep.nama_snapshot || r.nama_snapshot || r.id_produk,
           brand: m.brand || '',
           kategori: m.kategori || '',
+          rawFoto: (Array.isArray(m?.foto_gallery) ? m.foto_gallery[0] : m?.foto_gallery) || m?.foto_utama || m?.foto_url || m?.foto || m?.gambar || ep?.foto_snapshot || r?.foto_snapshot || '',
           foto: extractFotoUrl(m, ep) || extractFotoUrl(m, r),
           harga_modal: r.harga_modal ?? null,
           harga_jual: r.harga_jual ?? ep.harga_idr ?? 0,
@@ -406,6 +468,7 @@
           nama_produk: m.nama_produk || r.nama_snapshot || r.id_produk,
           brand: m.brand || '',
           kategori: m.kategori || '',
+          rawFoto: (Array.isArray(m?.foto_gallery) ? m.foto_gallery[0] : m?.foto_gallery) || m?.foto_utama || m?.foto_url || m?.foto || m?.gambar || r?.foto_snapshot || '',
           foto: extractFotoUrl(m, r),
           harga_modal: null,
           harga_jual: r.harga_idr,
@@ -418,6 +481,7 @@
       return;
     }
 
+    rows = await hydrateSignedPhotos(rows);
     eventItems = rows;
     itemCountBadge.textContent = `${rows.length} item`;
     if (!rows.length) {
@@ -428,7 +492,7 @@
     const storeLogoUrl = window.storeProfile?.logo_url || '/logo-jastipin-tan.png?v=20261220';
     itemsGrid.innerHTML = rows.map((it) => {
       const imgHtml = it.foto
-        ? `<img src="${esc(it.foto)}" alt="${esc(it.nama_produk)}" class="prod-thumb" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="prod-thumb-ph" style="display:none">Tanpa Foto</div>`
+        ? `<img src="${esc(it.foto)}" alt="${esc(it.nama_produk)}" class="prod-thumb" loading="lazy" onerror="if(this.dataset.fb){this.style.display='none';this.nextElementSibling.style.display='flex';return;}this.dataset.fb='1';this.src=this.src.replace('/object/public/','/object/sign/');"><div class="prod-thumb-ph" style="display:none">Tanpa Foto</div>`
         : `<div class="prod-thumb-ph">Tanpa Foto</div>`;
       const metaLabel = it.stok_event != null ? `Kuota: ${esc(it.stok_event)}` : (it.kategori ? esc(it.kategori) : 'Event Item');
       return `
@@ -567,7 +631,7 @@
     }
     const media = document.getElementById('detMedia');
     media.innerHTML = it.foto
-      ? `<img src="${esc(it.foto)}" alt="${esc(it.nama_produk)}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="prod-thumb-ph" style="display:none">Tanpa Foto</div><div class="prod-watermark"><img src="${esc(storeLogoUrl)}" alt="" onerror="this.style.display='none'"></div>`
+      ? `<img src="${esc(it.foto)}" alt="${esc(it.nama_produk)}" onerror="if(this.dataset.fb){this.style.display='none';this.nextElementSibling.style.display='flex';return;}this.dataset.fb='1';this.src=this.src.replace('/object/public/','/object/sign/');"><div class="prod-thumb-ph" style="display:none">Tanpa Foto</div><div class="prod-watermark"><img src="${esc(storeLogoUrl)}" alt="" onerror="this.style.display='none'"></div>`
       : `<div class="prod-thumb-ph">Tanpa Foto</div>`;
     document.getElementById('btnDetEdit').onclick = () => {
       closeProductDetailModal();
