@@ -734,6 +734,72 @@
     font-size: 0.92rem;
   }
 
+  /* Skeleton Loading */
+  @keyframes skShimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+  .sk-line, .sk-box {
+    background: linear-gradient(90deg,
+      color-mix(in srgb, var(--border) 55%, var(--bg)) 25%,
+      color-mix(in srgb, var(--surface) 75%, var(--brand) 25%) 50%,
+      color-mix(in srgb, var(--border) 55%, var(--bg)) 75%);
+    background-size: 200% 100%;
+    animation: skShimmer 1.35s ease-in-out infinite;
+    border-radius: 10px;
+  }
+  .sk-event-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sk-meta-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .sk-prod-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .sk-prod-media { width: 100%; aspect-ratio: 1 / 1; }
+  .sk-prod-body { padding: 12px 13px; display: flex; flex-direction: column; gap: 8px; }
+
+  /* Card Polish (preserving readability & hierarchy) */
+  .card-meta-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.76rem;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .card-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--brand);
+    font-weight: 800;
+    font-size: 0.78rem;
+  }
+  .event-meta .val.close-po-val {
+    color: #dc2626;
+    font-weight: 900;
+  }
+
   .hidden { display: none !important; }
 </style>
 <script src="https://unpkg.com/lucide@latest"></script>
@@ -845,7 +911,7 @@ function fmtDateId(d) {
   const dt = new Date(String(d).slice(0, 10) + 'T00:00:00');
   return Number.isNaN(dt.getTime())
     ? String(d)
-    : dt.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+    : dt.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
 }
 
 function fmtClosePo(ev) {
@@ -854,7 +920,7 @@ function fmtClosePo(ev) {
   if (String(raw).includes('T') || String(raw).includes(':')) {
     const dt = new Date(raw);
     if (!Number.isNaN(dt.getTime())) {
-      const tgl = dt.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+      const tgl = dt.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
       const jam = dt.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
       return `${tgl} · ${jam} WIB`;
     }
@@ -1131,7 +1197,7 @@ async function loadEvents() {
     } else {
       document.getElementById('eventListView').classList.add('hidden');
       document.getElementById('eventDetailView').classList.remove('hidden');
-      document.getElementById('eventDetailView').innerHTML = '<div class="empty-state">Memuat detail event...</div>';
+      document.getElementById('eventDetailView').innerHTML = renderEventDetailSkeleton();
     }
     try {
       await fetchEventsFresh();
@@ -1151,7 +1217,7 @@ async function loadEvents() {
     renderEvents();
     if (cache.fresh) return;
   } else {
-    document.getElementById('eventSections').innerHTML = '<div class="empty-state">Memuat event...</div>';
+    document.getElementById('eventSections').innerHTML = renderEventListSkeleton(6);
   }
 
   try {
@@ -1482,6 +1548,65 @@ window.onToggleNotif = function (id) {
   document.getElementById('btnNotif')?.classList.toggle('active', active);
 };
 
+function renderEventListSkeleton(count = 6) {
+  const cards = Array.from({ length: count }, () => `
+    <div class="sk-event-card" aria-hidden="true">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="sk-line" style="height:18px;width:72%"></div>
+        <div class="sk-line" style="height:20px;width:96px;border-radius:999px"></div>
+      </div>
+      <div class="sk-meta-box">
+        <div class="sk-line" style="height:13px;width:100%"></div>
+        <div class="sk-line" style="height:13px;width:92%"></div>
+        <div class="sk-line" style="height:13px;width:96%"></div>
+        <div class="sk-line" style="height:13px;width:78%"></div>
+      </div>
+    </div>
+  `).join('');
+  return `
+    <section class="phase-section">
+      <div class="phase-divider">
+        <div class="sk-line" style="height:16px;width:140px"></div>
+        <div class="sk-line" style="height:14px;width:64px"></div>
+      </div>
+      <div class="event-grid">${cards}</div>
+    </section>
+  `;
+}
+
+function renderEventDetailSkeleton(ev) {
+  const prodCards = Array.from({ length: 4 }, () => `
+    <div class="sk-prod-card" aria-hidden="true">
+      <div class="sk-prod-media sk-box" style="border-radius:0"></div>
+      <div class="sk-prod-body">
+        <div class="sk-line" style="height:15px;width:86%"></div>
+        <div class="sk-line" style="height:12px;width:54%"></div>
+        <div class="sk-line" style="height:16px;width:62%"></div>
+      </div>
+    </div>
+  `).join('');
+  return `
+    <section class="detail-card" aria-hidden="true">
+      <div class="sk-line" style="height:28px;width:120px;border-radius:999px;margin-bottom:14px"></div>
+      <div class="sk-line" style="height:28px;width:60%;margin-bottom:10px"></div>
+      <div class="sk-line" style="height:15px;width:42%;margin-bottom:18px"></div>
+      <div class="detail-schedule-grid">
+        <div class="schedule-box"><div class="sk-line" style="height:12px;width:45%;margin-bottom:6px"></div><div class="sk-line" style="height:17px;width:75%"></div></div>
+        <div class="schedule-box"><div class="sk-line" style="height:12px;width:45%;margin-bottom:6px"></div><div class="sk-line" style="height:17px;width:75%"></div></div>
+        <div class="schedule-box close-po close-po-mobile-full"><div class="sk-line" style="height:12px;width:45%;margin-bottom:6px"></div><div class="sk-line" style="height:17px;width:82%"></div></div>
+        <div class="schedule-box ready-mobile-full"><div class="sk-line" style="height:12px;width:45%;margin-bottom:6px"></div><div class="sk-line" style="height:17px;width:75%"></div></div>
+      </div>
+    </section>
+    <section>
+      <div class="phase-divider">
+        <div class="sk-line" style="height:16px;width:150px"></div>
+        <div class="sk-line" style="height:14px;width:60px"></div>
+      </div>
+      <div class="product-grid">${prodCards}</div>
+    </section>
+  `;
+}
+
 function renderCard(ev, phase) {
   const id = String(ev.id_event || ev.id || '');
   const href = `/event.html?event=${encodeURIComponent(id)}`;
@@ -1498,10 +1623,14 @@ function renderCard(ev, phase) {
       <div class="event-meta">
         <span class="lbl">Mulai</span><span class="val">${esc(fmtDateId(ev.tanggal_mulai))}</span>
         <span class="lbl">Selesai</span><span class="val">${esc(fmtDateId(ev.tanggal_selesai))}</span>
-        <span class="lbl">Close PO</span><span class="val" style="color:#dc2626;font-weight:800">${esc(fmtClosePo(ev))}</span>
+        <span class="lbl">Close PO</span><span class="val close-po-val">${esc(fmtClosePo(ev))}</span>
         <span class="lbl">Lokasi</span><span class="val">${esc(lokasi)}</span>
         <span class="lbl">Tanggal Ready</span><span class="val">${esc(fmtDateId(ev.tanggal_ready))}</span>
         <span class="lbl">Barang</span><span class="val">${totalBrg} barang</span>
+      </div>
+      <div class="card-meta-head">
+        <span>${esc(ev.id_event || '')}</span>
+        <span class="card-cta">Lihat Barang →</span>
       </div>
     </a>
   `;
