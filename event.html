@@ -891,7 +891,7 @@
 <div id="miniToast" class="toast-mini hidden"></div>
 
 <script>
-const CACHE_KEY = 'jastipin_events_cache_v6';
+const CACHE_KEY = 'jastipin_events_cache_v7';
 const CACHE_TTL = 1000 * 60 * 5;
 const NOTIF_KEY = 'jastipin_event_notif_v1';
 const WISH_KEY  = 'jastipin_event_wishlist_v1';
@@ -1203,6 +1203,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 async function loadEvents() {
+  STATE.selectedId = new URLSearchParams(location.search).get('event') || STATE.selectedId || '';
   const cache = loadCache();
 
   if (STATE.selectedId) {
@@ -1720,9 +1721,27 @@ function renderEvents() {
   if (window.lucide) lucide.createIcons();
 }
 
+async function waitForSupabase(maxMs = 4000) {
+  const start = Date.now();
+  while (!window.sb && (Date.now() - start) < maxMs) {
+    await new Promise((r) => setTimeout(r, 80));
+  }
+  return !!window.sb;
+}
+
 (async function () {
   if (window.lucide) lucide.createIcons();
-  if (typeof loadStoreProfile === 'function') await loadStoreProfile();
+  try {
+    if (typeof loadStoreProfile === 'function') {
+      await Promise.race([
+        Promise.resolve(loadStoreProfile()),
+        new Promise((r) => setTimeout(r, 3000))
+      ]);
+    }
+  } catch (err) {
+    console.warn('loadStoreProfile gagal:', err);
+  }
+  await waitForSupabase(4000);
   await loadEvents();
 })();
 </script>
@@ -1731,7 +1750,7 @@ function renderEvents() {
 (function(){
   if (window.__JT_SHELL_ROUTER__) return;
   window.__JT_SHELL_ROUTER__ = true;
-  const SHELL_TARGETS = ['/admin_dashboard', '/admin_dashboard.html', '/admin_event', '/admin_event.html', '/admin_event_detail', '/admin_event_detail.html', '/admin_katalog', '/admin_katalog.html', '/event', '/event.html'];
+  const SHELL_TARGETS = ['/admin_dashboard', '/admin_dashboard.html', '/admin_event', '/admin_event.html', '/admin_event_detail', '/admin_event_detail.html', '/admin_katalog', '/admin_katalog.html'];
   function isShellNav(href) {
     try {
       const u = new URL(href, location.origin);
