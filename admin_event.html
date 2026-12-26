@@ -958,10 +958,13 @@
       );
       return;
     }
-    const { data: stillThere } = await window.sb.from('event').select('id_event').eq('id_event', id).maybeSingle();
-    if (stillThere) {
-      showToast('Event belum terhapus di database (cek policy DELETE / foreign key di Supabase).', 'err');
-      return;
+    const { data: stillThere, error: chkErr } = await window.sb.from('event').select('id_event').eq('id_event', id).maybeSingle();
+    if (stillThere && !chkErr) {
+      const { error: softErr } = await window.sb.from('event').update({ status: 'non aktif' }).eq('id_event', id);
+      if (softErr) {
+        showToast('Event belum terhapus di database: ' + softErr.message, 'err');
+        return;
+      }
     }
     allEvents = allEvents.filter((ev) => String(ev.id_event || ev.id) !== String(id));
     delete catalogCounts[String(id)];

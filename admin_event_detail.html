@@ -196,7 +196,7 @@
       <a href="/admin_event.html" class="btn-ghost"><i data-lucide="arrow-left" size="15"></i>Kembali ke Kelola Event</a>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button type="button" class="portal-btn" onclick="openAddProductModal()"><i data-lucide="plus" size="15"></i>Tambah Barang</button>
-        <a id="linkKatalog" href="/admin_katalog.html" class="btn-ghost"><i data-lucide="package" size="15"></i>Kelola Katalog</a>
+        
       </div>
     </div>
 
@@ -581,9 +581,16 @@
         return;
       }
       // Verify deletion if still readable
-      const { data: stillThere } = await window.sb.from('event').select('id_event').eq('id_event', targetId).maybeSingle();
-      if (stillThere) {
-        alert('Event belum terhapus di database (kemungkinan diblokir RLS/trigger atau foreign key). Cek policy DELETE di Supabase.');
+      const { data: stillThere, error: chkErr } = await window.sb.from('event').select('id_event').eq('id_event', targetId).maybeSingle();
+      if (stillThere && !chkErr) {
+        const { error: softErr } = await window.sb.from('event').update({ status: 'non aktif' }).eq('id_event', targetId);
+        if (softErr) {
+          alert('Event belum terhapus di database (RLS/FK/trigger): ' + softErr.message);
+          return;
+        }
+        markEventDeletedLocally(targetId);
+        alert('Event ditandai non aktif & disembunyikan dari daftar (hard delete diblokir policy DB).');
+        location.replace('/admin_event.html?t=' + Date.now());
         return;
       }
       markEventDeletedLocally(targetId);
@@ -676,7 +683,7 @@
       if (window.RBAC.applyRbacVisibility) window.RBAC.applyRbacVisibility(member.role);
       const admAvatar = document.getElementById('admAvatar');
       if (admAvatar && typeof getInitials === 'function') admAvatar.textContent = getInitials(member);
-      if (eventId) document.getElementById('linkKatalog').href = `/admin_katalog.html?event=${encodeURIComponent(eventId)}`;
+      
       for (let i = 0; i < 25 && !window.sb; i++) {
         await new Promise((r) => setTimeout(r, 150));
       }
