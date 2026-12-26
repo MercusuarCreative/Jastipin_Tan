@@ -76,6 +76,20 @@
   .chain-step-bar { display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 800; color: var(--muted); margin-bottom: 12px; }
   .chain-step-bar .step-active { color: var(--text); background: color-mix(in srgb, var(--brand) 22%, var(--bg)); padding: 3px 9px; border-radius: 999px; }
 
+
+  @keyframes skShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+  .sk-line, .sk-box {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--border) 55%, var(--bg)) 25%, color-mix(in srgb, var(--surface) 75%, var(--brand) 25%) 50%, color-mix(in srgb, var(--border) 55%, var(--bg)) 75%);
+    background-size: 200% 100%;
+    animation: skShimmer 1.35s ease-in-out infinite;
+    border-radius: 10px;
+  }
+  .sk-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+  .sk-kv { display: grid; grid-template-columns: 108px 1fr; gap: 8px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+  .sk-prod-card { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+  .sk-prod-media { width: 100%; aspect-ratio: 1 / 1; }
+  .sk-prod-body { padding: 10px 11px; display: flex; flex-direction: column; gap: 7px; }
+
 </style>
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -113,7 +127,11 @@
       <div class="search-box"><input type="text" id="qSearch" class="input" placeholder="Cari event, lokasi..." oninput="renderEvents()"></div>
     </div>
 
-    <div id="eventGrid" class="event-cards-grid"><div class="ev-card" style="color:var(--muted)">Memuat event...</div></div>
+    <div id="eventGrid" class="event-cards-grid">
+      <div class="sk-card"><div class="sk-line" style="height:20px;width:62%"></div><div class="sk-kv"><div class="sk-line" style="height:14px"></div><div class="sk-line" style="height:14px"></div><div class="sk-line" style="height:14px"></div><div class="sk-line" style="height:14px"></div></div><div class="sk-line" style="height:16px;width:40%"></div></div>
+      <div class="sk-card"><div class="sk-line" style="height:20px;width:55%"></div><div class="sk-kv"><div class="sk-line" style="height:14px"></div><div class="sk-line" style="height:14px"></div><div class="sk-line" style="height:14px"></div><div class="sk-line" style="height:14px"></div></div><div class="sk-line" style="height:16px;width:35%"></div></div>
+      <div class="sk-card"><div class="sk-line" style="height:20px;width:70%"></div><div class="sk-kv"><div class="sk-line" style="height:14px"></div><div class="sk-line" style="height:14px"></div><div class="sk-line" style="height:14px"></div><div class="sk-line" style="height:14px"></div></div><div class="sk-line" style="height:16px;width:45%"></div></div>
+    </div>
 
     <div class="table-card hidden" id="tableSection">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
@@ -136,7 +154,11 @@
               <th>Aksi</th>
             </tr>
           </thead>
-          <tbody id="eventTableBody"><tr><td colspan="10" style="color:var(--muted)">Memuat data...</td></tr></tbody>
+          <tbody id="eventTableBody">
+      <tr><td colspan="10"><div class="sk-line" style="height:18px;width:100%;margin:4px 0"></div></td></tr>
+      <tr><td colspan="10"><div class="sk-line" style="height:18px;width:92%;margin:4px 0"></div></td></tr>
+      <tr><td colspan="10"><div class="sk-line" style="height:18px;width:96%;margin:4px 0"></div></td></tr>
+    </tbody>
         </table>
       </div>
     </div>
@@ -375,6 +397,7 @@
   function setStatusTab(tab) {
     activeTab = tab;
     document.querySelectorAll('#statusTabs .seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+    try { sessionStorage.setItem(cacheKey, JSON.stringify({ events: allEvents, counts: catalogCounts, ts: Date.now() })); } catch (_) {}
     renderEvents();
   }
 
@@ -589,9 +612,21 @@
   })();
 
   async function loadData() {
+    const cacheKey = 'jt_ev_list_v1';
+    try {
+      const raw = sessionStorage.getItem(cacheKey);
+      if (raw && !allEvents.length) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed?.events)) {
+          allEvents = parsed.events;
+          catalogCounts = parsed.counts || {};
+          renderEvents();
+        }
+      }
+    } catch (_) {}
     const [{ data: evData, error }, { data: epData }] = await Promise.all([
-      window.sb.from('event').select('*').order('created_at', { ascending: false }),
-      window.sb.from('event_produk').select('id_event, aktif_di_event').eq('aktif_di_event', true)
+      window.sb.from('event').select('id_event,nama_event,lokasi,kota,negara,tanggal_mulai,tanggal_selesai,close_po,tanggal_ready,deskripsi,status,created_at').order('created_at', { ascending: false }).limit(200),
+      window.sb.from('event_produk').select('id_event').eq('aktif_di_event', true).limit(2000)
     ]);
     if (error) {
       eventGrid.innerHTML = `<div class="ev-card" style="color:var(--danger)">Gagal memuat event: ${esc(error.message)}</div>`;
@@ -897,36 +932,24 @@
     }
   }
   async function deleteEvent(id) {
-    if (!confirm('Nonaktifkan event ' + id + '?')) return;
-    const actor = me?.id_anggota || me?.nama || null;
-    let error = null;
-    if (typeof window.sb.rpc === 'function') {
-      const rpcRes = await window.sb.rpc('set_event_status', {
-        p_id_event: id,
-        p_status: 'non aktif',
-        p_actor: actor
-      });
-      if (!rpcRes.error) {
-        error = null;
-      } else {
-        const upd = await window.sb.from('event').update({ status: 'non aktif', updated_by: actor, updated_at: new Date().toISOString() }).eq('id_event', id);
-        error = upd.error;
-      }
-    } else {
-      const upd = await window.sb.from('event').update({ status: 'non aktif', updated_by: actor, updated_at: new Date().toISOString() }).eq('id_event', id);
-      error = upd.error;
-    }
+    if (!confirm('Hapus permanen event ' + id + '? Data event akan dihapus dari database.')) return;
+    await window.sb.from('event_produk').delete().eq('id_event', id);
+    await window.sb.from('produk_harga').delete().eq('id_event', id);
+    const { error } = await window.sb.from('event').delete().eq('id_event', id);
     if (error) {
       const isRls = /row-level security/i.test(String(error.message || ''));
       showToast(
         isRls
-          ? 'Ditolak RLS Supabase saat menonaktifkan event. Jalankan supabase_event_rls_fix.sql.'
+          ? 'Ditolak RLS Supabase saat menghapus event. Pastikan policy DELETE di tabel event aktif.'
           : error.message,
         'err'
       );
       return;
     }
-    await loadData();
+    allEvents = allEvents.filter((ev) => String(ev.id_event || ev.id) !== String(id));
+    delete catalogCounts[String(id)];
+    showToast('Event berhasil dihapus permanen.', 'ok');
+    renderEvents();
   }
 </script>
 </body>

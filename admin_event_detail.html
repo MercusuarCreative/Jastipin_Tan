@@ -114,6 +114,20 @@
   .share-option-btn { justify-content: center; padding: 13px 14px; font-weight: 800; }
   .share-preview-box { margin-top: 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); font-size: 0.78rem; color: var(--text); white-space: pre-wrap; max-height: 180px; overflow-y: auto; }
   .hidden { display: none !important; }
+
+  @keyframes skShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+  .sk-line, .sk-box {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--border) 55%, var(--bg)) 25%, color-mix(in srgb, var(--surface) 75%, var(--brand) 25%) 50%, color-mix(in srgb, var(--border) 55%, var(--bg)) 75%);
+    background-size: 200% 100%;
+    animation: skShimmer 1.35s ease-in-out infinite;
+    border-radius: 10px;
+  }
+  .sk-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+  .sk-kv { display: grid; grid-template-columns: 108px 1fr; gap: 8px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+  .sk-prod-card { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+  .sk-prod-media { width: 100%; aspect-ratio: 1 / 1; }
+  .sk-prod-body { padding: 10px 11px; display: flex; flex-direction: column; gap: 7px; }
+
 </style>
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -192,7 +206,7 @@
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <span id="evStatus" class="status-pill">Aktif</span>
           <button type="button" id="btnEditEvent" class="btn-ghost ev-icon-btn" onclick="openEditEventModal()" title="Edit Event" aria-label="Edit Event"><i data-lucide="pencil" size="15"></i></button>
-          <button type="button" id="btnDeleteEvent" class="btn-danger ev-icon-btn" onclick="deleteCurrentEvent()" title="Nonaktifkan Event" aria-label="Hapus Event"><i data-lucide="trash-2" size="15"></i></button>
+          <button type="button" id="btnDeleteEvent" class="btn-danger ev-icon-btn" onclick="deleteCurrentEvent()" title="Hapus Event" aria-label="Hapus Event"><i data-lucide="trash-2" size="15"></i></button>
         </div>
       </div>
       <div class="meta-grid">
@@ -212,7 +226,10 @@
         <span id="itemCountBadge" style="font-size:0.82rem;font-weight:800;color:var(--muted)">0 item</span>
       </div>
       <div id="itemsGrid" class="items-grid">
-        <div style="color:var(--muted)">Memuat barang...</div>
+        <div class="sk-prod-card"><div class="sk-prod-media sk-box" style="border-radius:0"></div><div class="sk-prod-body"><div class="sk-line" style="height:15px;width:85%"></div><div class="sk-line" style="height:12px;width:55%"></div><div class="sk-line" style="height:16px;width:65%"></div></div></div>
+        <div class="sk-prod-card"><div class="sk-prod-media sk-box" style="border-radius:0"></div><div class="sk-prod-body"><div class="sk-line" style="height:15px;width:78%"></div><div class="sk-line" style="height:12px;width:50%"></div><div class="sk-line" style="height:16px;width:60%"></div></div></div>
+        <div class="sk-prod-card"><div class="sk-prod-media sk-box" style="border-radius:0"></div><div class="sk-prod-body"><div class="sk-line" style="height:15px;width:90%"></div><div class="sk-line" style="height:12px;width:60%"></div><div class="sk-line" style="height:16px;width:70%"></div></div></div>
+        <div class="sk-prod-card"><div class="sk-prod-media sk-box" style="border-radius:0"></div><div class="sk-prod-body"><div class="sk-line" style="height:15px;width:75%"></div><div class="sk-line" style="height:12px;width:45%"></div><div class="sk-line" style="height:16px;width:58%"></div></div></div>
       </div>
     </section>
   </main>
@@ -507,37 +524,29 @@
     }
   }
   async function deleteCurrentEvent() {
-    const delBtn = document.getElementById('btnDeleteEvent');
-    if (delBtn?.disabled) return;
     const targetId = currentEventData?.id_event || eventId;
     if (!targetId) return;
-    if (!confirm(`Nonaktifkan event ${targetId}? Event akan ditandai non aktif.`)) return;
-    const member = typeof getMemberSession === 'function' ? getMemberSession() : null;
-    const actor = member?.id_anggota || member?.nama || null;
-    let err = null;
-    if (typeof window.sb.rpc === 'function') {
-      const rpcRes = await window.sb.rpc('set_event_status', {
-        p_id_event: targetId,
-        p_status: 'non aktif',
-        p_actor: actor
-      });
-      if (rpcRes.error) {
-        const upd = await window.sb.from('event').update({ status: 'non aktif', updated_by: actor, updated_at: new Date().toISOString() }).eq('id_event', targetId);
-        err = upd.error;
+    if (!confirm(`Hapus permanen event ${targetId}? Data event akan dihapus dari database.`)) return;
+    const delBtn = document.getElementById('btnDeleteEvent');
+    if (delBtn) delBtn.disabled = true;
+    try {
+      await window.sb.from('event_produk').delete().eq('id_event', targetId);
+      await window.sb.from('produk_harga').delete().eq('id_event', targetId);
+      const { error } = await window.sb.from('event').delete().eq('id_event', targetId);
+      if (error) {
+        const isRls = /row-level security/i.test(String(error.message || ''));
+        alert(
+          isRls
+            ? 'Ditolak RLS Supabase saat menghapus event. Pastikan policy DELETE di tabel event aktif.'
+            : 'Gagal menghapus event: ' + error.message
+        );
+        return;
       }
-    } else {
-      const upd = await window.sb.from('event').update({ status: 'non aktif', updated_by: actor, updated_at: new Date().toISOString() }).eq('id_event', targetId);
-      err = upd.error;
+      alert('Event berhasil dihapus permanen.');
+      location.href = '/admin_event.html';
+    } finally {
+      if (delBtn) delBtn.disabled = false;
     }
-    if (err) {
-      const msg = /row-level security/i.test(err.message || '')
-        ? 'Ditolak RLS Supabase saat menonaktifkan event. Jalankan supabase_event_rls_fix.sql.'
-        : err.message;
-      showToast(msg, 'err');
-      return;
-    }
-    showToast('Event berhasil dinonaktifkan.', 'ok');
-    await loadEventInfo();
   }
 
   function formatThousandsId(val) { const d = String(val ?? '').replace(/[^0-9]/g, ''); return d ? Number(d).toLocaleString('id-ID') : ''; }
@@ -633,8 +642,24 @@
         itemsGrid.innerHTML = '<div style="color:var(--danger)">Gagal koneksi ke database. Coba refresh atau cek console.</div>';
         return;
       }
-      await Promise.all([loadEventInfo(), loadMasterProduk()]);
-      await loadEventProducts();
+      const evCacheKey = 'jt_ev_detail_' + (eventId || '');
+      try {
+        const cached = JSON.parse(sessionStorage.getItem(evCacheKey) || 'null');
+        if (cached?.event) {
+          currentEventData = cached.event;
+          document.getElementById('evTitle').textContent = cached.event.nama_event || cached.event.judul_event || eventId;
+          applyEventStatusBadge(cached.event);
+        }
+        if (Array.isArray(cached?.items) && cached.items.length) {
+          eventItems = cached.items;
+          itemCountBadge.textContent = `${cached.items.length} item`;
+          renderEventGrid(cached.items);
+        }
+      } catch (_) {}
+      await Promise.all([loadEventInfo(), loadMasterProduk(), loadEventProducts()]);
+      try {
+        sessionStorage.setItem(evCacheKey, JSON.stringify({ event: currentEventData, items: eventItems.slice(0, 80), ts: Date.now() }));
+      } catch (_) {}
     } catch (err) {
       console.error('[admin_event_detail] init error:', err);
       document.getElementById('evTitle').textContent = eventId || 'Event';
