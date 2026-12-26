@@ -102,7 +102,11 @@
 <script src="/admin_layout.js"></script>
 </head>
 <body>
-<script>renderStatusBar({ mode: 'admin', activeTab: 'admin' });</script>
+<script>
+  if (typeof renderStatusBar === 'function') {
+    renderStatusBar({ mode: 'admin', activeTab: 'admin' });
+  }
+</script>
 
 <div class="admin-shell">
   <div id="adminSidebarMount"></div>
@@ -169,13 +173,33 @@
 <script>
   let me = null;
 
+  async function waitForSupabase(maxMs = 4000) {
+    const start = Date.now();
+    while (!window.sb && (Date.now() - start) < maxMs) {
+      await new Promise((r) => setTimeout(r, 80));
+    }
+    return !!window.sb;
+  }
+
+  function isActiveEvent(ev) {
+    const st = String(ev?.status || '').toLowerCase().trim();
+    if (!st) return false;
+    if (/non\s*aktif|nonaktif|tutup|batal|selesai|berakhir|expired/i.test(st)) return false;
+    return st === 'aktif' || st === 'berlangsung' || st === 'open' || st === 'buka';
+  }
+
   (async function () {
     if (window.lucide && typeof window.lucide.createIcons === 'function') {
       window.lucide.createIcons();
     }
-    if (typeof loadStoreProfile === 'function') {
-      await loadStoreProfile();
-    }
+    try {
+      if (typeof loadStoreProfile === 'function') {
+        await Promise.race([
+          Promise.resolve(loadStoreProfile()),
+          new Promise((r) => setTimeout(r, 2500))
+        ]);
+      }
+    } catch (_) {}
 
     const member = typeof getMemberSession === 'function' ? getMemberSession() : null;
     if (!member || !window.RBAC || !window.RBAC.isAdminRole(member.role)) {
@@ -195,21 +219,29 @@
     if (admAvatar && typeof getInitials === 'function') {
       admAvatar.textContent = getInitials(member);
     }
-    if (window.initAdminPage) {
+    if (typeof window.initAdminPage === 'function') {
       await window.initAdminPage();
     }
   })();
 
   window.initAdminPage = async function () {
-    const [{ data: ev, error: evErr }, { data: ag, error: agErr }] = await Promise.all([
-      window.sb.from('event').select('id_event,status'),
-      window.sb.from('anggota').select('id_anggota')
-    ]);
-    if (evErr || agErr) return;
-    const events = ev || [];
-    document.getElementById('kEventTotal').textContent = events.length;
-    document.getElementById('kEventAktif').textContent = events.filter((x) => x.status === 'aktif').length;
-    document.getElementById('kAnggota').textContent = (ag || []).length;
+    const ok = await waitForSupabase(4000);
+    if (!ok || !window.sb) return;
+    try {
+      const [{ data: ev, error: evErr }, { data: ag, error: agErr }] = await Promise.all([
+        window.sb.from('event').select('id_event,status'),
+        window.sb.from('anggota').select('id_anggota')
+      ]);
+      if (!evErr && Array.isArray(ev)) {
+        document.getElementById('kEventTotal').textContent = String(ev.length);
+        document.getElementById('kEventAktif').textContent = String(ev.filter(isActiveEvent).length);
+      }
+      if (!agErr && Array.isArray(ag)) {
+        document.getElementById('kAnggota').textContent = String(ag.length);
+      }
+    } catch (err) {
+      console.warn('initAdminPage error:', err);
+    }
   };
 </script>
 </body>
