@@ -39,66 +39,6 @@
     box-shadow: 0 6px 24px rgba(74, 50, 43, 0.06);
   }
 
-  .hero {
-    background: linear-gradient(135deg, var(--text) 0%, #63433A 65%, var(--brand) 160%);
-    color: #FDF5F3;
-    border-radius: 22px;
-    padding: 24px 22px;
-    margin-bottom: 22px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  @media (min-width: 900px) {
-    .hero {
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-      padding: 30px 36px;
-    }
-  }
-
-  .hero-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 12px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.16);
-    font-size: 0.74rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    width: fit-content;
-  }
-
-  .hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-
-  .hero-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 10px 16px;
-    border-radius: 999px;
-    background: #fff;
-    color: #4A322B;
-    font-weight: 700;
-    font-size: 0.86rem;
-    border: none;
-    cursor: pointer;
-  }
-
-  .hero-btn-ghost {
-    background: rgba(255, 255, 255, 0.14);
-    color: #FDF5F3;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-  }
-
   .section-head {
     display: flex;
     align-items: center;
@@ -142,34 +82,6 @@
     border-color: var(--text);
   }
 
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin-bottom: 12px;
-  }
-
-  .field label {
-    font-size: 0.8rem;
-    color: var(--muted);
-    font-weight: 600;
-  }
-
-  .input {
-    width: 100%;
-    padding: 10px 14px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--bg);
-    color: var(--text);
-    box-sizing: border-box;
-  }
-
-  .input:focus {
-    outline: none;
-    border-color: var(--brand);
-  }
-
   .badge {
     display: inline-flex;
     align-items: center;
@@ -185,6 +97,11 @@
   .badge-aktif {
     background: #dcfce7;
     color: #166534;
+  }
+
+  .badge-draft {
+    background: #fef9c3;
+    color: #854d0e;
   }
 
   .badge-nonaktif {
@@ -228,173 +145,6 @@
     }
   }
 
-  .auth-wrap {
-    max-width: 440px;
-    margin: 42px auto 48px;
-    padding: 0 16px;
-  }
-
-  .auth-tabs {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
-    background: rgba(232, 122, 144, 0.16);
-    padding: 5px;
-    border-radius: 14px;
-    margin-bottom: 18px;
-  }
-
-  .auth-tab {
-    padding: 9px 12px;
-    border: none;
-    border-radius: 10px;
-    background: none;
-    color: var(--muted);
-    font-weight: 700;
-    cursor: pointer;
-  }
-
-  .auth-tab.active {
-    background: var(--surface);
-    color: var(--text);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  }
-
-  .auth-row-meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 16px;
-    font-size: 0.84rem;
-    color: var(--muted);
-  }
-
-  .auth-check {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
-    color: var(--text);
-    font-weight: 500;
-  }
-
-  .auth-check input {
-    accent-color: var(--brand);
-    width: 16px;
-    height: 16px;
-  }
-
-  .admin-shell {
-    width: 100%;
-    max-width: none;
-    margin: 18px 0 0;
-    padding: 0 16px 48px;
-    display: block;
-    box-sizing: border-box;
-  }
-
-  @media (min-width: 1024px) {
-    .admin-shell {
-      display: grid;
-      grid-template-columns: 255px minmax(0, 1fr);
-      gap: 22px;
-      align-items: start;
-      padding: 0 28px 56px;
-    }
-  }
-
-  .admin-sidebar {
-    display: none;
-  }
-
-  @media (min-width: 1024px) {
-    .admin-sidebar {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 16px 12px;
-      box-shadow: 0 10px 30px rgba(74, 50, 43, 0.06);
-      position: sticky;
-      top: 92px;
-    }
-  }
-
-  .admin-mobile-tabs {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    padding-bottom: 6px;
-    margin-bottom: 14px;
-  }
-
-  @media (min-width: 1024px) {
-    .admin-mobile-tabs {
-      display: none;
-    }
-  }
-
-  .side-group {
-    font-size: 0.68rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    color: var(--muted);
-    text-transform: uppercase;
-    padding: 10px 12px 4px;
-  }
-
-  .side-btn {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 10px 12px;
-    border-radius: 12px;
-    border: none;
-    background: none;
-    color: var(--muted);
-    text-align: left;
-    cursor: pointer;
-    font-size: 0.88rem;
-    font-weight: 600;
-  }
-
-  .side-btn-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .side-btn.active,
-  .side-btn:hover {
-    background: var(--text);
-    color: var(--bg);
-  }
-
-  .admin-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 18px;
-  }
-
-  .event-cards {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 14px;
-  }
-
-  @media (min-width: 900px) {
-    .event-cards {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
   .event-meta {
     margin-top: 10px;
     border-top: 1px solid var(--border);
@@ -417,64 +167,14 @@
     font-weight: 700;
   }
 
-  .kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-    margin-bottom: 18px;
-  }
-
-  .kpi-val {
-    font-size: 1.35rem;
+  .close-po-val {
+    color: #dc2626;
     font-weight: 800;
-    margin-top: 6px;
   }
 
-  .table-wrap {
-    overflow-x: auto;
-  }
-
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.86rem;
-  }
-
-  th, td {
-    padding: 11px 14px;
-    border-bottom: 1px solid var(--border);
-    text-align: left;
-    white-space: nowrap;
-  }
-
-  th {
-    background: var(--bg);
-    color: var(--muted);
-    font-weight: 600;
-  }
-
-  .msg {
-    padding: 10px 14px;
-    border-radius: 12px;
-    font-size: 0.85rem;
-    margin-bottom: 12px;
-    display: none;
-  }
-
-  .msg.show {
-    display: block;
-  }
-
-  .msg-err {
-    background: #fef2f2;
-    color: var(--danger);
-    border: 1px solid #fecaca;
-  }
-
-  .msg-ok {
-    background: #f0fdf4;
-    color: var(--ok);
-    border: 1px solid #bbf7d0;
+  .ready-val {
+    color: #16a34a;
+    font-weight: 800;
   }
 </style>
 <script src="https://unpkg.com/lucide@latest"></script>
@@ -486,8 +186,6 @@
 <script>renderStatusBar({ mode: 'app', activeTab: 'home' });</script>
 
 <main class="container">
-
-
   <div class="pill-row">
     <span class="chip active">Semua Event</span>
     <span class="chip">Skincare &amp; Beauty</span>
@@ -560,66 +258,134 @@
       .replace(/'/g, '&#39;');
   }
 
+  function isNonActiveStatus(ev) {
+    const st = String(ev?.status || '').toLowerCase().trim();
+    return /non\s*aktif|nonaktif|tutup|batal|selesai|berakhir|expired/i.test(st);
+  }
+
+  function fmtDateShort(d) {
+    if (!d) return '-';
+    const dt = new Date(String(d).slice(0, 10) + 'T00:00:00');
+    return Number.isNaN(dt.getTime())
+      ? String(d)
+      : dt.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+
+  function fmtClosePoShort(ev) {
+    const raw = ev?.close_po || ev?.batas_po || ev?.deadline_po || ev?.tanggal_tutup_po || ev?.tanggal_selesai;
+    if (!raw) return '-';
+    if (String(raw).includes('T') || String(raw).includes(':')) {
+      const dt = new Date(raw);
+      if (!Number.isNaN(dt.getTime())) {
+        const tgl = dt.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+        const hh = String(dt.getHours()).padStart(2, '0');
+        const mm = String(dt.getMinutes()).padStart(2, '0');
+        return `${tgl} · ${hh}.${mm}`;
+      }
+    }
+    const jam = String(ev?.jam_close_po || ev?.waktu_close_po || '16:00').replace(':', '.');
+    return `${fmtDateShort(raw)} · ${jam}`;
+  }
+
+  function getPhase(ev) {
+    if (isNonActiveStatus(ev)) return null;
+    const nowLocal = new Date();
+    const today = `${nowLocal.getFullYear()}-${String(nowLocal.getMonth() + 1).padStart(2, '0')}-${String(nowLocal.getDate()).padStart(2, '0')}`;
+    const mulai = String(ev.tanggal_mulai || '').slice(0, 10);
+    const selesai = String(ev.tanggal_selesai || '').slice(0, 10);
+    if (selesai && selesai < today) return { key: 'selesai', rank: 2, label: 'Selesai', cls: 'badge-nonaktif' };
+    if (mulai && mulai > today) return { key: 'menunggu', rank: 1, label: 'Akan Datang', cls: 'badge-draft' };
+    return { key: 'berlangsung', rank: 0, label: 'Berlangsung', cls: 'badge-aktif' };
+  }
+
+  async function waitForSupabase(maxMs = 4000) {
+    const start = Date.now();
+    while (!window.sb && (Date.now() - start) < maxMs) {
+      await new Promise((r) => setTimeout(r, 80));
+    }
+    return !!window.sb;
+  }
+
   (async function () {
     if (window.lucide && typeof window.lucide.createIcons === 'function') {
       window.lucide.createIcons();
     }
-    await loadStoreProfile();
+    try {
+      if (typeof loadStoreProfile === 'function') {
+        await Promise.race([
+          Promise.resolve(loadStoreProfile()),
+          new Promise((r) => setTimeout(r, 2500))
+        ]);
+      }
+    } catch (_) {}
 
     const member = typeof getMemberSession === 'function' ? getMemberSession() : null;
     if (member && window.RBAC && typeof window.RBAC.applyRbacVisibility === 'function') {
       window.RBAC.applyRbacVisibility(member.role);
     }
 
-    const { data: konten } = await window.sb
-      .from('konten_home')
-      .select('*')
-      .eq('is_tampil', true)
-      .order('urutan');
-
-    const kontenEl = document.getElementById('kontenSection');
-    if (konten && konten.length) {
-      kontenEl.innerHTML = konten.map((item) => `
-        <div class="card" style="margin-bottom:12px">
-          ${item.gambar_url ? `<img src="${escapeHtml(item.gambar_url)}" class="cover" alt="">` : ''}
-          <h3 style="font-size:1.1rem;color:var(--text);margin:0">${escapeHtml(item.judul)}</h3>
-          ${item.subjudul ? `<p style="color:var(--muted);font-size:0.9rem;margin:4px 0 0">${escapeHtml(item.subjudul)}</p>` : ''}
-        </div>
-      `).join('');
+    const ok = await waitForSupabase(4000);
+    const eventEl = document.getElementById('eventList');
+    if (!ok || !window.sb) {
+      eventEl.innerHTML = '<div class="card" style="color:var(--danger)">Koneksi Supabase belum siap.</div>';
+      return;
     }
 
-    const [{ data: events, error: evErr }, { data: catRows }] = await Promise.all([
+    try {
+      const { data: konten } = await window.sb
+        .from('konten_home')
+        .select('*')
+        .eq('is_tampil', true)
+        .order('urutan');
+
+      const kontenEl = document.getElementById('kontenSection');
+      if (konten && konten.length) {
+        kontenEl.innerHTML = konten.map((item) => `
+          <div class="card" style="margin-bottom:12px">
+            ${item.gambar_url ? `<img src="${escapeHtml(item.gambar_url)}" class="cover" alt="">` : ''}
+            <h3 style="font-size:1.1rem;color:var(--text);margin:0">${escapeHtml(item.judul)}</h3>
+            ${item.subjudul ? `<p style="color:var(--muted);font-size:0.9rem;margin:4px 0 0">${escapeHtml(item.subjudul)}</p>` : ''}
+          </div>
+        `).join('');
+      }
+    } catch (_) {}
+
+    const [{ data: events, error: evErr }, epRes, phRes, katRes] = await Promise.all([
       window.sb.from('event').select('*').order('tanggal_mulai', { ascending: true }),
-      window.sb.from('katalog').select('id_event')
+      window.sb.from('event_produk').select('id_event, id_produk, aktif_di_event'),
+      window.sb.from('produk_harga').select('id_event, id_produk, aktif'),
+      window.sb.from('katalog').select('id_event, id_produk')
     ]);
 
-    const eventEl = document.getElementById('eventList');
     if (evErr) {
       eventEl.innerHTML = `<div class="card" style="color:var(--danger)">Gagal memuat event: ${escapeHtml(evErr.message)}</div>`;
       return;
     }
 
-    const countMap = {};
-    (catRows || []).forEach((r) => {
-      const k = String(r.id_event || '');
-      if (k) countMap[k] = (countMap[k] || 0) + 1;
-    });
+    // Sinkronkan jumlah barang per event dengan logika event.html (event_produk -> produk_harga -> katalog)
+    const setsByEvent = {};
+    const addId = (evId, prodId) => {
+      const k = String(evId || '').trim();
+      if (!k) return;
+      if (!setsByEvent[k]) setsByEvent[k] = new Set();
+      setsByEvent[k].add(String(prodId || Math.random()));
+    };
 
-    const today = new Date().toISOString().slice(0, 10);
-    const fmtDate = (d) => {
-      if (!d) return '-';
-      const dt = new Date(String(d).slice(0, 10) + 'T00:00:00');
-      return Number.isNaN(dt.getTime()) ? String(d) : dt.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
-    };
-    const getPhase = (ev) => {
-      const st = String(ev.status || '').toLowerCase().trim();
-      if (st === 'non aktif' || st === 'nonaktif') return null;
-      const mulai = String(ev.tanggal_mulai || '').slice(0, 10);
-      const selesai = String(ev.tanggal_selesai || '').slice(0, 10);
-      if (selesai && selesai < today) return { key: 'selesai', rank: 2, label: 'Selesai', cls: 'badge-nonaktif' };
-      if (mulai && mulai > today) return { key: 'menunggu', rank: 1, label: 'Menunggu', cls: 'badge' };
-      return { key: 'berlangsung', rank: 0, label: 'Berlangsung', cls: 'badge-aktif' };
-    };
+    if (!epRes.error && (epRes.data || []).length) {
+      (epRes.data || []).forEach((r) => {
+        if (r.aktif_di_event === false) return;
+        addId(r.id_event, r.id_produk);
+      });
+    }
+    if (!phRes.error && (phRes.data || []).length) {
+      (phRes.data || []).forEach((r) => {
+        if (r.aktif === false) return;
+        addId(r.id_event, r.id_produk);
+      });
+    }
+    if (!katRes.error && (katRes.data || []).length) {
+      (katRes.data || []).forEach((r) => addId(r.id_event, r.id_produk));
+    }
 
     const visibleEvents = (events || [])
       .map((ev) => ({ ev, phase: getPhase(ev) }))
@@ -635,29 +401,33 @@
     }
 
     eventEl.innerHTML = visibleEvents.map(({ ev, phase }) => {
-      const rawId = ev.id_event || ev.id || '';
+      const rawId = String(ev.id_event || ev.id || '');
       const href = rawId ? `/event.html?event=${encodeURIComponent(rawId)}` : '/event.html';
       const lokasi = ev.lokasi || [ev.kota, ev.negara].filter(Boolean).join(' / ') || '-';
-      const totalBrg = countMap[String(rawId)] || 0;
+      const totalBrg = setsByEvent[rawId] ? setsByEvent[rawId].size : 0;
       return `
       <a href="${href}" class="card" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:10px">
         ${ev.cover_url ? `<img src="${escapeHtml(ev.cover_url)}" class="cover" alt="">` : ''}
         <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
           <div>
-            <div style="font-size:0.72rem;font-weight:700;color:var(--muted)">${escapeHtml(String(rawId).toUpperCase())}</div>
+            <div style="font-size:0.72rem;font-weight:700;color:var(--muted)">${escapeHtml(rawId.toUpperCase())}</div>
             <h3 style="font-size:1.05rem;font-weight:800;color:var(--text);margin:2px 0 0">${escapeHtml(ev.nama_event || '-')}</h3>
           </div>
           <span class="badge ${phase.cls}">${escapeHtml(phase.label)}</span>
         </div>
         <div class="event-meta">
-          <div class="event-meta-row"><span>Periode</span><span>${escapeHtml(fmtDate(ev.tanggal_mulai))} - ${escapeHtml(fmtDate(ev.tanggal_selesai))}</span></div>
+          <div class="event-meta-row"><span>Periode</span><span>${escapeHtml(fmtDateShort(ev.tanggal_mulai))} - ${escapeHtml(fmtDateShort(ev.tanggal_selesai))}</span></div>
+          <div class="event-meta-row"><span>Close PO</span><span class="close-po-val">${escapeHtml(fmtClosePoShort(ev))}</span></div>
           <div class="event-meta-row"><span>Lokasi</span><span>${escapeHtml(lokasi)}</span></div>
-          <div class="event-meta-row"><span>Tgl Ready</span><span>${escapeHtml(fmtDate(ev.tanggal_ready))}</span></div>
+          <div class="event-meta-row"><span>Tgl Ready</span><span class="ready-val">${escapeHtml(fmtDateShort(ev.tanggal_ready))}</span></div>
           <div class="event-meta-row"><span>Barang</span><span>${totalBrg} barang</span></div>
         </div>
       </a>
     `;
     }).join('');
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      window.lucide.createIcons();
+    }
   })();
 </script>
 </body>
