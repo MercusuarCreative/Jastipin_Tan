@@ -798,6 +798,19 @@
   .event-meta .val.close-po-val {
     color: #dc2626;
     font-weight: 900;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 600px) {
+    .event-meta {
+      grid-template-columns: 92px minmax(0, 1fr);
+      gap: 6px 8px;
+      padding: 10px 11px;
+      font-size: 0.79rem;
+    }
+    .event-meta .val.close-po-val {
+      font-size: 0.76rem;
+    }
   }
 
   .hidden { display: none !important; }
@@ -878,7 +891,7 @@
 <div id="miniToast" class="toast-mini hidden"></div>
 
 <script>
-const CACHE_KEY = 'jastipin_events_cache_v4';
+const CACHE_KEY = 'jastipin_events_cache_v5';
 const CACHE_TTL = 1000 * 60 * 5;
 const NOTIF_KEY = 'jastipin_event_notif_v1';
 const WISH_KEY  = 'jastipin_event_wishlist_v1';
@@ -914,6 +927,7 @@ function fmtDateId(d) {
     : dt.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
 }
 
+// Otomatis mengikuti zona waktu perangkat user (timestamptz), tanpa label "WIB"
 function fmtClosePo(ev) {
   const raw = ev.close_po || ev.batas_po || ev.deadline_po || ev.tanggal_tutup_po || ev.tanggal_selesai;
   if (!raw) return '-';
@@ -921,12 +935,12 @@ function fmtClosePo(ev) {
     const dt = new Date(raw);
     if (!Number.isNaN(dt.getTime())) {
       const tgl = dt.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
-      const jam = dt.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-      return `${tgl} · ${jam} WIB`;
+      const jam = dt.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false }).replace(':', '.');
+      return `${tgl} · ${jam}`;
     }
   }
-  const jam = ev.jam_close_po || ev.waktu_close_po || '16:00';
-  return `${fmtDateId(raw)} · ${jam} WIB`;
+  const jam = String(ev.jam_close_po || ev.waktu_close_po || '16:00').replace(':', '.');
+  return `${fmtDateId(raw)} · ${jam}`;
 }
 
 function fmtPriceIdr(n) {
@@ -1624,8 +1638,8 @@ function renderCard(ev, phase) {
         <span class="lbl">Mulai</span><span class="val">${esc(fmtDateId(ev.tanggal_mulai))}</span>
         <span class="lbl">Selesai</span><span class="val">${esc(fmtDateId(ev.tanggal_selesai))}</span>
         <span class="lbl">Close PO</span><span class="val close-po-val">${esc(fmtClosePo(ev))}</span>
+        <span class="lbl">Tanggal Ready</span><span class="val" style="color:#16a34a;font-weight:800">${esc(fmtDateId(ev.tanggal_ready))}</span>
         <span class="lbl">Lokasi</span><span class="val">${esc(lokasi)}</span>
-        <span class="lbl">Tanggal Ready</span><span class="val">${esc(fmtDateId(ev.tanggal_ready))}</span>
         <span class="lbl">Barang</span><span class="val">${totalBrg} barang</span>
       </div>
       <div class="card-meta-head">
@@ -1693,6 +1707,66 @@ function renderEvents() {
   if (window.lucide) lucide.createIcons();
   if (typeof loadStoreProfile === 'function') await loadStoreProfile();
   await loadEvents();
+})();
+</script>
+
+<script>
+(function(){
+  if (window.__JT_SHELL_ROUTER__) return;
+  window.__JT_SHELL_ROUTER__ = true;
+  const SHELL_TARGETS = ['/admin_dashboard', '/admin_dashboard.html', '/admin_event', '/admin_event.html', '/admin_event_detail', '/admin_event_detail.html', '/admin_katalog', '/admin_katalog.html', '/event', '/event.html'];
+  function isShellNav(href) {
+    try {
+      const u = new URL(href, location.origin);
+      if (u.origin !== location.origin) return false;
+      return SHELL_TARGETS.some(p => u.pathname === p || u.pathname.startsWith(p));
+    } catch (_) { return false; }
+  }
+  async function navigatePartial(urlStr, push = true) {
+    const u = new URL(urlStr, location.origin);
+    try {
+      const resp = await fetch(u.toString(), { headers: { 'X-Requested-With': 'JT-SPA' } });
+      if (!resp.ok) { location.href = u.toString(); return; }
+      const text = await resp.text();
+      const doc = new DOMParser().parseFromString(text, 'text/html');
+      const nextMain = doc.querySelector('.admin-main') || doc.querySelector('main.container') || doc.querySelector('main');
+      const currMain = document.querySelector('.admin-main') || document.querySelector('main.container') || document.querySelector('main');
+      if (!nextMain || !currMain) { location.href = u.toString(); return; }
+      // Preserve sidebar & mobile mount if present
+      const sbMount = currMain.querySelector('#adminSidebarMount');
+      const mobMount = currMain.querySelector('#adminMobileMount');
+      currMain.innerHTML = nextMain.innerHTML;
+      if (sbMount && !currMain.querySelector('#adminSidebarMount')) currMain.prepend(sbMount);
+      if (mobMount && !currMain.querySelector('#adminMobileMount')) currMain.prepend(mobMount);
+      document.title = doc.title || document.title;
+      if (push) history.pushState({ jtSpa: u.toString() }, '', u.toString());
+      // Execute inline scripts from target main/body if needed
+      const scripts = [...doc.querySelectorAll('script')].filter(s => !s.src && !s.textContent.includes('renderStatusBar'));
+      for (const s of scripts) {
+        if (s.textContent.includes('__JT_SHELL_ROUTER__')) continue;
+        const el = document.createElement('script');
+        el.textContent = s.textContent;
+        currMain.appendChild(el);
+      }
+      if (window.lucide) window.lucide.createIcons();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    } catch (_) {
+      location.href = u.toString();
+    }
+  }
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href]');
+    if (!a || a.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const href = a.getAttribute('href');
+    if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
+    if (isShellNav(href)) {
+      e.preventDefault();
+      navigatePartial(href, true);
+    }
+  });
+  window.addEventListener('popstate', () => {
+    if (isShellNav(location.href)) navigatePartial(location.href, false);
+  });
 })();
 </script>
 </body>
