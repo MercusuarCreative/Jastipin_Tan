@@ -329,9 +329,16 @@
     return dt.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) + ', ' +
       dt.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
   }
+  function toLocalDatetimeInput(val) {
+    if (!val) return '';
+    const dt = new Date(val);
+    if (Number.isNaN(dt.getTime())) return String(val).slice(0, 16);
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}T${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
+  }
   function computePhase(ev) {
     const st = String(ev.status || '').toLowerCase().trim();
-    if (st === 'non aktif' || st === 'nonaktif') return { key: 'selesai', rank: 2, label: 'Non Aktif', cls: 'pill-nonaktif' };
+    if (/non\s*aktif|nonaktif|tutup|batal|selesai|berakhir|expired/i.test(st)) return { key: 'selesai', rank: 2, label: 'Non Aktif', cls: 'pill-nonaktif' };
     const nowLocal = new Date();
     const today = `${nowLocal.getFullYear()}-${String(nowLocal.getMonth() + 1).padStart(2, '0')}-${String(nowLocal.getDate()).padStart(2, '0')}`;
     const mulai = (ev.tanggal_mulai || '').slice(0, 10);
@@ -415,7 +422,6 @@
     }
     filterMasterProdukSelect();
     onMasterProdukChange();
-    setDetailModalStep('detail');
     detailModal.classList.remove('hidden');
     if (window.lucide) window.lucide.createIcons();
   }
@@ -753,7 +759,7 @@
     fLokasi.value = capText(ev.lokasi || [ev.kota, ev.negara].filter(Boolean).join(' / '));
     fMulai.value = (ev.tanggal_mulai || '').slice(0, 10);
     fSelesai.value = (ev.tanggal_selesai || '').slice(0, 10);
-    fClosePo.value = ev.close_po ? String(ev.close_po).slice(0, 16) : '';
+    fClosePo.value = toLocalDatetimeInput(ev.close_po);
     fTglReady.value = (ev.tanggal_ready || '').slice(0, 10);
     fDeskripsi.value = capText(ev.deskripsi || '');
     syncDateConstraints();
