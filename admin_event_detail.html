@@ -107,7 +107,154 @@
   .share-preview-box { margin-top: 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); font-size: 0.78rem; color: var(--text); white-space: pre-wrap; max-height: 180px; overflow-y: auto; }
   .hidden { display: none !important; }
 </style>
-<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://unpkg.com/lucide@latest">
+  function toLocalDatetimeInput(val) {
+    if (!val) return '';
+    const d = new Date(val);
+    if (Number.isNaN(d.getTime())) return String(val).slice(0, 16);
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+  function syncEditEventDates() {
+    const mulai = document.getElementById('evMulaiInput')?.value || '';
+    const selesai = document.getElementById('evSelesaiInput')?.value || '';
+    const closePo = document.getElementById('evClosePoInput');
+    const ready = document.getElementById('evReadyInput');
+    const selesaiEl = document.getElementById('evSelesaiInput');
+    if (selesaiEl) {
+      if (mulai) { selesaiEl.min = mulai; if (selesai && selesai < mulai) selesaiEl.value = mulai; }
+      else selesaiEl.removeAttribute('min');
+    }
+    const eff = selesaiEl?.value || '';
+    if (closePo) {
+      if (mulai) closePo.min = `${mulai}T00:00`; else closePo.removeAttribute('min');
+      if (eff) closePo.max = `${eff}T23:59`; else closePo.removeAttribute('max');
+    }
+    if (ready) {
+      if (eff) { ready.min = eff; if (ready.value && ready.value < eff) ready.value = eff; }
+      else ready.removeAttribute('min');
+    }
+  }
+  function openEditEventModal() {
+    const ev = currentEventData || { id_event: eventId };
+    const modal = document.getElementById('editEventModal');
+    const errBox = document.getElementById('editEventError');
+    if (errBox) { errBox.textContent = ''; errBox.classList.remove('show'); }
+    document.getElementById('editEvIdHint').textContent = `ID: ${ev.id_event || eventId}`;
+    document.getElementById('evNamaInput').value = ev.nama_event || ev.judul_event || '';
+    document.getElementById('evLokasiInput').value = ev.lokasi || [ev.kota, ev.negara].filter(Boolean).join(' / ') || '';
+    document.getElementById('evMulaiInput').value = (ev.tanggal_mulai || '').slice(0, 10);
+    document.getElementById('evSelesaiInput').value = (ev.tanggal_selesai || '').slice(0, 10);
+    document.getElementById('evClosePoInput').value = toLocalDatetimeInput(ev.close_po);
+    document.getElementById('evReadyInput').value = (ev.tanggal_ready || '').slice(0, 10);
+    document.getElementById('evDeskripsiInput').value = ev.deskripsi || '';
+    const st = String(ev.status || 'aktif').toLowerCase().trim();
+    document.getElementById('evStatusInput').value = (/non\s*aktif|nonaktif|tutup/i.test(st) ? 'non aktif' : 'aktif');
+    syncEditEventDates();
+    modal?.classList.remove('hidden');
+    if (window.lucide) window.lucide.createIcons();
+  }
+  function closeEditEventModal() {
+    document.getElementById('editEventModal')?.classList.add('hidden');
+  }
+  async function saveEventEdit(e) {
+    e.preventDefault();
+    syncEditEventDates();
+    const errBox = document.getElementById('editEventError');
+    if (errBox) { errBox.textContent = ''; errBox.classList.remove('show'); }
+    const targetId = currentEventData?.id_event || eventId;
+    if (!targetId) return;
+    const btn = e.submitter || document.getElementById('btnSaveEventEdit');
+    if (btn?.dataset.saving === '1') return;
+    if (btn) btn.dataset.saving = '1';
+    setButtonLock(btn, true, 'Menyimpan...');
+    try {
+      const member = typeof getMemberSession === 'function' ? getMemberSession() : null;
+      const actor = member?.id_anggota || member?.nama || null;
+      const nowIso = new Date().toISOString();
+      const closePoVal = document.getElementById('evClosePoInput').value;
+      const payload = {
+        nama_event: document.getElementById('evNamaInput').value.trim(),
+        lokasi: document.getElementById('evLokasiInput').value.trim() || null,
+        tanggal_mulai: document.getElementById('evMulaiInput').value || null,
+        tanggal_selesai: document.getElementById('evSelesaiInput').value || null,
+        close_po: closePoVal ? new Date(closePoVal).toISOString() : null,
+        tanggal_ready: document.getElementById('evReadyInput').value || null,
+        deskripsi: document.getElementById('evDeskripsiInput').value.trim() || null,
+        status: document.getElementById('evStatusInput').value || 'aktif',
+        updated_by: actor,
+        updated_at: nowIso
+      };
+      let err = null;
+      if (typeof window.sb.rpc === 'function') {
+        const rpcRes = await window.sb.rpc('upsert_event', {
+          p_id_event: targetId,
+          p_nama_event: payload.nama_event,
+          p_lokasi: payload.lokasi,
+          p_tanggal_mulai: payload.tanggal_mulai,
+          p_tanggal_selesai: payload.tanggal_selesai,
+          p_close_po: payload.close_po,
+          p_tanggal_ready: payload.tanggal_ready,
+          p_deskripsi: payload.deskripsi,
+          p_status: payload.status,
+          p_actor: actor,
+          p_is_edit: true
+        });
+        if (rpcRes.error) {
+          const upd = await window.sb.from('event').update(payload).eq('id_event', targetId);
+          err = upd.error;
+        }
+      } else {
+        const upd = await window.sb.from('event').update(payload).eq('id_event', targetId);
+        err = upd.error;
+      }
+      if (err) {
+        const msg = /row-level security/i.test(err.message || '')
+          ? 'Ditolak RLS Supabase pada tabel event. Jalankan supabase_event_rls_fix.sql.'
+          : err.message;
+        if (errBox) { errBox.textContent = msg; errBox.classList.add('show'); }
+        return;
+      }
+      closeEditEventModal();
+      showToast('Perubahan event berhasil disimpan.', 'ok');
+      await loadEventInfo();
+    } finally {
+      if (btn) btn.dataset.saving = '0';
+      setButtonLock(btn, false);
+    }
+  }
+  async function deleteCurrentEvent() {
+    const targetId = currentEventData?.id_event || eventId;
+    if (!targetId) return;
+    if (!confirm(`Nonaktifkan event ${targetId}? Event akan ditandai non aktif.`)) return;
+    const member = typeof getMemberSession === 'function' ? getMemberSession() : null;
+    const actor = member?.id_anggota || member?.nama || null;
+    let err = null;
+    if (typeof window.sb.rpc === 'function') {
+      const rpcRes = await window.sb.rpc('set_event_status', {
+        p_id_event: targetId,
+        p_status: 'non aktif',
+        p_actor: actor
+      });
+      if (rpcRes.error) {
+        const upd = await window.sb.from('event').update({ status: 'non aktif', updated_by: actor, updated_at: new Date().toISOString() }).eq('id_event', targetId);
+        err = upd.error;
+      }
+    } else {
+      const upd = await window.sb.from('event').update({ status: 'non aktif', updated_by: actor, updated_at: new Date().toISOString() }).eq('id_event', targetId);
+      err = upd.error;
+    }
+    if (err) {
+      const msg = /row-level security/i.test(err.message || '')
+        ? 'Ditolak RLS Supabase saat menonaktifkan event. Jalankan supabase_event_rls_fix.sql.'
+        : err.message;
+      showToast(msg, 'err');
+      return;
+    }
+    showToast('Event berhasil dinonaktifkan.', 'ok');
+    await loadEventInfo();
+  }
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/rbac.js"></script>
 <script src="/statusbar.js"></script>
@@ -116,6 +263,47 @@
 <script src="/share_helper.js"></script>
 </head>
 <body>
+<div id="editEventModal" class="modal-backdrop hidden" onclick="if (event.target === this) closeEditEventModal();">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <div>
+        <h2 style="font-size:1.15rem;font-weight:800;margin:0">Edit Event</h2>
+        <div id="editEvIdHint" style="font-size:0.78rem;color:var(--muted);margin-top:2px"></div>
+      </div>
+      <button type="button" class="icon-btn" onclick="closeEditEventModal()" aria-label="Tutup"><i data-lucide="x" size="16"></i></button>
+    </div>
+    <div id="editEventError" class="inline-err"></div>
+    <form id="fEditEvent" onsubmit="saveEventEdit(event)">
+      <div class="form-row-2">
+        <div class="field"><label>Nama Event *</label><input type="text" id="evNamaInput" class="input" required></div>
+        <div class="field"><label>Lokasi</label><input type="text" id="evLokasiInput" class="input"></div>
+      </div>
+      <div class="form-row-2">
+        <div class="field"><label>Tanggal Mulai *</label><input type="date" id="evMulaiInput" class="input" required onchange="syncEditEventDates()"></div>
+        <div class="field"><label>Tanggal Selesai *</label><input type="date" id="evSelesaiInput" class="input" required onchange="syncEditEventDates()"></div>
+      </div>
+      <div class="form-row-2">
+        <div class="field"><label>Close PO *</label><input type="datetime-local" id="evClosePoInput" class="input" required></div>
+        <div class="field"><label>Tanggal Ready</label><input type="date" id="evReadyInput" class="input" onchange="syncEditEventDates()"></div>
+      </div>
+      <div class="form-row-2">
+        <div class="field">
+          <label>Status Event</label>
+          <select id="evStatusInput" class="input">
+            <option value="aktif">aktif</option>
+            <option value="non aktif">non aktif</option>
+          </select>
+        </div>
+        <div class="field"><label>Deskripsi</label><input type="text" id="evDeskripsiInput" class="input"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-ghost" onclick="closeEditEventModal()">Batal</button>
+        <button type="submit" id="btnSaveEventEdit" class="portal-btn" style="padding:10px 18px">Simpan Perubahan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script>renderStatusBar({ mode: 'admin', activeTab: 'admin' });</script>
 
 <div class="admin-shell">
@@ -138,7 +326,11 @@
           <h1 id="evTitle" style="font-size:1.3rem;font-weight:800;margin:0">Memuat Event...</h1>
           <div id="evSub" style="font-size:0.82rem;color:var(--muted);margin-top:3px"></div>
         </div>
-        <span id="evStatus" class="status-pill">Aktif</span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span id="evStatus" class="status-pill">Aktif</span>
+          <button type="button" class="btn-ghost" onclick="openEditEventModal()" title="Edit Event"><i data-lucide="pencil" size="14"></i>Edit Event</button>
+          <button type="button" class="btn-danger" onclick="deleteCurrentEvent()" title="Nonaktifkan / Hapus Event"><i data-lucide="trash-2" size="14"></i>Hapus Event</button>
+        </div>
       </div>
       <div class="meta-grid">
         <div class="meta-box"><div class="meta-lbl">Lokasi</div><div class="meta-val" id="evLokasi">-</div></div>
@@ -269,6 +461,7 @@
   const eventId = params.get('event') || params.get('id') || '';
   let allMasterProduk = [];
   let eventItems = [];
+  let currentEventData = null;
   let _shareTargetItem = null;
   const Media = window.JastipinMedia || {};
 
@@ -395,6 +588,7 @@
         document.getElementById('evSub').textContent = error?.message ? `Info event: ${error.message}` : 'Data event tidak ditemukan.';
         return;
       }
+      currentEventData = data;
       titleEl.textContent = data.nama_event || data.judul_event || eventId;
       document.getElementById('evSub').textContent = `${data.id_event || eventId}${data.deskripsi ? ' • ' + data.deskripsi : ''}`;
       const st = data.status || 'Aktif';
@@ -910,10 +1104,26 @@
   }
   function closeAddProductModal() { closeProdukDropdown(); addProductModal.classList.add('hidden'); }
 
+  function getExistingEventProductIds() {
+    return new Set((eventItems || []).map((it) => String(it.id_produk || '').trim()).filter(Boolean));
+  }
+
   function renderPickerList() {
     const q = (qProduk.value || '').toLowerCase().trim();
-    const filtered = allMasterProduk.filter((p) => !q || [p.id_produk, p.nama_produk, p.brand, p.kategori].some((x) => String(x || '').toLowerCase().includes(q)));
-    if (!filtered.length) { pickerList.innerHTML = '<div style="color:var(--muted);font-size:0.84rem;padding:8px 10px">Tidak ada produk yang cocok.</div>'; return; }
+    const existingIds = getExistingEventProductIds();
+    const isEditingExisting = Boolean(qProduk.disabled && selectedProdukId.value);
+    const filtered = allMasterProduk.filter((p) => {
+      const pid = String(p.id_produk || '').trim();
+      if (!isEditingExisting && existingIds.has(pid)) return false;
+      return !q || [p.id_produk, p.nama_produk, p.brand, p.kategori].some((x) => String(x || '').toLowerCase().includes(q));
+    });
+    if (!filtered.length) {
+      const msg = existingIds.size && !q
+        ? 'Semua produk di master sudah masuk ke event ini.'
+        : 'Tidak ada produk yang cocok atau sudah ada di event ini.';
+      pickerList.innerHTML = `<div style="color:var(--muted);font-size:0.84rem;padding:8px 10px">${msg}</div>`;
+      return;
+    }
     const currentId = selectedProdukId.value;
     pickerList.innerHTML = filtered.map((p) => `<button type="button" class="combo-item ${String(p.id_produk) === String(currentId) ? 'selected' : ''}" onclick="selectPickerProduk('${esc(p.id_produk)}')"><div><div style="font-weight:800;font-size:0.88rem">${esc(p.nama_produk)}</div><div style="font-size:0.74rem;color:var(--muted)">${esc(p.id_produk)}${p.brand ? ' • ' + esc(p.brand) : ''}</div></div><span style="font-size:0.74rem;font-weight:700;color:var(--muted)">${esc(p.satuan || 'pcs')}</span></button>`).join('');
   }
@@ -959,7 +1169,20 @@
   function updateDetailSliderUI(idx, total) { const counter = document.getElementById('detailSliderCounter'); if (counter) counter.textContent = `${idx + 1} / ${total}`; document.querySelectorAll('#detailThumbs .detail-thumb-btn').forEach((btn, i) => btn.classList.toggle('active', i === idx)); }
   function syncClearBtn() { const btn = document.getElementById('btnClearProduk'); if (!btn) return; btn.classList.toggle('hidden', !(((qProduk.value || '').trim() || selectedProdukId.value) && !qProduk.disabled)); }
   function clearSelectedProduk() { selectedProdukId.value = ''; qProduk.value = ''; qProduk.disabled = false; renderSelectedProdukChip(); syncClearBtn(); openProdukDropdown(); qProduk.focus(); }
-  function selectPickerProduk(id) { selectedProdukId.value = id; const prod = allMasterProduk.find((p) => String(p.id_produk) === String(id)); qProduk.value = prod ? prod.nama_produk : ''; renderSelectedProdukChip(); syncClearBtn(); closeProdukDropdown(); }
+  function selectPickerProduk(id) {
+    const cleanId = String(id || '').trim();
+    if (!qProduk.disabled && getExistingEventProductIds().has(cleanId)) {
+      const errBox = document.getElementById('addProductError');
+      if (errBox) { errBox.textContent = 'Produk ini sudah ada di event ini.'; errBox.classList.add('show'); }
+      return;
+    }
+    selectedProdukId.value = cleanId;
+    const prod = allMasterProduk.find((p) => String(p.id_produk) === cleanId);
+    qProduk.value = prod ? prod.nama_produk : '';
+    renderSelectedProdukChip();
+    syncClearBtn();
+    closeProdukDropdown();
+  }
   function setButtonLock(btn, locked, loadingText = 'Menyimpan...') { if (!btn) return; if (locked) { if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML; btn.disabled = true; btn.setAttribute('aria-busy', 'true'); btn.style.opacity = '0.65'; btn.style.cursor = 'not-allowed'; btn.innerHTML = loadingText; } else { btn.disabled = false; btn.removeAttribute('aria-busy'); btn.style.opacity = ''; btn.style.cursor = ''; if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml; } }
   function showToast(msg, type = 'ok') { const el = document.getElementById('toastBanner'); if (!el) return; el.textContent = msg; el.className = 'toast-banner show ' + type; clearTimeout(window._toastTimer); window._toastTimer = setTimeout(() => el.classList.remove('show'), 4500); }
 

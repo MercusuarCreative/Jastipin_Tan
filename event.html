@@ -630,16 +630,41 @@ function saveCache() {
 }
 
 async function fetchEventsFresh() {
-  const [{ data: events, error }, { data: katalog }] = await Promise.all([
+  const [{ data: events, error }, epRes, phRes, katRes] = await Promise.all([
     window.sb.from('event').select('*').order('tanggal_mulai', { ascending: true }),
-    window.sb.from('katalog').select('id_event')
+    window.sb.from('event_produk').select('id_event, id_produk, aktif_di_event'),
+    window.sb.from('produk_harga').select('id_event, id_produk, aktif'),
+    window.sb.from('katalog').select('id_event, id_produk')
   ]);
   if (error) throw error;
 
+  const setsByEvent = {};
+  const addId = (evId, prodId) => {
+    const k = String(evId || '').trim();
+    if (!k) return;
+    if (!setsByEvent[k]) setsByEvent[k] = new Set();
+    setsByEvent[k].add(String(prodId || Math.random()));
+  };
+
+  if (!epRes.error && (epRes.data || []).length) {
+    (epRes.data || []).forEach((r) => {
+      if (r.aktif_di_event === false) return;
+      addId(r.id_event, r.id_produk);
+    });
+  }
+  if (!phRes.error && (phRes.data || []).length) {
+    (phRes.data || []).forEach((r) => {
+      if (r.aktif === false) return;
+      addId(r.id_event, r.id_produk);
+    });
+  }
+  if (!katRes.error && (katRes.data || []).length) {
+    (katRes.data || []).forEach((r) => addId(r.id_event, r.id_produk));
+  }
+
   const counts = {};
-  (katalog || []).forEach((r) => {
-    const k = String(r.id_event || '');
-    if (k) counts[k] = (counts[k] || 0) + 1;
+  Object.keys(setsByEvent).forEach((k) => {
+    counts[k] = setsByEvent[k].size;
   });
 
   STATE.counts = counts;
@@ -747,6 +772,11 @@ async function renderEventDetail(eventId) {
   const paintDetail = (list) => {
     detailEl.innerHTML = `
       <section class="detail-card">
+        <div style="margin-bottom:12px">
+          <a href="/event.html" class="chip" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none" onclick="STATE.selectedId='';history.pushState({},'','/event.html');document.getElementById('eventDetailView').classList.add('hidden');document.getElementById('eventListView').classList.remove('hidden');renderEvents();return false;">
+            <i data-lucide="arrow-left" size="14"></i>Semua Event
+          </a>
+        </div>
         <div class="detail-header">
           <div style="min-width:0">
             <h1 class="detail-title">${esc(ev.nama_event || '-')}</h1>
@@ -798,7 +828,9 @@ async function renderEventDetail(eventId) {
                   <img src="${esc(imgUrl)}" alt="${esc(p.nama_barang || p.nama_produk || 'Produk')}" class="product-img" loading="lazy" onerror="this.src='/logo-jastipin-tan.png'">
                   <div class="product-body">
                     <h3 class="product-title">${esc(p.nama_barang || p.nama_produk || '-')}</h3>
-                    ${p.kategori ? `<div style="font-size:0.75rem;color:var(--muted)">${esc(p.kategori)}</div>` : ''}
+                    ${(p.kategori || p.brand) ? `<div style="font-size:0.75rem;color:var(--muted)">${esc([p.kategori, p.brand].filter(Boolean).join(' • '))}</div>` : ''}
+                    ${p.stok_event != null ? `<div style="font-size:0.74rem;color:var(--muted);font-weight:700">Kuota: ${esc(p.stok_event)}</div>` : ''}
+                    ${p.catatan ? `<div style="font-size:0.74rem;color:var(--muted)">${esc(p.catatan)}</div>` : ''}
                     <div class="product-price">${esc(fmtPriceIdr(price))}</div>
                   </div>
                 </article>
@@ -814,12 +846,79 @@ async function renderEventDetail(eventId) {
   paintDetail(products);
   if (hasProdCache) return;
 
-  const { data: items } = await window.sb
-    .from('katalog')
-    .select('*')
-    .eq('id_event', eventId);
+  const extractPhoto = (row) => {
+    if (!row) return '';
+    if (Array.isArray(row.foto_gallery) && row.foto_gallery.length) return row.foto_gallery[0];
+    if (typeof row.foto_gallery === 'string' && row.foto_gallery.trim()) {
+      try {
+        const arr = JSON.parse(row.foto_gallery);
+        if (Array.isArray(arr) && arr.length) return arr[0];
+      } catch (_) {
+        return row.foto_gallery.trim();
+      }
+    }
+    return row.foto_snapshot || row.foto_utama || row.gambar_url || row.foto_url || '';
+  };
 
-  const fresh = items || [];
+  let fresh = [];
+  const [phRes, epRes, prRes, katRes] = await Promise.all([
+    window.sb.from('produk_harga').select('*').eq('id_event', eventId),
+    window.sb.from('event_produk').select('*').eq('id_event', eventId),
+    window.sb.from('produk').select('*'),
+    window.sb.from('katalog').select('*').eq('id_event', eventId)
+  ]);
+
+  const prMap = new Map((prRes.data || []).map((p) => [String(p.id_produk), p]));
+  const epMap = new Map((epRes.data || []).map((r) => [String(r.id_produk), r]));
+  const phList = (!phRes.error && Array.isArray(phRes.data)) ? phRes.data.filter((r) => r.aktif !== false) : [];
+  const epList = (!epRes.error && Array.isArray(epRes.data)) ? epRes.data.filter((r) => r.aktif_di_event !== false) : [];
+
+  const merged = new Map();
+  phList.forEach((r) => {
+    const pid = String(r.id_produk || '');
+    if (!pid) return;
+    const m = prMap.get(pid) || {};
+    const ep = epMap.get(pid) || {};
+    merged.set(pid, {
+      id_produk: pid,
+      nama_produk: m.nama_produk || ep.nama_snapshot || r.nama_snapshot || pid,
+      kategori: m.kategori || '',
+      brand: m.brand || '',
+      deskripsi: m.deskripsi || '',
+      harga_idr: r.harga_jual ?? ep.harga_idr ?? 0,
+      stok_event: r.stok_event ?? null,
+      catatan: r.catatan || '',
+      foto_utama: extractPhoto(m) || extractPhoto(ep) || extractPhoto(r)
+    });
+  });
+
+  epList.forEach((r) => {
+    const pid = String(r.id_produk || '');
+    if (!pid || merged.has(pid)) return;
+    const m = prMap.get(pid) || {};
+    merged.set(pid, {
+      id_produk: pid,
+      nama_produk: m.nama_produk || r.nama_snapshot || pid,
+      kategori: m.kategori || '',
+      brand: m.brand || '',
+      deskripsi: m.deskripsi || '',
+      harga_idr: r.harga_idr ?? 0,
+      stok_event: r.stok_event ?? null,
+      catatan: r.catatan || '',
+      foto_utama: extractPhoto(m) || extractPhoto(r)
+    });
+  });
+
+  if (merged.size) {
+    fresh = Array.from(merged.values());
+  } else if (!katRes.error && Array.isArray(katRes.data)) {
+    fresh = katRes.data.map((p) => ({
+      ...p,
+      nama_produk: p.nama_barang || p.nama_produk || p.id_produk || '-',
+      foto_utama: extractPhoto(p)
+    }));
+  }
+
   try {
     sessionStorage.setItem(prodCacheKey, JSON.stringify({ ts: Date.now(), items: fresh }));
   } catch (_) {}
