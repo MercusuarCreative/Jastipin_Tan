@@ -17,8 +17,6 @@
   .btn-danger { display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--danger) 45%, var(--border)); background: color-mix(in srgb, var(--danger) 10%, var(--surface)); color: var(--danger); font-size: 0.85rem; font-weight: 700; cursor: pointer; }
   .ev-icon-btn { width: 34px; height: 34px; padding: 0; justify-content: center; gap: 0; border-radius: 10px; }
   .ev-icon-btn.locked, .ev-icon-btn[disabled] { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
-  /* Paksa non-interaktif walau ada style bawaan admin_layout.js */
-  #btnEditEvent, #btnDeleteEvent { pointer-events: none !important; cursor: not-allowed !important; opacity: 0.45 !important; }
 
   .hero-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 8px 24px rgba(74, 50, 43, 0.05); }
   .hero-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
@@ -82,6 +80,11 @@
   .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
   .icon-btn { width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); color: var(--text); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
   .input { width: 100%; padding: 9px 13px; border: 1px solid var(--border); border-radius: 11px; background: var(--bg); color: var(--text); font-size: 0.86rem; box-sizing: border-box; }
+  .input.cap-title { text-transform: capitalize; }
+  .input:focus { outline: none; border-color: var(--brand); }
+  .po-box { border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; background: var(--bg); margin-bottom: 12px; }
+  .po-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 640px) { .po-grid { grid-template-columns: 1fr 1fr; } }
   .form-row-2 { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 12px; }
   @media (min-width: 640px) { .form-row-2 { grid-template-columns: 1fr 1fr; } }
   .field { margin-bottom: 12px; }
@@ -125,26 +128,29 @@
   <div class="modal-panel">
     <div class="modal-head">
       <div>
-        <h2 style="font-size:1.15rem;font-weight:800;margin:0">Edit Event</h2>
-        <div id="editEvIdHint" style="font-size:0.78rem;color:var(--muted);margin-top:2px"></div>
+        <h2 style="font-size:1.22rem;font-weight:800;margin:0">Edit Event</h2>
+        <div id="editEvIdHint" style="font-size:0.82rem;color:var(--muted);margin-top:2px">Isi jadwal &amp; kesiapan barang event</div>
       </div>
       <button type="button" class="icon-btn" onclick="closeEditEventModal()" aria-label="Tutup"><i data-lucide="x" size="16"></i></button>
     </div>
     <div id="editEventError" class="inline-err"></div>
     <form id="fEditEvent" onsubmit="saveEventEdit(event)">
       <div class="form-row-2">
-        <div class="field"><label>Nama Event *</label><input type="text" id="evNamaInput" class="input" required></div>
-        <div class="field"><label>Lokasi</label><input type="text" id="evLokasiInput" class="input"></div>
+        <div class="field"><label>Nama Event *</label><input type="text" id="evNamaInput" class="input cap-title" oninput="capField(this)" required></div>
+        <div class="field"><label>Lokasi *</label><input type="text" id="evLokasiInput" class="input cap-title" oninput="capField(this)" required></div>
       </div>
       <div class="form-row-2">
         <div class="field"><label>Tanggal Mulai *</label><input type="date" id="evMulaiInput" class="input" required onchange="syncEditEventDates()"></div>
         <div class="field"><label>Tanggal Selesai *</label><input type="date" id="evSelesaiInput" class="input" required onchange="syncEditEventDates()"></div>
       </div>
-      <div class="form-row-2">
-        <div class="field"><label>Close PO *</label><input type="datetime-local" id="evClosePoInput" class="input" required></div>
-        <div class="field"><label>Tanggal Ready</label><input type="date" id="evReadyInput" class="input" onchange="syncEditEventDates()"></div>
+      <div class="po-box">
+        <div class="po-grid">
+          <div class="field" style="margin-bottom:0"><label>Close PO *</label><input type="datetime-local" id="evClosePoInput" class="input" required></div>
+          <div class="field" style="margin-bottom:0"><label>Tanggal Ready</label><input type="date" id="evReadyInput" class="input" onchange="syncEditEventDates()"></div>
+        </div>
       </div>
       <div class="form-row-2">
+        <div class="field"><label>Deskripsi</label><input type="text" id="evDeskripsiInput" class="input cap-title" oninput="capField(this)"></div>
         <div class="field">
           <label>Status Event</label>
           <select id="evStatusInput" class="input">
@@ -152,11 +158,10 @@
             <option value="non aktif">non aktif</option>
           </select>
         </div>
-        <div class="field"><label>Deskripsi</label><input type="text" id="evDeskripsiInput" class="input"></div>
       </div>
       <div class="modal-foot">
         <button type="button" class="btn-ghost" onclick="closeEditEventModal()">Batal</button>
-        <button type="submit" id="btnSaveEventEdit" class="portal-btn" style="padding:10px 18px">Simpan Perubahan</button>
+        <button type="submit" id="btnSaveEventEdit" class="portal-btn" style="padding:10px 18px">Simpan Event</button>
       </div>
     </form>
   </div>
@@ -186,8 +191,8 @@
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <span id="evStatus" class="status-pill">Aktif</span>
-          <button type="button" id="btnEditEvent" class="btn-ghost ev-icon-btn locked" disabled aria-disabled="true" onclick="openEditEventModal()" title="Edit Event (terkunci)" aria-label="Edit Event"><i data-lucide="pencil" size="15"></i></button>
-          <button type="button" id="btnDeleteEvent" class="btn-danger ev-icon-btn locked" disabled aria-disabled="true" onclick="deleteCurrentEvent()" title="Hapus Event (terkunci)" aria-label="Hapus Event"><i data-lucide="trash-2" size="15"></i></button>
+          <button type="button" id="btnEditEvent" class="btn-ghost ev-icon-btn" onclick="openEditEventModal()" title="Edit Event" aria-label="Edit Event"><i data-lucide="pencil" size="15"></i></button>
+          <button type="button" id="btnDeleteEvent" class="btn-danger ev-icon-btn" onclick="deleteCurrentEvent()" title="Nonaktifkan Event" aria-label="Hapus Event"><i data-lucide="trash-2" size="15"></i></button>
         </div>
       </div>
       <div class="meta-grid">
@@ -413,7 +418,7 @@
   }
   function openEditEventModal() {
     const editBtn = document.getElementById('btnEditEvent');
-    if (editBtn?.disabled || editBtn?.classList.contains('locked')) return;
+    if (editBtn?.disabled) return;
     const ev = currentEventData || { id_event: eventId };
     const modal = document.getElementById('editEventModal');
     const errBox = document.getElementById('editEventError');
@@ -452,13 +457,13 @@
       const nowIso = new Date().toISOString();
       const closePoVal = document.getElementById('evClosePoInput').value;
       const payload = {
-        nama_event: document.getElementById('evNamaInput').value.trim(),
-        lokasi: document.getElementById('evLokasiInput').value.trim() || null,
+        nama_event: capText(document.getElementById('evNamaInput').value.trim()),
+        lokasi: document.getElementById('evLokasiInput').value.trim() ? capText(document.getElementById('evLokasiInput').value.trim()) : null,
         tanggal_mulai: document.getElementById('evMulaiInput').value || null,
         tanggal_selesai: document.getElementById('evSelesaiInput').value || null,
         close_po: closePoVal ? new Date(closePoVal).toISOString() : null,
         tanggal_ready: document.getElementById('evReadyInput').value || null,
-        deskripsi: document.getElementById('evDeskripsiInput').value.trim() || null,
+        deskripsi: document.getElementById('evDeskripsiInput').value.trim() ? capText(document.getElementById('evDeskripsiInput').value.trim()) : null,
         status: document.getElementById('evStatusInput').value || 'aktif',
         updated_by: actor,
         updated_at: nowIso
@@ -503,7 +508,7 @@
   }
   async function deleteCurrentEvent() {
     const delBtn = document.getElementById('btnDeleteEvent');
-    if (delBtn?.disabled || delBtn?.classList.contains('locked')) return;
+    if (delBtn?.disabled) return;
     const targetId = currentEventData?.id_event || eventId;
     if (!targetId) return;
     if (!confirm(`Nonaktifkan event ${targetId}? Event akan ditandai non aktif.`)) return;
@@ -547,6 +552,12 @@
     });
   }
   const esc = (v) => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  function capText(s) { return String(s || '').replace(/\S+/g, (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()); }
+  function capField(el) {
+    const pos = el.selectionStart;
+    const next = capText(el.value);
+    if (el.value !== next) { el.value = next; if (typeof pos === 'number') el.setSelectionRange(pos, pos); }
+  }
   const fmtRp = (n) => Number(n || 0) ? 'Rp ' + Number(n).toLocaleString('id-ID') : 'Hubungi Admin';
   const fmtDate = (d) => {
     if (!d) return '-';
@@ -597,7 +608,7 @@
 
   (async function () {
     try {
-      setEventIconButtonsLocked(true, 'Tombol edit & hapus event dikunci');
+      setEventIconButtonsLocked(false, '');
       if (window.lucide) window.lucide.createIcons();
       for (let i = 0; i < 20 && !window.sb; i++) {
         await new Promise((r) => setTimeout(r, 100));
@@ -659,7 +670,7 @@
       document.getElementById('evPeriode').textContent = `${fmtDate(data.tanggal_mulai)} s/d ${fmtDate(data.tanggal_selesai)}`;
       document.getElementById('evClosePo').textContent = data.close_po ? new Date(data.close_po).toLocaleString('id-ID') : '-';
       document.getElementById('evReady').textContent = fmtDate(data.tanggal_ready);
-      setEventIconButtonsLocked(true, 'Tombol edit & hapus event dikunci');
+      setEventIconButtonsLocked(false, '');
     } catch (err) {
       titleEl.textContent = eventId;
       document.getElementById('evSub').textContent = 'Gagal memuat info event.';
