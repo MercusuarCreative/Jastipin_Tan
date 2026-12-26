@@ -15,6 +15,8 @@
   .top-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
   .btn-ghost { display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.85rem; font-weight: 700; text-decoration: none; cursor: pointer; }
   .btn-danger { display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--danger) 45%, var(--border)); background: color-mix(in srgb, var(--danger) 10%, var(--surface)); color: var(--danger); font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+  .ev-icon-btn { width: 34px; height: 34px; padding: 0; justify-content: center; gap: 0; border-radius: 10px; }
+  .ev-icon-btn.locked, .ev-icon-btn[disabled] { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
 
   .hero-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 8px 24px rgba(74, 50, 43, 0.05); }
   .hero-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
@@ -107,154 +109,7 @@
   .share-preview-box { margin-top: 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); font-size: 0.78rem; color: var(--text); white-space: pre-wrap; max-height: 180px; overflow-y: auto; }
   .hidden { display: none !important; }
 </style>
-<script src="https://unpkg.com/lucide@latest">
-  function toLocalDatetimeInput(val) {
-    if (!val) return '';
-    const d = new Date(val);
-    if (Number.isNaN(d.getTime())) return String(val).slice(0, 16);
-    const pad = (n) => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  }
-  function syncEditEventDates() {
-    const mulai = document.getElementById('evMulaiInput')?.value || '';
-    const selesai = document.getElementById('evSelesaiInput')?.value || '';
-    const closePo = document.getElementById('evClosePoInput');
-    const ready = document.getElementById('evReadyInput');
-    const selesaiEl = document.getElementById('evSelesaiInput');
-    if (selesaiEl) {
-      if (mulai) { selesaiEl.min = mulai; if (selesai && selesai < mulai) selesaiEl.value = mulai; }
-      else selesaiEl.removeAttribute('min');
-    }
-    const eff = selesaiEl?.value || '';
-    if (closePo) {
-      if (mulai) closePo.min = `${mulai}T00:00`; else closePo.removeAttribute('min');
-      if (eff) closePo.max = `${eff}T23:59`; else closePo.removeAttribute('max');
-    }
-    if (ready) {
-      if (eff) { ready.min = eff; if (ready.value && ready.value < eff) ready.value = eff; }
-      else ready.removeAttribute('min');
-    }
-  }
-  function openEditEventModal() {
-    const ev = currentEventData || { id_event: eventId };
-    const modal = document.getElementById('editEventModal');
-    const errBox = document.getElementById('editEventError');
-    if (errBox) { errBox.textContent = ''; errBox.classList.remove('show'); }
-    document.getElementById('editEvIdHint').textContent = `ID: ${ev.id_event || eventId}`;
-    document.getElementById('evNamaInput').value = ev.nama_event || ev.judul_event || '';
-    document.getElementById('evLokasiInput').value = ev.lokasi || [ev.kota, ev.negara].filter(Boolean).join(' / ') || '';
-    document.getElementById('evMulaiInput').value = (ev.tanggal_mulai || '').slice(0, 10);
-    document.getElementById('evSelesaiInput').value = (ev.tanggal_selesai || '').slice(0, 10);
-    document.getElementById('evClosePoInput').value = toLocalDatetimeInput(ev.close_po);
-    document.getElementById('evReadyInput').value = (ev.tanggal_ready || '').slice(0, 10);
-    document.getElementById('evDeskripsiInput').value = ev.deskripsi || '';
-    const st = String(ev.status || 'aktif').toLowerCase().trim();
-    document.getElementById('evStatusInput').value = (/non\s*aktif|nonaktif|tutup/i.test(st) ? 'non aktif' : 'aktif');
-    syncEditEventDates();
-    modal?.classList.remove('hidden');
-    if (window.lucide) window.lucide.createIcons();
-  }
-  function closeEditEventModal() {
-    document.getElementById('editEventModal')?.classList.add('hidden');
-  }
-  async function saveEventEdit(e) {
-    e.preventDefault();
-    syncEditEventDates();
-    const errBox = document.getElementById('editEventError');
-    if (errBox) { errBox.textContent = ''; errBox.classList.remove('show'); }
-    const targetId = currentEventData?.id_event || eventId;
-    if (!targetId) return;
-    const btn = e.submitter || document.getElementById('btnSaveEventEdit');
-    if (btn?.dataset.saving === '1') return;
-    if (btn) btn.dataset.saving = '1';
-    setButtonLock(btn, true, 'Menyimpan...');
-    try {
-      const member = typeof getMemberSession === 'function' ? getMemberSession() : null;
-      const actor = member?.id_anggota || member?.nama || null;
-      const nowIso = new Date().toISOString();
-      const closePoVal = document.getElementById('evClosePoInput').value;
-      const payload = {
-        nama_event: document.getElementById('evNamaInput').value.trim(),
-        lokasi: document.getElementById('evLokasiInput').value.trim() || null,
-        tanggal_mulai: document.getElementById('evMulaiInput').value || null,
-        tanggal_selesai: document.getElementById('evSelesaiInput').value || null,
-        close_po: closePoVal ? new Date(closePoVal).toISOString() : null,
-        tanggal_ready: document.getElementById('evReadyInput').value || null,
-        deskripsi: document.getElementById('evDeskripsiInput').value.trim() || null,
-        status: document.getElementById('evStatusInput').value || 'aktif',
-        updated_by: actor,
-        updated_at: nowIso
-      };
-      let err = null;
-      if (typeof window.sb.rpc === 'function') {
-        const rpcRes = await window.sb.rpc('upsert_event', {
-          p_id_event: targetId,
-          p_nama_event: payload.nama_event,
-          p_lokasi: payload.lokasi,
-          p_tanggal_mulai: payload.tanggal_mulai,
-          p_tanggal_selesai: payload.tanggal_selesai,
-          p_close_po: payload.close_po,
-          p_tanggal_ready: payload.tanggal_ready,
-          p_deskripsi: payload.deskripsi,
-          p_status: payload.status,
-          p_actor: actor,
-          p_is_edit: true
-        });
-        if (rpcRes.error) {
-          const upd = await window.sb.from('event').update(payload).eq('id_event', targetId);
-          err = upd.error;
-        }
-      } else {
-        const upd = await window.sb.from('event').update(payload).eq('id_event', targetId);
-        err = upd.error;
-      }
-      if (err) {
-        const msg = /row-level security/i.test(err.message || '')
-          ? 'Ditolak RLS Supabase pada tabel event. Jalankan supabase_event_rls_fix.sql.'
-          : err.message;
-        if (errBox) { errBox.textContent = msg; errBox.classList.add('show'); }
-        return;
-      }
-      closeEditEventModal();
-      showToast('Perubahan event berhasil disimpan.', 'ok');
-      await loadEventInfo();
-    } finally {
-      if (btn) btn.dataset.saving = '0';
-      setButtonLock(btn, false);
-    }
-  }
-  async function deleteCurrentEvent() {
-    const targetId = currentEventData?.id_event || eventId;
-    if (!targetId) return;
-    if (!confirm(`Nonaktifkan event ${targetId}? Event akan ditandai non aktif.`)) return;
-    const member = typeof getMemberSession === 'function' ? getMemberSession() : null;
-    const actor = member?.id_anggota || member?.nama || null;
-    let err = null;
-    if (typeof window.sb.rpc === 'function') {
-      const rpcRes = await window.sb.rpc('set_event_status', {
-        p_id_event: targetId,
-        p_status: 'non aktif',
-        p_actor: actor
-      });
-      if (rpcRes.error) {
-        const upd = await window.sb.from('event').update({ status: 'non aktif', updated_by: actor, updated_at: new Date().toISOString() }).eq('id_event', targetId);
-        err = upd.error;
-      }
-    } else {
-      const upd = await window.sb.from('event').update({ status: 'non aktif', updated_by: actor, updated_at: new Date().toISOString() }).eq('id_event', targetId);
-      err = upd.error;
-    }
-    if (err) {
-      const msg = /row-level security/i.test(err.message || '')
-        ? 'Ditolak RLS Supabase saat menonaktifkan event. Jalankan supabase_event_rls_fix.sql.'
-        : err.message;
-      showToast(msg, 'err');
-      return;
-    }
-    showToast('Event berhasil dinonaktifkan.', 'ok');
-    await loadEventInfo();
-  }
-</script>
+<script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/rbac.js"></script>
 <script src="/statusbar.js"></script>
@@ -328,8 +183,8 @@
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <span id="evStatus" class="status-pill">Aktif</span>
-          <button type="button" class="btn-ghost" onclick="openEditEventModal()" title="Edit Event"><i data-lucide="pencil" size="14"></i>Edit Event</button>
-          <button type="button" class="btn-danger" onclick="deleteCurrentEvent()" title="Nonaktifkan / Hapus Event"><i data-lucide="trash-2" size="14"></i>Hapus Event</button>
+          <button type="button" id="btnEditEvent" class="btn-ghost ev-icon-btn locked" disabled aria-disabled="true" onclick="openEditEventModal()" title="Edit Event (terkunci)" aria-label="Edit Event"><i data-lucide="pencil" size="15"></i></button>
+          <button type="button" id="btnDeleteEvent" class="btn-danger ev-icon-btn locked" disabled aria-disabled="true" onclick="deleteCurrentEvent()" title="Hapus Event (terkunci)" aria-label="Hapus Event"><i data-lucide="trash-2" size="15"></i></button>
         </div>
       </div>
       <div class="meta-grid">
@@ -473,6 +328,169 @@
   const itemsGrid = document.getElementById('itemsGrid');
   const itemCountBadge = document.getElementById('itemCountBadge');
 
+  function setEventIconButtonsLocked(locked, reason = '') {
+    const editBtn = document.getElementById('btnEditEvent');
+    const delBtn = document.getElementById('btnDeleteEvent');
+    [editBtn, delBtn].forEach((btn) => {
+      if (!btn) return;
+      btn.disabled = Boolean(locked);
+      btn.setAttribute('aria-disabled', locked ? 'true' : 'false');
+      btn.classList.toggle('locked', Boolean(locked));
+      if (reason) btn.title = reason;
+    });
+  }
+
+  function toLocalDatetimeInput(val) {
+    if (!val) return '';
+    const d = new Date(val);
+    if (Number.isNaN(d.getTime())) return String(val).slice(0, 16);
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+  function syncEditEventDates() {
+    const mulai = document.getElementById('evMulaiInput')?.value || '';
+    const selesai = document.getElementById('evSelesaiInput')?.value || '';
+    const closePo = document.getElementById('evClosePoInput');
+    const ready = document.getElementById('evReadyInput');
+    const selesaiEl = document.getElementById('evSelesaiInput');
+    if (selesaiEl) {
+      if (mulai) { selesaiEl.min = mulai; if (selesai && selesai < mulai) selesaiEl.value = mulai; }
+      else selesaiEl.removeAttribute('min');
+    }
+    const eff = selesaiEl?.value || '';
+    if (closePo) {
+      if (mulai) closePo.min = `${mulai}T00:00`; else closePo.removeAttribute('min');
+      if (eff) closePo.max = `${eff}T23:59`; else closePo.removeAttribute('max');
+    }
+    if (ready) {
+      if (eff) { ready.min = eff; if (ready.value && ready.value < eff) ready.value = eff; }
+      else ready.removeAttribute('min');
+    }
+  }
+  function openEditEventModal() {
+    const editBtn = document.getElementById('btnEditEvent');
+    if (editBtn?.disabled || editBtn?.classList.contains('locked')) return;
+    const ev = currentEventData || { id_event: eventId };
+    const modal = document.getElementById('editEventModal');
+    const errBox = document.getElementById('editEventError');
+    if (errBox) { errBox.textContent = ''; errBox.classList.remove('show'); }
+    document.getElementById('editEvIdHint').textContent = `ID: ${ev.id_event || eventId}`;
+    document.getElementById('evNamaInput').value = ev.nama_event || ev.judul_event || '';
+    document.getElementById('evLokasiInput').value = ev.lokasi || [ev.kota, ev.negara].filter(Boolean).join(' / ') || '';
+    document.getElementById('evMulaiInput').value = (ev.tanggal_mulai || '').slice(0, 10);
+    document.getElementById('evSelesaiInput').value = (ev.tanggal_selesai || '').slice(0, 10);
+    document.getElementById('evClosePoInput').value = toLocalDatetimeInput(ev.close_po);
+    document.getElementById('evReadyInput').value = (ev.tanggal_ready || '').slice(0, 10);
+    document.getElementById('evDeskripsiInput').value = ev.deskripsi || '';
+    const st = String(ev.status || 'aktif').toLowerCase().trim();
+    document.getElementById('evStatusInput').value = (/non\s*aktif|nonaktif|tutup/i.test(st) ? 'non aktif' : 'aktif');
+    syncEditEventDates();
+    modal?.classList.remove('hidden');
+    if (window.lucide) window.lucide.createIcons();
+  }
+  function closeEditEventModal() {
+    document.getElementById('editEventModal')?.classList.add('hidden');
+  }
+  async function saveEventEdit(e) {
+    e.preventDefault();
+    syncEditEventDates();
+    const errBox = document.getElementById('editEventError');
+    if (errBox) { errBox.textContent = ''; errBox.classList.remove('show'); }
+    const targetId = currentEventData?.id_event || eventId;
+    if (!targetId) return;
+    const btn = e.submitter || document.getElementById('btnSaveEventEdit');
+    if (btn?.dataset.saving === '1') return;
+    if (btn) btn.dataset.saving = '1';
+    setButtonLock(btn, true, 'Menyimpan...');
+    try {
+      const member = typeof getMemberSession === 'function' ? getMemberSession() : null;
+      const actor = member?.id_anggota || member?.nama || null;
+      const nowIso = new Date().toISOString();
+      const closePoVal = document.getElementById('evClosePoInput').value;
+      const payload = {
+        nama_event: document.getElementById('evNamaInput').value.trim(),
+        lokasi: document.getElementById('evLokasiInput').value.trim() || null,
+        tanggal_mulai: document.getElementById('evMulaiInput').value || null,
+        tanggal_selesai: document.getElementById('evSelesaiInput').value || null,
+        close_po: closePoVal ? new Date(closePoVal).toISOString() : null,
+        tanggal_ready: document.getElementById('evReadyInput').value || null,
+        deskripsi: document.getElementById('evDeskripsiInput').value.trim() || null,
+        status: document.getElementById('evStatusInput').value || 'aktif',
+        updated_by: actor,
+        updated_at: nowIso
+      };
+      let err = null;
+      if (typeof window.sb.rpc === 'function') {
+        const rpcRes = await window.sb.rpc('upsert_event', {
+          p_id_event: targetId,
+          p_nama_event: payload.nama_event,
+          p_lokasi: payload.lokasi,
+          p_tanggal_mulai: payload.tanggal_mulai,
+          p_tanggal_selesai: payload.tanggal_selesai,
+          p_close_po: payload.close_po,
+          p_tanggal_ready: payload.tanggal_ready,
+          p_deskripsi: payload.deskripsi,
+          p_status: payload.status,
+          p_actor: actor,
+          p_is_edit: true
+        });
+        if (rpcRes.error) {
+          const upd = await window.sb.from('event').update(payload).eq('id_event', targetId);
+          err = upd.error;
+        }
+      } else {
+        const upd = await window.sb.from('event').update(payload).eq('id_event', targetId);
+        err = upd.error;
+      }
+      if (err) {
+        const msg = /row-level security/i.test(err.message || '')
+          ? 'Ditolak RLS Supabase pada tabel event. Jalankan supabase_event_rls_fix.sql.'
+          : err.message;
+        if (errBox) { errBox.textContent = msg; errBox.classList.add('show'); }
+        return;
+      }
+      closeEditEventModal();
+      showToast('Perubahan event berhasil disimpan.', 'ok');
+      await loadEventInfo();
+    } finally {
+      if (btn) btn.dataset.saving = '0';
+      setButtonLock(btn, false);
+    }
+  }
+  async function deleteCurrentEvent() {
+    const delBtn = document.getElementById('btnDeleteEvent');
+    if (delBtn?.disabled || delBtn?.classList.contains('locked')) return;
+    const targetId = currentEventData?.id_event || eventId;
+    if (!targetId) return;
+    if (!confirm(`Nonaktifkan event ${targetId}? Event akan ditandai non aktif.`)) return;
+    const member = typeof getMemberSession === 'function' ? getMemberSession() : null;
+    const actor = member?.id_anggota || member?.nama || null;
+    let err = null;
+    if (typeof window.sb.rpc === 'function') {
+      const rpcRes = await window.sb.rpc('set_event_status', {
+        p_id_event: targetId,
+        p_status: 'non aktif',
+        p_actor: actor
+      });
+      if (rpcRes.error) {
+        const upd = await window.sb.from('event').update({ status: 'non aktif', updated_by: actor, updated_at: new Date().toISOString() }).eq('id_event', targetId);
+        err = upd.error;
+      }
+    } else {
+      const upd = await window.sb.from('event').update({ status: 'non aktif', updated_by: actor, updated_at: new Date().toISOString() }).eq('id_event', targetId);
+      err = upd.error;
+    }
+    if (err) {
+      const msg = /row-level security/i.test(err.message || '')
+        ? 'Ditolak RLS Supabase saat menonaktifkan event. Jalankan supabase_event_rls_fix.sql.'
+        : err.message;
+      showToast(msg, 'err');
+      return;
+    }
+    showToast('Event berhasil dinonaktifkan.', 'ok');
+    await loadEventInfo();
+  }
+
   function formatThousandsId(val) { const d = String(val ?? '').replace(/[^0-9]/g, ''); return d ? Number(d).toLocaleString('id-ID') : ''; }
   function parseThousandsId(val) { const d = String(val ?? '').replace(/[^0-9]/g, ''); return d === '' ? null : Number(d); }
   function setMoneyInput(el, num) { if (el) el.value = (num === null || num === undefined || num === '') ? '' : formatThousandsId(num); }
@@ -493,7 +511,7 @@
   };
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { closeShareModal(); closeProductDetailModal(); closeAddProductModal(); }
+    if (e.key === 'Escape') { closeShareModal(); closeProductDetailModal(); closeAddProductModal(); closeEditEventModal(); }
   });
   bindMoneyInputs(['fHargaModal', 'fHargaJual', 'fStokEvent']);
 
@@ -535,6 +553,7 @@
 
   (async function () {
     try {
+      setEventIconButtonsLocked(true, 'Tombol edit & hapus event dikunci');
       if (window.lucide) window.lucide.createIcons();
       for (let i = 0; i < 20 && !window.sb; i++) {
         await new Promise((r) => setTimeout(r, 100));
@@ -598,6 +617,7 @@
       document.getElementById('evPeriode').textContent = `${fmtDate(data.tanggal_mulai)} s/d ${fmtDate(data.tanggal_selesai)}`;
       document.getElementById('evClosePo').textContent = data.close_po ? new Date(data.close_po).toLocaleString('id-ID') : '-';
       document.getElementById('evReady').textContent = fmtDate(data.tanggal_ready);
+      setEventIconButtonsLocked(true, 'Tombol edit & hapus event dikunci');
     } catch (err) {
       titleEl.textContent = eventId;
       document.getElementById('evSub').textContent = 'Gagal memuat info event.';
@@ -794,9 +814,7 @@
     if (window.lucide) window.lucide.createIcons();
   }
 
-  function buildWaFeedCaption(it) {
-    return buildSingleLinkCaption(it);
-  }
+  function buildWaFeedCaption(it) { return buildSingleLinkCaption(it); }
 
   function openShareModal(prodId, ev) {
     if (ev) ev.stopPropagation();
@@ -810,21 +828,14 @@
     const imgEl = document.getElementById('shareImagePreview');
     const initialPhoto = (Array.isArray(it.gallery) && it.gallery[0]) || it.foto || '';
     if (imgWrap && imgEl) {
-      if (initialPhoto) {
-        imgEl.src = initialPhoto;
-        imgWrap.style.display = 'block';
-      } else {
-        imgEl.removeAttribute('src');
-        imgWrap.style.display = 'none';
-      }
+      if (initialPhoto) { imgEl.src = initialPhoto; imgWrap.style.display = 'block'; }
+      else { imgEl.removeAttribute('src'); imgWrap.style.display = 'none'; }
     }
     document.getElementById('shareModal').classList.remove('hidden');
     if (window.lucide) window.lucide.createIcons();
   }
 
-  function closeShareModal() {
-    document.getElementById('shareModal')?.classList.add('hidden');
-  }
+  function closeShareModal() { document.getElementById('shareModal')?.classList.add('hidden'); }
 
   function buildPublicProductUrl(it) {
     if (window.JastipinShare && typeof window.JastipinShare.buildPublicShareUrl === 'function') {
@@ -838,9 +849,7 @@
     return base ? (qs ? `${base}/p.html?${qs}` : `${base}/`) : '';
   }
 
-  function stripUrls(text) {
-    return String(text || '').replace(/https?:\/\/\S+/gi, '').replace(/\n{3,}/g, '\n\n').trim();
-  }
+  function stripUrls(text) { return String(text || '').replace(/https?:\/\/\S+/gi, '').replace(/\n{3,}/g, '\n\n').trim(); }
 
   function buildSingleLinkCaption(it) {
     const evTitle = document.getElementById('evTitle')?.textContent?.trim() || '';
@@ -849,8 +858,7 @@
       : `*${it.nama_produk || it.id_produk}*\nHarga: ${fmtRp(it.harga_jual)}`;
     const clean = stripUrls(rawCap);
     const url = buildPublicProductUrl(it);
-    if (!url) return clean;
-    if (clean.includes(url)) return clean;
+    if (!url || clean.includes(url)) return clean;
     return `${clean}\n\nLihat detail & foto lengkap:\n${url}`;
   }
 
@@ -859,9 +867,7 @@
       return window.JastipinShare.pickTierCount(totalPhotos, maxPhotos);
     }
     const n = Math.min(maxPhotos, Math.max(0, Number(totalPhotos) || 0));
-    if (n === 0) return 0;
-    if (n === 1) return 1;
-    if (n === 2) return 2;
+    if (n <= 2) return n;
     if (n <= 5) return 4;
     if (n <= 7) return 6;
     return 8;
@@ -875,9 +881,7 @@
       if (resp.ok) {
         const blob = await resp.blob();
         if (blob && blob.type.startsWith('image/')) {
-          if (typeof createImageBitmap === 'function') {
-            return await createImageBitmap(blob);
-          }
+          if (typeof createImageBitmap === 'function') return await createImageBitmap(blob);
           return await new Promise((resolve) => {
             const objUrl = URL.createObjectURL(blob);
             const im = new Image();
@@ -901,62 +905,39 @@
     const list = (Array.isArray(photos) ? photos : []).filter(Boolean).slice(0, maxPhotos);
     if (!list.length) return null;
     const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
+    canvas.width = width; canvas.height = height;
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
-
-    ctx.fillStyle = '#111827';
-    ctx.fillRect(0, 0, width, height);
-
+    ctx.fillStyle = '#111827'; ctx.fillRect(0, 0, width, height);
     const imgs = (await Promise.all(list.map(loadImageForCanvas))).filter(Boolean);
     if (!imgs.length) return null;
-
     const n = imgs.length;
     const cols = n === 1 ? 1 : (n <= 4 ? 2 : 3);
     const rows = Math.ceil(n / cols);
     const gap = 8;
     const cellW = (width - gap * (cols + 1)) / cols;
     const cellH = (height - gap * (rows + 1)) / rows;
-
     imgs.forEach((im, idx) => {
-      const r = Math.floor(idx / cols);
-      const c = idx % cols;
-      const x = gap + c * (cellW + gap);
-      const y = gap + r * (cellH + gap);
-      const iw = im.width || im.naturalWidth || 1;
-      const ih = im.height || im.naturalHeight || 1;
+      const r = Math.floor(idx / cols), c = idx % cols;
+      const x = gap + c * (cellW + gap), y = gap + r * (cellH + gap);
+      const iw = im.width || im.naturalWidth || 1, ih = im.height || im.naturalHeight || 1;
       const scale = Math.max(cellW / iw, cellH / ih);
-      const sw = cellW / scale;
-      const sh = cellH / scale;
-      const sx = Math.max(0, (iw - sw) / 2);
-      const sy = Math.max(0, (ih - sh) / 2);
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(x, y, cellW, cellH);
-      ctx.clip();
-      ctx.drawImage(im, sx, sy, sw, sh, x, y, cellW, cellH);
+      const sw = cellW / scale, sh = cellH / scale;
+      ctx.save(); ctx.beginPath(); ctx.rect(x, y, cellW, cellH); ctx.clip();
+      ctx.drawImage(im, Math.max(0, (iw - sw) / 2), Math.max(0, (ih - sh) / 2), sw, sh, x, y, cellW, cellH);
       ctx.restore();
     });
-
     if (logoUrl) {
       const logo = await loadImageForCanvas(logoUrl);
       if (logo) {
         const sz = Math.round(Math.min(width, height) * 0.16);
-        const lw = logo.width || logo.naturalWidth || sz;
-        const lh = logo.height || logo.naturalHeight || sz;
-        const ratio = Math.min(sz / lw, sz / lh);
-        const dw = lw * ratio;
-        const dh = lh * ratio;
-        const cx = width / 2;
-        const cy = height / 2;
-        ctx.save();
-        ctx.globalAlpha = 0.52;
-        ctx.drawImage(logo, cx - dw / 2, cy - dh / 2, dw, dh);
+        const ratio = Math.min(sz / (logo.width || sz), sz / (logo.height || sz));
+        const dw = (logo.width || sz) * ratio, dh = (logo.height || sz) * ratio;
+        ctx.save(); ctx.globalAlpha = 0.52;
+        ctx.drawImage(logo, width / 2 - dw / 2, height / 2 - dh / 2, dw, dh);
         ctx.restore();
       }
     }
-
     return await new Promise((resolve) => canvas.toBlob((b) => resolve(b), 'image/jpeg', 0.9));
   }
 
@@ -970,7 +951,6 @@
     const caption = buildSingleLinkCaption(it);
     const publicUrl = buildPublicProductUrl(it);
     if (previewEl) previewEl.textContent = caption;
-
     const presets = {
       wa_feed:  { label: 'WA Feed',  width: 1200, height: 1200, maxPhotos: 8 },
       wa_story: { label: 'WA Story', width: 1080, height: 1920, maxPhotos: 6 },
@@ -978,85 +958,39 @@
       ig_story: { label: 'IG Story', width: 1080, height: 1920, maxPhotos: 6 },
     };
     const preset = presets[channel] || presets.wa_feed;
-
     setButtonLock(btn, true, 'Menyiapkan...');
     statusEl.textContent = `Menyusun ${preset.label} otomatis...`;
-
     try {
       const freshGallery = await refreshSignedUrlsForItem(it);
-      const itemForShare = {
-        ...it,
-        gallery: freshGallery.length ? freshGallery : (it.gallery || []),
-        foto: freshGallery[0] || it.foto || '',
-        refreshSignedUrls: () => refreshSignedUrlsForItem(it),
-      };
-
-      const photos = (Array.isArray(itemForShare.gallery) && itemForShare.gallery.length
-        ? itemForShare.gallery
-        : (itemForShare.foto ? [itemForShare.foto] : [])).filter(Boolean);
+      const itemForShare = { ...it, gallery: freshGallery.length ? freshGallery : (it.gallery || []), foto: freshGallery[0] || it.foto || '', refreshSignedUrls: () => refreshSignedUrlsForItem(it) };
+      const photos = (Array.isArray(itemForShare.gallery) && itemForShare.gallery.length ? itemForShare.gallery : (itemForShare.foto ? [itemForShare.foto] : [])).filter(Boolean);
       const tierCount = pickAutoTierCount(photos.length, preset.maxPhotos);
-
       let res = null;
       if (window.JastipinShare && typeof window.JastipinShare.shareByChannel === 'function') {
-        res = await window.JastipinShare.shareByChannel(itemForShare, channel, {
-          eventId,
-          eventTitle: evTitle,
-          logoUrl,
-          fmtRp,
-          shareUrl: publicUrl,
-          width: preset.width,
-          height: preset.height,
-          maxPhotos: preset.maxPhotos,
-        });
+        res = await window.JastipinShare.shareByChannel(itemForShare, channel, { eventId, eventTitle: evTitle, logoUrl, fmtRp, shareUrl: publicUrl, width: preset.width, height: preset.height, maxPhotos: preset.maxPhotos });
       }
-
       if (!res || res.mode === 'native_link_only' || res.mode === 'clipboard_only' || !res.filesCount) {
-        const fbBlob = await buildFallbackCollageBlob(photos.slice(0, Math.max(1, tierCount)), {
-          logoUrl,
-          width: preset.width,
-          height: preset.height,
-          maxPhotos: Math.max(1, tierCount),
-        });
+        const fbBlob = await buildFallbackCollageBlob(photos.slice(0, Math.max(1, tierCount)), { logoUrl, width: preset.width, height: preset.height, maxPhotos: Math.max(1, tierCount) });
         if (fbBlob) {
           const objUrl = URL.createObjectURL(fbBlob);
           const imgWrap = document.getElementById('shareImageWrap');
           const imgEl = document.getElementById('shareImagePreview');
-          if (imgWrap && imgEl) {
-            imgEl.src = objUrl;
-            imgWrap.style.display = 'block';
-          }
+          if (imgWrap && imgEl) { imgEl.src = objUrl; imgWrap.style.display = 'block'; }
           const file = new File([fbBlob], `${it.id_produk}_${channel}_${Math.max(1, tierCount)}p.jpg`, { type: 'image/jpeg' });
           try { await navigator.clipboard?.writeText(caption); } catch (_) {}
           if (navigator.canShare?.({ files: [file] }) && navigator.share) {
-            try {
-              await navigator.share({ files: [file], text: caption });
-              res = { mode: 'native', filesCount: 1, tierCount: Math.max(1, tierCount) };
-            } catch (err) {
-              res = err?.name === 'AbortError' ? { mode: 'aborted' } : { mode: 'downloaded_fallback', filesCount: 1, tierCount: Math.max(1, tierCount) };
-            }
+            try { await navigator.share({ files: [file], text: caption }); res = { mode: 'native', filesCount: 1 }; }
+            catch (err) { res = err?.name === 'AbortError' ? { mode: 'aborted' } : { mode: 'downloaded_fallback', filesCount: 1, copied: true }; }
           } else {
-            const a = document.createElement('a');
-            a.href = objUrl;
-            a.download = file.name;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            res = { mode: 'downloaded_fallback', filesCount: 1, tierCount: Math.max(1, tierCount), copied: true };
+            const a = document.createElement('a'); a.href = objUrl; a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+            res = { mode: 'downloaded_fallback', filesCount: 1, copied: true };
           }
         }
       }
-
-      if (res?.mode === 'native') {
-        statusEl.textContent = `Siap dibagikan ke ${preset.label} (${res.filesCount} kolase foto + 1 link publik).`;
-      } else if (res?.mode === 'downloaded_fallback') {
-        statusEl.textContent = `Foto kolase diunduh & preview tampil (caption tersalin). Upload manual ke ${preset.label}.`;
-      } else if (res?.mode === 'aborted') {
-        statusEl.textContent = 'Berbagi dibatalkan.';
-      } else {
-        statusEl.textContent = res?.copied
-          ? 'Caption + 1 link publik sudah disalin ke clipboard (foto tidak tersedia/terblokir).'
-          : 'Tidak dapat membuka menu share otomatis di perangkat ini.';
-      }
+      statusEl.textContent = res?.mode === 'native' ? `Siap dibagikan ke ${preset.label}.`
+        : res?.mode === 'downloaded_fallback' ? `Foto kolase diunduh & caption tersalin.`
+        : res?.mode === 'aborted' ? 'Berbagi dibatalkan.'
+        : 'Caption + link publik disalin ke clipboard.';
     } finally {
       setButtonLock(btn, false);
     }
@@ -1118,10 +1052,7 @@
       return !q || [p.id_produk, p.nama_produk, p.brand, p.kategori].some((x) => String(x || '').toLowerCase().includes(q));
     });
     if (!filtered.length) {
-      const msg = existingIds.size && !q
-        ? 'Semua produk di master sudah masuk ke event ini.'
-        : 'Tidak ada produk yang cocok atau sudah ada di event ini.';
-      pickerList.innerHTML = `<div style="color:var(--muted);font-size:0.84rem;padding:8px 10px">${msg}</div>`;
+      pickerList.innerHTML = `<div style="color:var(--muted);font-size:0.84rem;padding:8px 10px">${existingIds.size && !q ? 'Semua produk di master sudah masuk ke event ini.' : 'Tidak ada produk yang cocok.'}</div>`;
       return;
     }
     const currentId = selectedProdukId.value;
@@ -1179,9 +1110,7 @@
     selectedProdukId.value = cleanId;
     const prod = allMasterProduk.find((p) => String(p.id_produk) === cleanId);
     qProduk.value = prod ? prod.nama_produk : '';
-    renderSelectedProdukChip();
-    syncClearBtn();
-    closeProdukDropdown();
+    renderSelectedProdukChip(); syncClearBtn(); closeProdukDropdown();
   }
   function setButtonLock(btn, locked, loadingText = 'Menyimpan...') { if (!btn) return; if (locked) { if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML; btn.disabled = true; btn.setAttribute('aria-busy', 'true'); btn.style.opacity = '0.65'; btn.style.cursor = 'not-allowed'; btn.innerHTML = loadingText; } else { btn.disabled = false; btn.removeAttribute('aria-busy'); btn.style.opacity = ''; btn.style.cursor = ''; if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml; } }
   function showToast(msg, type = 'ok') { const el = document.getElementById('toastBanner'); if (!el) return; el.textContent = msg; el.className = 'toast-banner show ' + type; clearTimeout(window._toastTimer); window._toastTimer = setTimeout(() => el.classList.remove('show'), 4500); }
