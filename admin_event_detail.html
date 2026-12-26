@@ -128,6 +128,9 @@
   .sk-prod-media { width: 100%; aspect-ratio: 1 / 1; }
   .sk-prod-body { padding: 10px 11px; display: flex; flex-direction: column; gap: 7px; }
 
+
+  .meta-val.close-po-red { color: #dc2626; }
+
 </style>
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -212,7 +215,7 @@
       <div class="meta-grid">
         <div class="meta-box"><div class="meta-lbl">Lokasi</div><div class="meta-val" id="evLokasi">-</div></div>
         <div class="meta-box"><div class="meta-lbl">Periode</div><div class="meta-val" id="evPeriode">-</div></div>
-        <div class="meta-box"><div class="meta-lbl">Close PO</div><div class="meta-val" id="evClosePo">-</div></div>
+        <div class="meta-box"><div class="meta-lbl">Close PO</div><div class="meta-val close-po-red" id="evClosePo">-</div></div>
         <div class="meta-box"><div class="meta-lbl">Tanggal Ready</div><div class="meta-val" id="evReady">-</div></div>
       </div>
     </section>
@@ -523,6 +526,31 @@
       setButtonLock(btn, false);
     }
   }
+
+  function markEventDeletedLocally(targetId) {
+    if (!targetId) return;
+    try { sessionStorage.removeItem('jt_ev_detail_' + targetId); } catch (_) {}
+    try {
+      const raw = sessionStorage.getItem('jt_ev_list_v1');
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (Array.isArray(p?.events)) {
+          p.events = p.events.filter((ev) => String(ev.id_event || ev.id || '') !== String(targetId));
+          if (p.counts) delete p.counts[String(targetId)];
+          sessionStorage.setItem('jt_ev_list_v1', JSON.stringify(p));
+        }
+      }
+    } catch (_) {}
+    try {
+      const delKey = 'jt_deleted_events_v1';
+      const arr = JSON.parse(sessionStorage.getItem(delKey) || '[]');
+      if (!arr.includes(String(targetId))) {
+        arr.push(String(targetId));
+        sessionStorage.setItem(delKey, JSON.stringify(arr.slice(-50)));
+      }
+    } catch (_) {}
+  }
+
   async function deleteCurrentEvent() {
     const targetId = currentEventData?.id_event || eventId;
     if (!targetId) return;
@@ -532,18 +560,35 @@
     try {
       await window.sb.from('event_produk').delete().eq('id_event', targetId);
       await window.sb.from('produk_harga').delete().eq('id_event', targetId);
-      const { error } = await window.sb.from('event').delete().eq('id_event', targetId);
-      if (error) {
-        const isRls = /row-level security/i.test(String(error.message || ''));
+      let delErr = null;
+      if (typeof window.sb.rpc === 'function') {
+        const rpcDel = await window.sb.rpc('delete_event_hard', { p_id_event: targetId });
+        if (rpcDel && rpcDel.error && !/function .* does not exist|schema cache/i.test(String(rpcDel.error.message || ''))) {
+          delErr = rpcDel.error;
+        }
+      }
+      if (!delErr) {
+        const { error, data } = await window.sb.from('event').delete().eq('id_event', targetId).select('id_event');
+        if (error) delErr = error;
+      }
+      if (delErr) {
+        const isRls = /row-level security/i.test(String(delErr.message || ''));
         alert(
           isRls
             ? 'Ditolak RLS Supabase saat menghapus event. Pastikan policy DELETE di tabel event aktif.'
-            : 'Gagal menghapus event: ' + error.message
+            : 'Gagal menghapus event: ' + delErr.message
         );
         return;
       }
+      // Verify deletion if still readable
+      const { data: stillThere } = await window.sb.from('event').select('id_event').eq('id_event', targetId).maybeSingle();
+      if (stillThere) {
+        alert('Event belum terhapus di database (kemungkinan diblokir RLS/trigger atau foreign key). Cek policy DELETE di Supabase.');
+        return;
+      }
+      markEventDeletedLocally(targetId);
       alert('Event berhasil dihapus permanen.');
-      location.href = '/admin_event.html';
+      location.replace('/admin_event.html?t=' + Date.now());
     } finally {
       if (delBtn) delBtn.disabled = false;
     }
@@ -644,7 +689,8 @@
       }
       const evCacheKey = 'jt_ev_detail_' + (eventId || '');
       try {
-        const cached = JSON.parse(sessionStorage.getItem(evCacheKey) || 'null');
+        const deletedIds = JSON.parse(sessionStorage.getItem('jt_deleted_events_v1') || '[]');
+        const cached = deletedIds.includes(String(eventId)) ? null : JSON.parse(sessionStorage.getItem(evCacheKey) || 'null');
         if (cached?.event) {
           currentEventData = cached.event;
           document.getElementById('evTitle').textContent = cached.event.nama_event || cached.event.judul_event || eventId;

@@ -632,7 +632,9 @@
       eventGrid.innerHTML = `<div class="ev-card" style="color:var(--danger)">Gagal memuat event: ${esc(error.message)}</div>`;
       return;
     }
-    allEvents = evData || [];
+    let deletedIds = [];
+    try { deletedIds = JSON.parse(sessionStorage.getItem('jt_deleted_events_v1') || '[]'); } catch (_) {}
+    allEvents = (evData || []).filter((ev) => !deletedIds.includes(String(ev.id_event || ev.id || '')));
     catalogCounts = {};
     (epData || []).forEach((row) => {
       const k = String(row.id_event || '');
@@ -738,7 +740,7 @@
           <div class="ev-kv">
             <span class="k">Mulai</span><span class="v">${esc(fmtDateId(ev.tanggal_mulai))}</span>
             <span class="k">Selesai</span><span class="v">${esc(fmtDateId(ev.tanggal_selesai))}</span>
-            <span class="k">Close PO</span><span class="v">${esc(fmtDateTimeId(ev.close_po))}</span>
+            <span class="k">Close PO</span><span class="v" style="color:#dc2626">${esc(fmtDateTimeId(ev.close_po))}</span>
             <span class="k">Lokasi</span><span class="v">${esc(capText(lokasi))}</span>
             <span class="k">Tanggal Ready</span><span class="v">${esc(fmtDateId(ev.tanggal_ready))}</span>
           </div>
@@ -763,7 +765,7 @@
           <td>${esc(capText(lokasi))}</td>
           <td>${esc(fmtDateId(ev.tanggal_mulai))}</td>
           <td>${esc(fmtDateId(ev.tanggal_selesai))}</td>
-          <td>${esc(fmtDateTimeId(ev.close_po))}</td>
+          <td style="color:#dc2626;font-weight:700">${esc(fmtDateTimeId(ev.close_po))}</td>
           <td>${esc(fmtDateId(ev.tanggal_ready))}</td>
           <td style="font-weight:700">${countBrg}</td>
           <td><span class="status-pill ${phase.cls}">${esc(String(phase.label || "").toUpperCase())}</span></td>
@@ -935,19 +937,41 @@
     if (!confirm('Hapus permanen event ' + id + '? Data event akan dihapus dari database.')) return;
     await window.sb.from('event_produk').delete().eq('id_event', id);
     await window.sb.from('produk_harga').delete().eq('id_event', id);
-    const { error } = await window.sb.from('event').delete().eq('id_event', id);
-    if (error) {
-      const isRls = /row-level security/i.test(String(error.message || ''));
+    let delErr = null;
+    if (typeof window.sb.rpc === 'function') {
+      const rpcDel = await window.sb.rpc('delete_event_hard', { p_id_event: id });
+      if (rpcDel && rpcDel.error && !/function .* does not exist|schema cache/i.test(String(rpcDel.error.message || ''))) {
+        delErr = rpcDel.error;
+      }
+    }
+    if (!delErr) {
+      const { error } = await window.sb.from('event').delete().eq('id_event', id).select('id_event');
+      if (error) delErr = error;
+    }
+    if (delErr) {
+      const isRls = /row-level security/i.test(String(delErr.message || ''));
       showToast(
         isRls
           ? 'Ditolak RLS Supabase saat menghapus event. Pastikan policy DELETE di tabel event aktif.'
-          : error.message,
+          : delErr.message,
         'err'
       );
       return;
     }
+    const { data: stillThere } = await window.sb.from('event').select('id_event').eq('id_event', id).maybeSingle();
+    if (stillThere) {
+      showToast('Event belum terhapus di database (cek policy DELETE / foreign key di Supabase).', 'err');
+      return;
+    }
     allEvents = allEvents.filter((ev) => String(ev.id_event || ev.id) !== String(id));
     delete catalogCounts[String(id)];
+    try { sessionStorage.removeItem('jt_ev_detail_' + id); } catch (_) {}
+    try { sessionStorage.setItem('jt_ev_list_v1', JSON.stringify({ events: allEvents, counts: catalogCounts, ts: Date.now() })); } catch (_) {}
+    try {
+      const delKey = 'jt_deleted_events_v1';
+      const arr = JSON.parse(sessionStorage.getItem(delKey) || '[]');
+      if (!arr.includes(String(id))) { arr.push(String(id)); sessionStorage.setItem(delKey, JSON.stringify(arr.slice(-50))); }
+    } catch (_) {}
     showToast('Event berhasil dihapus permanen.', 'ok');
     renderEvents();
   }
