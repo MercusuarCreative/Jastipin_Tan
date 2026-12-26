@@ -829,10 +829,40 @@
         updated_at: nowIso
       };
       if (!isEdit) { payload.created_by = actor; payload.created_at = nowIso; }
-      const res = isEdit
-        ? await window.sb.from('event').update(payload).eq('id_event', id)
-        : await window.sb.from('event').insert(payload);
-      if (res.error) { showToast(res.error.message, 'err'); return; }
+      let res = null;
+      if (typeof window.sb.rpc === 'function') {
+        const rpcRes = await window.sb.rpc('upsert_event', {
+          p_id_event: payload.id_event,
+          p_nama_event: payload.nama_event,
+          p_lokasi: payload.lokasi,
+          p_tanggal_mulai: payload.tanggal_mulai,
+          p_tanggal_selesai: payload.tanggal_selesai,
+          p_close_po: payload.close_po,
+          p_tanggal_ready: payload.tanggal_ready,
+          p_deskripsi: payload.deskripsi,
+          p_status: payload.status,
+          p_actor: actor,
+          p_is_edit: isEdit
+        });
+        if (!rpcRes.error) {
+          res = rpcRes;
+        }
+      }
+      if (!res) {
+        res = isEdit
+          ? await window.sb.from('event').update(payload).eq('id_event', id)
+          : await window.sb.from('event').insert(payload);
+      }
+      if (res.error) {
+        const isRls = /row-level security/i.test(String(res.error.message || ''));
+        showToast(
+          isRls
+            ? 'Ditolak RLS Supabase pada tabel event. Jalankan SQL policy/RPC di Supabase SQL Editor (lihat supabase_event_rls_fix.sql).'
+            : res.error.message,
+          'err'
+        );
+        return;
+      }
       closeEventModal();
       showToast('Event berhasil disimpan.', 'ok');
       await loadData();
@@ -844,8 +874,33 @@
   async function deleteEvent(id) {
     if (!confirm('Nonaktifkan event ' + id + '?')) return;
     const actor = me?.id_anggota || me?.nama || null;
-    const { error } = await window.sb.from('event').update({ status: 'non aktif', updated_by: actor, updated_at: new Date().toISOString() }).eq('id_event', id);
-    if (error) return alert(error.message);
+    let error = null;
+    if (typeof window.sb.rpc === 'function') {
+      const rpcRes = await window.sb.rpc('set_event_status', {
+        p_id_event: id,
+        p_status: 'non aktif',
+        p_actor: actor
+      });
+      if (!rpcRes.error) {
+        error = null;
+      } else {
+        const upd = await window.sb.from('event').update({ status: 'non aktif', updated_by: actor, updated_at: new Date().toISOString() }).eq('id_event', id);
+        error = upd.error;
+      }
+    } else {
+      const upd = await window.sb.from('event').update({ status: 'non aktif', updated_by: actor, updated_at: new Date().toISOString() }).eq('id_event', id);
+      error = upd.error;
+    }
+    if (error) {
+      const isRls = /row-level security/i.test(String(error.message || ''));
+      showToast(
+        isRls
+          ? 'Ditolak RLS Supabase saat menonaktifkan event. Jalankan supabase_event_rls_fix.sql.'
+          : error.message,
+        'err'
+      );
+      return;
+    }
     await loadData();
   }
 </script>
