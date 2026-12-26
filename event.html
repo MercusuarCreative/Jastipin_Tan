@@ -891,7 +891,7 @@
 <div id="miniToast" class="toast-mini hidden"></div>
 
 <script>
-const CACHE_KEY = 'jastipin_events_cache_v5';
+const CACHE_KEY = 'jastipin_events_cache_v6';
 const CACHE_TTL = 1000 * 60 * 5;
 const NOTIF_KEY = 'jastipin_event_notif_v1';
 const WISH_KEY  = 'jastipin_event_wishlist_v1';
@@ -927,7 +927,7 @@ function fmtDateId(d) {
     : dt.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
 }
 
-// Otomatis mengikuti zona waktu perangkat user (timestamptz), tanpa label "WIB"
+// Otomatis mengikuti zona waktu perangkat user (timestamptz), format 24 jam (HH.mm), tanpa label "WIB"
 function fmtClosePo(ev) {
   const raw = ev.close_po || ev.batas_po || ev.deadline_po || ev.tanggal_tutup_po || ev.tanggal_selesai;
   if (!raw) return '-';
@@ -935,8 +935,9 @@ function fmtClosePo(ev) {
     const dt = new Date(raw);
     if (!Number.isNaN(dt.getTime())) {
       const tgl = dt.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
-      const jam = dt.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false }).replace(':', '.');
-      return `${tgl} · ${jam}`;
+      const hh = String(dt.getHours()).padStart(2, '0');
+      const mm = String(dt.getMinutes()).padStart(2, '0');
+      return `${tgl} · ${hh}.${mm}`;
     }
   }
   const jam = String(ev.jam_close_po || ev.waktu_close_po || '16:00').replace(':', '.');
@@ -1172,7 +1173,7 @@ async function fetchEventsFresh() {
   Object.keys(setsByEvent).forEach((k) => { counts[k] = setsByEvent[k].size; });
 
   STATE.counts = counts;
-  STATE.events = (events || []).filter((ev) => !isNonActiveStatus(ev));
+  STATE.events = (events || []).filter((ev) => !isNonActiveStatus(ev) || String(ev.id_event || ev.id) === String(STATE.selectedId));
   saveCache();
 }
 
@@ -1251,7 +1252,23 @@ async function renderEventDetail(eventId) {
   listEl.classList.add('hidden');
   detailEl.classList.remove('hidden');
 
-  const ev = STATE.events.find((x) => String(x.id_event || x.id) === String(eventId));
+  let ev = STATE.events.find((x) => String(x.id_event || x.id) === String(eventId));
+  if (!ev && window.sb) {
+    detailEl.innerHTML = renderEventDetailSkeleton();
+    try {
+      const { data, error } = await window.sb
+        .from('event')
+        .select('*')
+        .eq('id_event', eventId)
+        .maybeSingle();
+      if (!error && data) {
+        ev = data;
+        if (!STATE.events.some((x) => String(x.id_event || x.id) === String(eventId))) {
+          STATE.events.push(data);
+        }
+      }
+    } catch (_) {}
+  }
   if (!ev) {
     detailEl.innerHTML = '<div class="empty-state">Event tidak ditemukan atau sudah non aktif.</div>';
     return;
