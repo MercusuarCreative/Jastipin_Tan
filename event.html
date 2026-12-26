@@ -1750,45 +1750,15 @@ async function waitForSupabase(maxMs = 4000) {
 (function(){
   if (window.__JT_SHELL_ROUTER__) return;
   window.__JT_SHELL_ROUTER__ = true;
-  const SHELL_TARGETS = ['/admin_dashboard', '/admin_dashboard.html', '/admin_event', '/admin_event.html', '/admin_event_detail', '/admin_event_detail.html', '/admin_katalog', '/admin_katalog.html'];
+  // Nonaktifkan partial SPA swap untuk perpindahan ke shell admin agar CSS,
+  // sidebar, status bar admin, dan RBAC termuat bersih pada full navigation.
+  const SHELL_TARGETS = [];
   function isShellNav(href) {
     try {
       const u = new URL(href, location.origin);
       if (u.origin !== location.origin) return false;
       return SHELL_TARGETS.some(p => u.pathname === p || u.pathname.startsWith(p));
     } catch (_) { return false; }
-  }
-  async function navigatePartial(urlStr, push = true) {
-    const u = new URL(urlStr, location.origin);
-    try {
-      const resp = await fetch(u.toString(), { headers: { 'X-Requested-With': 'JT-SPA' } });
-      if (!resp.ok) { location.href = u.toString(); return; }
-      const text = await resp.text();
-      const doc = new DOMParser().parseFromString(text, 'text/html');
-      const nextMain = doc.querySelector('.admin-main') || doc.querySelector('main.container') || doc.querySelector('main');
-      const currMain = document.querySelector('.admin-main') || document.querySelector('main.container') || document.querySelector('main');
-      if (!nextMain || !currMain) { location.href = u.toString(); return; }
-      // Preserve sidebar & mobile mount if present
-      const sbMount = currMain.querySelector('#adminSidebarMount');
-      const mobMount = currMain.querySelector('#adminMobileMount');
-      currMain.innerHTML = nextMain.innerHTML;
-      if (sbMount && !currMain.querySelector('#adminSidebarMount')) currMain.prepend(sbMount);
-      if (mobMount && !currMain.querySelector('#adminMobileMount')) currMain.prepend(mobMount);
-      document.title = doc.title || document.title;
-      if (push) history.pushState({ jtSpa: u.toString() }, '', u.toString());
-      // Execute inline scripts from target main/body if needed
-      const scripts = [...doc.querySelectorAll('script')].filter(s => !s.src && !s.textContent.includes('renderStatusBar'));
-      for (const s of scripts) {
-        if (s.textContent.includes('__JT_SHELL_ROUTER__')) continue;
-        const el = document.createElement('script');
-        el.textContent = s.textContent;
-        currMain.appendChild(el);
-      }
-      if (window.lucide) window.lucide.createIcons();
-      window.scrollTo({ top: 0, behavior: 'instant' });
-    } catch (_) {
-      location.href = u.toString();
-    }
   }
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href]');
@@ -1797,11 +1767,8 @@ async function waitForSupabase(maxMs = 4000) {
     if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
     if (isShellNav(href)) {
       e.preventDefault();
-      navigatePartial(href, true);
+      location.href = new URL(href, location.origin).toString();
     }
-  });
-  window.addEventListener('popstate', () => {
-    if (isShellNav(location.href)) navigatePartial(location.href, false);
   });
 })();
 </script>
