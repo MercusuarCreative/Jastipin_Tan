@@ -862,7 +862,7 @@ function fmtPriceIdr(n) {
 
 function isNonActiveStatus(ev) {
   const st = String(ev.status || '').toLowerCase().trim();
-  return st === 'non aktif' || st === 'nonaktif';
+  return /non\s*aktif|nonaktif|tutup|batal|selesai|berakhir|expired/i.test(st);
 }
 
 function getRegionKey(ev) {
@@ -876,7 +876,9 @@ function getRegionKey(ev) {
 }
 
 function getPhase(ev) {
-  const today = new Date().toISOString().slice(0, 10);
+  if (isNonActiveStatus(ev)) return { key: 'selesai', title: 'SELESAI', cls: 'badge-selesai' };
+  const nowLocal = new Date();
+  const today = `${nowLocal.getFullYear()}-${String(nowLocal.getMonth() + 1).padStart(2, '0')}-${String(nowLocal.getDate()).padStart(2, '0')}`;
   const mulai = String(ev.tanggal_mulai || '').slice(0, 10);
   const selesai = String(ev.tanggal_selesai || '').slice(0, 10);
   if (selesai && selesai < today) return { key: 'selesai', title: 'SELESAI', cls: 'badge-selesai' };
