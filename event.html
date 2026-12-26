@@ -7,6 +7,7 @@
 <link rel="icon" type="image/png" href="/logo-jastipin-tan.png?v=20261220">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/logo-jastipin-tan.png">
+<link rel="preload" as="image" href="/logo-jastipin-tan.png?v=20261220">
 <title>Event - Jastipin_Tan</title>
 <style>
   html, body {
@@ -107,6 +108,10 @@
     color: var(--muted);
     white-space: nowrap;
     cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
 
   .chip.active {
@@ -272,7 +277,6 @@
     font-size: 0.92rem;
   }
 
-  /* Separate circle icon buttons (no text labels) */
   .circle-actions {
     display: inline-flex;
     align-items: center;
@@ -359,19 +363,21 @@
   .schedule-box.close-po .k { color: #991b1b; }
   .schedule-box.close-po .v { color: #dc2626; font-weight: 900; }
 
+  /* Product Grid & Watermark (mirroring admin_event_detail without edit/delete) */
   .product-grid {
     display: grid;
-    grid-template-columns: repeat(1, minmax(0, 1fr));
-    gap: 14px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
   }
 
-  @media (min-width: 480px) {
+  @media (min-width: 768px) {
     .product-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
     }
   }
 
-  @media (min-width: 1024px) {
+  @media (min-width: 1180px) {
     .product-grid {
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 18px;
@@ -379,6 +385,7 @@
   }
 
   .product-card {
+    position: relative;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 16px;
@@ -386,17 +393,66 @@
     display: flex;
     flex-direction: column;
     box-shadow: 0 6px 18px rgba(74, 50, 43, 0.05);
+    cursor: pointer;
+    transition: transform 0.14s ease, border-color 0.14s ease;
+  }
+
+  .product-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--brand);
+  }
+
+  .prod-media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: color-mix(in srgb, var(--surface) 75%, var(--brand) 25%);
+    overflow: hidden;
   }
 
   .product-img {
     width: 100%;
-    aspect-ratio: 4 / 3;
+    height: 100%;
     object-fit: cover;
-    background: var(--bg);
+    display: block;
+  }
+
+  .prod-thumb-ph {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: 0.74rem;
+    font-weight: 700;
+  }
+
+  .prod-watermark {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 6;
+  }
+
+  .prod-watermark img {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+    border-radius: 0;
+    opacity: 0.55;
+    background: transparent;
+    padding: 0;
+    box-shadow: none;
   }
 
   .product-body {
-    padding: 12px 14px;
+    padding: 12px 13px;
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -404,10 +460,15 @@
   }
 
   .product-title {
-    font-size: 0.95rem;
+    font-size: 0.92rem;
     font-weight: 800;
     color: var(--text);
     margin: 0;
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 
   .product-price {
@@ -415,7 +476,229 @@
     font-weight: 800;
     color: var(--brand);
     margin-top: auto;
+    padding-top: 4px;
   }
+
+  /* Modal Detail Produk (Tanpa Edit/Delete, dengan Share + Slider + Watermark) */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(15, 23, 42, 0.56);
+    backdrop-filter: blur(2px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-panel {
+    width: 100%;
+    max-width: 920px;
+    max-height: 92vh;
+    overflow-y: auto;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 22px 24px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.32);
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .icon-btn:hover { border-color: var(--brand); }
+
+  .detail-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  @media (min-width: 820px) {
+    .detail-layout.has-media {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: 20px;
+    }
+  }
+
+  .detail-info-col { min-width: 0; }
+
+  .detail-media {
+    position: relative;
+    width: 100%;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #f8fafc;
+    margin-bottom: 8px;
+  }
+
+  .detail-slider {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    gap: 0;
+    width: 100%;
+    scrollbar-width: none;
+  }
+
+  .detail-slider::-webkit-scrollbar { display: none; }
+
+  .detail-slide {
+    position: relative;
+    flex: 0 0 100%;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    max-height: 400px;
+    scroll-snap-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #111827;
+    overflow: hidden;
+  }
+
+  .detail-slide::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  .detail-slide img.detail-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .detail-watermark {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+  }
+
+  .detail-watermark img {
+    width: 112px;
+    height: 112px;
+    max-width: none;
+    max-height: none;
+    object-fit: contain;
+    border-radius: 0;
+    opacity: 0.48;
+    background: transparent;
+    padding: 0;
+    box-shadow: none;
+    display: block !important;
+  }
+
+  .slider-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.3);
+    background: rgba(0,0,0,0.52);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 5;
+  }
+
+  .slider-nav.prev { left: 10px; }
+  .slider-nav.next { right: 10px; }
+  .slider-nav:hover { background: rgba(0,0,0,0.75); }
+
+  .slider-counter {
+    position: absolute;
+    left: 50%;
+    bottom: 10px;
+    transform: translateX(-50%);
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(0,0,0,0.62);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    z-index: 5;
+    pointer-events: none;
+  }
+
+  .detail-thumbs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 8px 2px 2px;
+    margin-bottom: 10px;
+    scrollbar-width: thin;
+  }
+
+  .detail-thumb-btn {
+    flex: 0 0 60px;
+    width: 60px;
+    height: 60px;
+    aspect-ratio: 1 / 1;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid transparent;
+    padding: 0;
+    background: #111827;
+    cursor: pointer;
+    opacity: 0.65;
+    transition: opacity 0.15s ease, border-color 0.15s ease;
+  }
+
+  .detail-thumb-btn.active { border-color: var(--brand); opacity: 1; }
+  .detail-thumb-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .detail-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+
+  .detail-lbl { font-size: 0.7rem; font-weight: 700; color: var(--muted); margin-bottom: 2px; }
+  .detail-val { font-size: 0.9rem; font-weight: 800; color: var(--text); }
 
   .toast-mini {
     position: fixed;
@@ -428,7 +711,7 @@
     border-radius: 999px;
     font-size: 0.8rem;
     font-weight: 700;
-    z-index: 90;
+    z-index: 10060;
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
   }
 
@@ -441,10 +724,14 @@
     color: var(--muted);
     font-size: 0.92rem;
   }
+
+  .hidden { display: none !important; }
 </style>
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/statusbar.js"></script>
+<script src="/media_watermark.js"></script>
+<script src="/share_helper.js"></script>
 </head>
 <body>
 <script>renderStatusBar({ mode: 'public', activeTab: 'event' });</script>
@@ -479,19 +766,55 @@
   </div>
 </main>
 
+<!-- Modal Detail Produk Publik (Tanpa Edit/Delete) -->
+<div id="publicProductModal" class="modal-backdrop hidden" onclick="if (event.target === this) closePublicProductModal();">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <div>
+        <h2 id="pubDetTitle" style="font-size:1.12rem;font-weight:800;margin:0">Detail Barang</h2>
+        <div id="pubDetSku" style="font-size:0.74rem;color:var(--muted);margin-top:2px"></div>
+      </div>
+      <div style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0">
+        <button type="button" id="btnPubDetShare" class="icon-btn" title="Bagikan" aria-label="Bagikan barang"><i data-lucide="share-2" size="15"></i></button>
+        <button type="button" class="icon-btn" onclick="closePublicProductModal()" aria-label="Tutup"><i data-lucide="x" size="16"></i></button>
+      </div>
+    </div>
+    <div id="pubDetLayout" class="detail-layout">
+      <div id="pubDetMedia" class="detail-media"></div>
+      <div class="detail-info-col">
+        <div class="detail-grid">
+          <div class="detail-box"><div class="detail-lbl">Harga Event</div><div class="detail-val" id="pubDetHarga">-</div></div>
+          <div class="detail-box"><div class="detail-lbl">Kuota / Stok</div><div class="detail-val" id="pubDetStok">-</div></div>
+          <div class="detail-box" style="grid-column:1 / -1"><div class="detail-lbl">Kategori / Brand</div><div class="detail-val" id="pubDetKat">-</div></div>
+        </div>
+        <div id="pubDetDescWrap" class="detail-box hidden" style="margin-bottom:10px">
+          <div class="detail-lbl">Deskripsi</div>
+          <div class="detail-val" id="pubDetDesc" style="font-weight:600;font-size:0.84rem;white-space:pre-line"></div>
+        </div>
+        <div id="pubDetCatatanWrap" class="detail-box hidden">
+          <div class="detail-lbl">Catatan Event</div>
+          <div class="detail-val" id="pubDetCatatan" style="font-weight:600;font-size:0.84rem"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="miniToast" class="toast-mini hidden"></div>
 
 <script>
-const CACHE_KEY = 'jastipin_events_cache_v3';
+const CACHE_KEY = 'jastipin_events_cache_v4';
 const CACHE_TTL = 1000 * 60 * 5;
 const NOTIF_KEY = 'jastipin_event_notif_v1';
 const WISH_KEY  = 'jastipin_event_wishlist_v1';
+const Media = window.JastipinMedia || {};
 
 const STATE = {
   events: [],
   counts: {},
   filter: 'semua',
-  selectedId: new URLSearchParams(location.search).get('event') || ''
+  selectedId: new URLSearchParams(location.search).get('event') || '',
+  detailProducts: []
 };
 
 const esc = (v) => String(v ?? '')
@@ -505,7 +828,7 @@ function showMiniToast(text) {
   el.textContent = text;
   el.classList.remove('hidden');
   clearTimeout(showMiniToast._t);
-  showMiniToast._t = setTimeout(() => el.classList.add('hidden'), 2200);
+  showMiniToast._t = setTimeout(() => el.classList.add('hidden'), 2400);
 }
 
 function fmtDateId(d) {
@@ -629,6 +952,98 @@ function saveCache() {
   } catch (_) {}
 }
 
+function extractStorageRef(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return null;
+  const m = s.match(/\/storage\/v1\/object\/(?:public|sign|authenticated)\/([^/?#]+)\/([^?#]+)/i);
+  if (m) return { bucket: decodeURIComponent(m[1]), path: decodeURIComponent(m[2]) };
+  if (!/^https?:\/\//i.test(s)) {
+    const clean = s.replace(/^\/+/, '');
+    const parts = clean.split('/');
+    if (parts.length >= 2) return { bucket: parts[0], path: parts.slice(1).join('/') };
+  }
+  return null;
+}
+
+function normalizeGalleryList(row) {
+  const list = [];
+  const pushVal = (v) => {
+    if (!v) return;
+    if (Array.isArray(v)) { v.forEach(pushVal); return; }
+    if (typeof v === 'string') {
+      const t = v.trim();
+      if (!t) return;
+      if (t.startsWith('[')) {
+        try { const arr = JSON.parse(t); if (Array.isArray(arr)) { arr.forEach(pushVal); return; } } catch (_) {}
+      }
+      list.push(t);
+    }
+  };
+  if (Media.extractRawGallery) {
+    pushVal(Media.extractRawGallery(row));
+  }
+  pushVal(row?.foto_gallery);
+  pushVal(row?.foto_snapshot);
+  pushVal(row?.foto_utama);
+  pushVal(row?.gambar_url);
+  pushVal(row?.foto_url);
+  return [...new Set(list.filter(Boolean))];
+}
+
+async function hydrateProductPhotos(rows) {
+  if (!Array.isArray(rows) || !rows.length) return rows;
+  return await Promise.all(rows.map(async (it) => {
+    const rawList = Array.isArray(it.rawGallery) && it.rawGallery.length ? it.rawGallery : (it.foto ? [it.foto] : []);
+    if (!rawList.length) return { ...it, gallery: [], foto: '' };
+
+    let valid = [];
+    if (Media.hydrateGallery) {
+      try {
+        const h = await Media.hydrateGallery(rawList, it.id_produk || '');
+        if (Array.isArray(h)) valid = h.filter(Boolean);
+      } catch (_) {}
+    }
+
+    if (!valid.length && window.sb?.storage) {
+      const refs = rawList.map(extractStorageRef).filter(Boolean);
+      for (const ref of refs) {
+        try {
+          const { data } = await window.sb.storage.from(ref.bucket).createSignedUrl(ref.path, 600);
+          if (data?.signedUrl) valid.push(data.signedUrl);
+        } catch (_) {}
+      }
+    }
+
+    const finalList = valid.length ? [...new Set(valid)] : rawList;
+    return { ...it, gallery: finalList, foto: finalList[0] || '' };
+  }));
+}
+
+function handlePublicImgError(img) {
+  if (!img) return;
+  if (!img.dataset.fb && img.src && img.src.includes('/object/public/')) {
+    img.dataset.fb = '1';
+    const ref = extractStorageRef(img.src);
+    if (ref && window.sb?.storage) {
+      window.sb.storage.from(ref.bucket).createSignedUrl(ref.path, 600).then(({ data }) => {
+        if (data?.signedUrl) img.src = data.signedUrl;
+        else { img.style.display = 'none'; if (img.nextElementSibling) img.nextElementSibling.style.display = 'flex'; }
+      }).catch(() => { img.style.display = 'none'; if (img.nextElementSibling) img.nextElementSibling.style.display = 'flex'; });
+      return;
+    }
+  }
+  img.style.display = 'none';
+  if (img.nextElementSibling) img.nextElementSibling.style.display = 'flex';
+}
+
+function renderWatermarkHtml(logoUrl, mode = 'card') {
+  if (Media.renderWatermarkBadgeHtml) {
+    return Media.renderWatermarkBadgeHtml(logoUrl, mode, { position: 'center' });
+  }
+  const cls = mode === 'detail' ? 'detail-watermark' : 'prod-watermark';
+  return `<div class="${cls}"><img src="${esc(logoUrl)}" alt="Watermark"></div>`;
+}
+
 async function fetchEventsFresh() {
   const [{ data: events, error }, epRes, phRes, katRes] = await Promise.all([
     window.sb.from('event').select('*').order('tanggal_mulai', { ascending: true }),
@@ -663,9 +1078,7 @@ async function fetchEventsFresh() {
   }
 
   const counts = {};
-  Object.keys(setsByEvent).forEach((k) => {
-    counts[k] = setsByEvent[k].size;
-  });
+  Object.keys(setsByEvent).forEach((k) => { counts[k] = setsByEvent[k].size; });
 
   STATE.counts = counts;
   STATE.events = (events || []).filter((ev) => !isNonActiveStatus(ev));
@@ -691,6 +1104,10 @@ window.addEventListener('popstate', () => {
     document.getElementById('eventListView').classList.remove('hidden');
     renderEvents();
   }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closePublicProductModal();
 });
 
 async function loadEvents() {
@@ -754,8 +1171,9 @@ async function renderEventDetail(eventId) {
   const notifSet = readJsonSet(NOTIF_KEY);
   const isWish = wishSet.has(String(eventId));
   const isNotif = notifSet.has(String(eventId));
+  const storeLogoUrl = Media.getStoreLogoUrl ? Media.getStoreLogoUrl() : '/logo-jastipin-tan.png?v=20261220';
 
-  const prodCacheKey = `jastipin_ev_prod_${eventId}`;
+  const prodCacheKey = `jastipin_ev_prod_v2_${eventId}`;
   let products = [];
   let hasProdCache = false;
   try {
@@ -770,10 +1188,11 @@ async function renderEventDetail(eventId) {
   } catch (_) {}
 
   const paintDetail = (list) => {
+    STATE.detailProducts = list;
     detailEl.innerHTML = `
       <section class="detail-card">
         <div style="margin-bottom:12px">
-          <a href="/event.html" class="chip" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none" onclick="STATE.selectedId='';history.pushState({},'','/event.html');document.getElementById('eventDetailView').classList.add('hidden');document.getElementById('eventListView').classList.remove('hidden');renderEvents();return false;">
+          <a href="/event.html" class="chip" onclick="STATE.selectedId='';history.pushState({},'','/event.html');document.getElementById('eventDetailView').classList.add('hidden');document.getElementById('eventListView').classList.remove('hidden');renderEvents();return false;">
             <i data-lucide="arrow-left" size="14"></i>Semua Event
           </a>
         </div>
@@ -821,16 +1240,23 @@ async function renderEventDetail(eventId) {
         ${list.length ? `
           <div class="product-grid">
             ${list.map((p) => {
-              const imgUrl = p.foto_utama || p.gambar_url || p.foto_url || '/logo-jastipin-tan.png';
+              const imgUrl = p.foto || (Array.isArray(p.gallery) && p.gallery[0]) || '';
               const price = p.harga_idr ?? p.harga ?? 0;
+              const wmHtml = imgUrl ? renderWatermarkHtml(storeLogoUrl, 'card') : '';
               return `
-                <article class="product-card">
-                  <img src="${esc(imgUrl)}" alt="${esc(p.nama_barang || p.nama_produk || 'Produk')}" class="product-img" loading="lazy" onerror="this.src='/logo-jastipin-tan.png'">
+                <article class="product-card" onclick="openPublicProductModal('${esc(p.id_produk)}')">
+                  <div class="prod-media">
+                    ${imgUrl
+                      ? `<img src="${esc(imgUrl)}" alt="${esc(p.nama_barang || p.nama_produk || 'Produk')}" class="product-img" loading="lazy" onerror="handlePublicImgError(this)"><div class="prod-thumb-ph" style="display:none">Tanpa Foto</div>`
+                      : `<div class="prod-thumb-ph">Tanpa Foto</div>`
+                    }
+                    ${wmHtml}
+                  </div>
                   <div class="product-body">
                     <h3 class="product-title">${esc(p.nama_barang || p.nama_produk || '-')}</h3>
-                    ${(p.kategori || p.brand) ? `<div style="font-size:0.75rem;color:var(--muted)">${esc([p.kategori, p.brand].filter(Boolean).join(' • '))}</div>` : ''}
-                    ${p.stok_event != null ? `<div style="font-size:0.74rem;color:var(--muted);font-weight:700">Kuota: ${esc(p.stok_event)}</div>` : ''}
-                    ${p.catatan ? `<div style="font-size:0.74rem;color:var(--muted)">${esc(p.catatan)}</div>` : ''}
+                    ${(p.kategori || p.brand) ? `<div style="font-size:0.74rem;color:var(--muted)">${esc([p.kategori, p.brand].filter(Boolean).join(' • '))}</div>` : ''}
+                    ${p.stok_event != null ? `<div style="font-size:0.73rem;color:var(--muted);font-weight:700">Kuota: ${esc(p.stok_event)}</div>` : ''}
+                    ${p.catatan ? `<div style="font-size:0.73rem;color:var(--muted)">${esc(p.catatan)}</div>` : ''}
                     <div class="product-price">${esc(fmtPriceIdr(price))}</div>
                   </div>
                 </article>
@@ -846,21 +1272,6 @@ async function renderEventDetail(eventId) {
   paintDetail(products);
   if (hasProdCache) return;
 
-  const extractPhoto = (row) => {
-    if (!row) return '';
-    if (Array.isArray(row.foto_gallery) && row.foto_gallery.length) return row.foto_gallery[0];
-    if (typeof row.foto_gallery === 'string' && row.foto_gallery.trim()) {
-      try {
-        const arr = JSON.parse(row.foto_gallery);
-        if (Array.isArray(arr) && arr.length) return arr[0];
-      } catch (_) {
-        return row.foto_gallery.trim();
-      }
-    }
-    return row.foto_snapshot || row.foto_utama || row.gambar_url || row.foto_url || '';
-  };
-
-  let fresh = [];
   const [phRes, epRes, prRes, katRes] = await Promise.all([
     window.sb.from('produk_harga').select('*').eq('id_event', eventId),
     window.sb.from('event_produk').select('*').eq('id_event', eventId),
@@ -879,6 +1290,11 @@ async function renderEventDetail(eventId) {
     if (!pid) return;
     const m = prMap.get(pid) || {};
     const ep = epMap.get(pid) || {};
+    const rawGallery = [...new Set([
+      ...normalizeGalleryList(m),
+      ...normalizeGalleryList(ep),
+      ...normalizeGalleryList(r)
+    ])];
     merged.set(pid, {
       id_produk: pid,
       nama_produk: m.nama_produk || ep.nama_snapshot || r.nama_snapshot || pid,
@@ -888,7 +1304,9 @@ async function renderEventDetail(eventId) {
       harga_idr: r.harga_jual ?? ep.harga_idr ?? 0,
       stok_event: r.stok_event ?? null,
       catatan: r.catatan || '',
-      foto_utama: extractPhoto(m) || extractPhoto(ep) || extractPhoto(r)
+      rawGallery,
+      gallery: rawGallery,
+      foto: rawGallery[0] || ''
     });
   });
 
@@ -896,6 +1314,10 @@ async function renderEventDetail(eventId) {
     const pid = String(r.id_produk || '');
     if (!pid || merged.has(pid)) return;
     const m = prMap.get(pid) || {};
+    const rawGallery = [...new Set([
+      ...normalizeGalleryList(m),
+      ...normalizeGalleryList(r)
+    ])];
     merged.set(pid, {
       id_produk: pid,
       nama_produk: m.nama_produk || r.nama_snapshot || pid,
@@ -905,24 +1327,133 @@ async function renderEventDetail(eventId) {
       harga_idr: r.harga_idr ?? 0,
       stok_event: r.stok_event ?? null,
       catatan: r.catatan || '',
-      foto_utama: extractPhoto(m) || extractPhoto(r)
+      rawGallery,
+      gallery: rawGallery,
+      foto: rawGallery[0] || ''
     });
   });
 
+  let fresh = [];
   if (merged.size) {
     fresh = Array.from(merged.values());
   } else if (!katRes.error && Array.isArray(katRes.data)) {
-    fresh = katRes.data.map((p) => ({
-      ...p,
-      nama_produk: p.nama_barang || p.nama_produk || p.id_produk || '-',
-      foto_utama: extractPhoto(p)
-    }));
+    fresh = katRes.data.map((p) => {
+      const rawGallery = normalizeGalleryList(p);
+      return {
+        ...p,
+        nama_produk: p.nama_barang || p.nama_produk || p.id_produk || '-',
+        rawGallery,
+        gallery: rawGallery,
+        foto: rawGallery[0] || ''
+      };
+    });
   }
 
-  try {
-    sessionStorage.setItem(prodCacheKey, JSON.stringify({ ts: Date.now(), items: fresh }));
-  } catch (_) {}
   paintDetail(fresh);
+  const hydrated = await hydrateProductPhotos(fresh);
+  try {
+    sessionStorage.setItem(prodCacheKey, JSON.stringify({ ts: Date.now(), items: hydrated }));
+  } catch (_) {}
+  paintDetail(hydrated);
+}
+
+function openPublicProductModal(prodId) {
+  const it = (STATE.detailProducts || []).find((x) => String(x.id_produk) === String(prodId));
+  if (!it) return;
+  const storeLogoUrl = Media.getStoreLogoUrl ? Media.getStoreLogoUrl() : '/logo-jastipin-tan.png?v=20261220';
+
+  document.getElementById('pubDetTitle').textContent = it.nama_produk || it.nama_barang || it.id_produk;
+  document.getElementById('pubDetSku').textContent = it.id_produk || '';
+  document.getElementById('pubDetHarga').textContent = fmtPriceIdr(it.harga_idr ?? it.harga ?? 0);
+  document.getElementById('pubDetStok').textContent = it.stok_event != null ? String(it.stok_event) : '-';
+  document.getElementById('pubDetKat').textContent = [it.kategori, it.brand].filter(Boolean).join(' • ') || '-';
+
+  const descWrap = document.getElementById('pubDetDescWrap');
+  if (it.deskripsi) { descWrap.classList.remove('hidden'); document.getElementById('pubDetDesc').textContent = it.deskripsi; }
+  else descWrap.classList.add('hidden');
+
+  const catWrap = document.getElementById('pubDetCatatanWrap');
+  if (it.catatan) { catWrap.classList.remove('hidden'); document.getElementById('pubDetCatatan').textContent = it.catatan; }
+  else catWrap.classList.add('hidden');
+
+  const photos = (Array.isArray(it.gallery) && it.gallery.length ? it.gallery : (it.foto ? [it.foto] : [])).filter(Boolean);
+  const layout = document.getElementById('pubDetLayout');
+  if (layout) layout.classList.toggle('has-media', photos.length > 0);
+
+  const media = document.getElementById('pubDetMedia');
+  if (!photos.length) {
+    media.innerHTML = `<div class="detail-slide" style="background:var(--bg)"><div class="prod-thumb-ph">Tanpa Foto</div></div>`;
+  } else {
+    const multi = photos.length > 1;
+    const wmHtml = renderWatermarkHtml(storeLogoUrl, 'detail');
+    const slidesHtml = photos.map((u, idx) => `
+      <div class="detail-slide" data-idx="${idx}">
+        <img class="detail-photo" src="${esc(u)}" alt="${esc(it.nama_produk)} (${idx + 1})" onerror="handlePublicImgError(this)">
+        <div class="prod-thumb-ph" style="display:none;color:#fff">Tanpa Foto</div>
+        ${wmHtml}
+      </div>
+    `).join('');
+    const navHtml = multi ? `
+      <button type="button" class="slider-nav prev" aria-label="Foto sebelumnya" onclick="stepPubSlide(-1)"><i data-lucide="chevron-left" size="18"></i></button>
+      <button type="button" class="slider-nav next" aria-label="Foto berikutnya" onclick="stepPubSlide(1)"><i data-lucide="chevron-right" size="18"></i></button>
+      <div class="slider-counter" id="pubSliderCounter">1 / ${photos.length}</div>
+    ` : '';
+    const thumbsHtml = multi ? `
+      <div class="detail-thumbs" id="pubThumbs">
+        ${photos.map((u, idx) => `
+          <button type="button" class="detail-thumb-btn ${idx === 0 ? 'active' : ''}" data-thumb-idx="${idx}" onclick="goPubSlide(${idx})">
+            <img src="${esc(u)}" alt="Thumb ${idx + 1}">
+          </button>
+        `).join('')}
+      </div>
+    ` : '';
+    media.innerHTML = `<div class="detail-slider" id="pubSlider" onscroll="syncPubSlideState()">${slidesHtml}</div>${navHtml}${thumbsHtml}`;
+    window._pubSlideCount = photos.length;
+    window._pubSlideIndex = 0;
+  }
+
+  document.getElementById('btnPubDetShare').onclick = async () => {
+    const shareUrl = `${location.origin}/event.html?event=${encodeURIComponent(STATE.selectedId)}&produk=${encodeURIComponent(it.id_produk)}`;
+    const text = `*${it.nama_produk || it.id_produk}*\nHarga: ${fmtPriceIdr(it.harga_idr ?? 0)}\n${shareUrl}`;
+    if (navigator.share) {
+      try { await navigator.share({ title: it.nama_produk, text, url: shareUrl }); return; } catch (_) {}
+    }
+    try { await navigator.clipboard?.writeText(text); showMiniToast('Link & info produk disalin'); } catch (_) {}
+  };
+
+  document.getElementById('publicProductModal').classList.remove('hidden');
+  if (window.lucide) lucide.createIcons();
+}
+
+function closePublicProductModal() {
+  document.getElementById('publicProductModal')?.classList.add('hidden');
+}
+
+function goPubSlide(idx) {
+  const slider = document.getElementById('pubSlider');
+  if (!slider) return;
+  const total = window._pubSlideCount || slider.children.length || 1;
+  const target = ((idx % total) + total) % total;
+  window._pubSlideIndex = target;
+  slider.scrollTo({ left: target * slider.clientWidth, behavior: 'smooth' });
+  updatePubSlideUI(target, total);
+}
+
+function stepPubSlide(delta) { goPubSlide((window._pubSlideIndex || 0) + delta); }
+
+function syncPubSlideState() {
+  const slider = document.getElementById('pubSlider');
+  if (!slider || !slider.clientWidth) return;
+  const total = window._pubSlideCount || slider.children.length || 1;
+  const idx = Math.max(0, Math.min(total - 1, Math.round(slider.scrollLeft / slider.clientWidth)));
+  window._pubSlideIndex = idx;
+  updatePubSlideUI(idx, total);
+}
+
+function updatePubSlideUI(idx, total) {
+  const counter = document.getElementById('pubSliderCounter');
+  if (counter) counter.textContent = `${idx + 1} / ${total}`;
+  document.querySelectorAll('#pubThumbs .detail-thumb-btn').forEach((btn, i) => btn.classList.toggle('active', i === idx));
 }
 
 window.onToggleWish = function (id) {
