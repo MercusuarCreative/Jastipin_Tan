@@ -169,33 +169,38 @@
   }
 
   .card {
-    background: var(--surface);
+    background: linear-gradient(180deg, var(--surface) 0%, color-mix(in srgb, var(--surface) 92%, var(--brand) 8%) 100%);
     border: 1px solid var(--border);
     border-radius: 20px;
     padding: 18px;
-    box-shadow: 0 8px 22px rgba(74, 50, 43, 0.05);
+    box-shadow: 0 8px 26px rgba(74, 50, 43, 0.06);
     display: flex;
     flex-direction: column;
     gap: 12px;
     text-decoration: none;
     color: inherit;
-    transition: transform 0.14s ease, border-color 0.14s ease;
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
   }
 
   .card:hover {
-    transform: translateY(-2px);
+    transform: translateY(-3px);
     border-color: var(--brand);
+    box-shadow: 0 14px 32px rgba(74, 50, 43, 0.12);
   }
+
+  .card.ev-berlangsung { border-color: #86efac; background: linear-gradient(180deg, #f0fdf4 0%, var(--surface) 100%); }
+  .card.ev-menunggu { border-color: #fde047; background: linear-gradient(180deg, #fefce8 0%, var(--surface) 100%); }
+  .card.ev-selesai { border-color: #fca5a5; background: linear-gradient(180deg, #fef2f2 0%, var(--surface) 100%); opacity: 0.92; }
 
   .card-top {
     display: flex;
+    flex-direction: column;
     align-items: flex-start;
-    justify-content: space-between;
-    gap: 10px;
+    gap: 6px;
   }
 
   .card-title {
-    font-size: 1.12rem;
+    font-size: 1.05rem;
     font-weight: 800;
     color: var(--text);
     line-height: 1.3;
@@ -205,10 +210,12 @@
   .badge {
     display: inline-flex;
     align-items: center;
-    padding: 4px 10px;
+    padding: 3px 9px;
     border-radius: 999px;
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
     white-space: nowrap;
     flex-shrink: 0;
   }
@@ -218,11 +225,13 @@
   .badge-selesai { background: #fee2e2; color: #991b1b; }
 
   .event-meta {
-    border-top: 1px solid var(--border);
-    padding-top: 10px;
-    font-size: 0.86rem;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    font-size: 0.82rem;
     display: grid;
-    grid-template-columns: 76px minmax(0, 1fr);
+    grid-template-columns: 108px minmax(0, 1fr);
     gap: 6px 10px;
   }
 
@@ -1478,19 +1487,19 @@ function renderCard(ev, phase) {
   const href = `/event.html?event=${encodeURIComponent(id)}`;
   const lokasi = ev.lokasi || [ev.kota, ev.negara].filter(Boolean).join(' / ') || '-';
   const totalBrg = STATE.counts[id] || 0;
+  const cardTone = phase.key === 'selesai' ? 'ev-selesai' : (phase.key === 'akan_datang' ? 'ev-menunggu' : 'ev-berlangsung');
 
   return `
-    <a href="${href}" class="card" id="ev-${esc(id)}" onclick="openEventDetail('${esc(id)}', event)">
+    <a href="${href}" class="card ${cardTone}" id="ev-${esc(id)}" onclick="openEventDetail('${esc(id)}', event)">
       <div class="card-top">
-        <div style="min-width:0">
-          <h2 class="card-title">${esc(ev.nama_event || '-')}</h2>
-        </div>
+        <h2 class="card-title">${esc(ev.nama_event || '-')}</h2>
         <span class="badge ${phase.cls}">${phase.title}</span>
       </div>
       <div class="event-meta">
-        <span class="lbl">Periode</span><span class="val">${esc(fmtDateId(ev.tanggal_mulai))} - ${esc(fmtDateId(ev.tanggal_selesai))}</span>
+        <span class="lbl">Mulai</span><span class="val">${esc(fmtDateId(ev.tanggal_mulai))}</span>
+        <span class="lbl">Selesai</span><span class="val">${esc(fmtDateId(ev.tanggal_selesai))}</span>
         <span class="lbl">Lokasi</span><span class="val">${esc(lokasi)}</span>
-        <span class="lbl">Ready</span><span class="val">${esc(fmtDateId(ev.tanggal_ready))}</span>
+        <span class="lbl">Tanggal Ready</span><span class="val">${esc(fmtDateId(ev.tanggal_ready))}</span>
         <span class="lbl">Barang</span><span class="val">${totalBrg} barang</span>
       </div>
     </a>
