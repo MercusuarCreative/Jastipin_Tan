@@ -1498,6 +1498,7 @@ function renderCard(ev, phase) {
       <div class="event-meta">
         <span class="lbl">Mulai</span><span class="val">${esc(fmtDateId(ev.tanggal_mulai))}</span>
         <span class="lbl">Selesai</span><span class="val">${esc(fmtDateId(ev.tanggal_selesai))}</span>
+        <span class="lbl">Close PO</span><span class="val" style="color:#dc2626;font-weight:800">${esc(fmtClosePo(ev))}</span>
         <span class="lbl">Lokasi</span><span class="val">${esc(lokasi)}</span>
         <span class="lbl">Tanggal Ready</span><span class="val">${esc(fmtDateId(ev.tanggal_ready))}</span>
         <span class="lbl">Barang</span><span class="val">${totalBrg} barang</span>

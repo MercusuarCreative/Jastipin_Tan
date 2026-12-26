@@ -207,7 +207,7 @@
           <div id="evSub" style="font-size:0.82rem;color:var(--muted);margin-top:3px"></div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <span id="evStatus" class="status-pill">Aktif</span>
+          <span id="evStatus" class="status-pill hidden"></span>
           <button type="button" id="btnEditEvent" class="btn-ghost ev-icon-btn" onclick="openEditEventModal()" title="Edit Event" aria-label="Edit Event"><i data-lucide="pencil" size="15"></i></button>
           <button type="button" id="btnDeleteEvent" class="btn-danger ev-icon-btn" onclick="deleteCurrentEvent()" title="Hapus Event" aria-label="Hapus Event"><i data-lucide="trash-2" size="15"></i></button>
         </div>
@@ -402,9 +402,14 @@
   function applyEventStatusBadge(ev) {
     const statusEl = document.getElementById('evStatus');
     if (!statusEl) return;
+    if (!ev) {
+      statusEl.textContent = '';
+      statusEl.classList.add('hidden');
+      return;
+    }
     const info = computeEventScheduleStatus(ev);
     statusEl.textContent = info.label;
-    statusEl.classList.remove('upcoming', 'ended', 'inactive');
+    statusEl.classList.remove('hidden', 'upcoming', 'ended', 'inactive');
     if (info.tone === 'upcoming') statusEl.classList.add('upcoming');
     else if (info.tone === 'ended') statusEl.classList.add('ended');
   }
@@ -737,6 +742,7 @@
       }
       if (error || !data) {
         titleEl.textContent = eventId;
+        applyEventStatusBadge(null);
         document.getElementById('evSub').textContent = error?.message ? `Info event: ${error.message}` : 'Data event tidak ditemukan.';
         return;
       }
