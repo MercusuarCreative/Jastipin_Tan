@@ -7,427 +7,961 @@
 <link rel="icon" type="image/png" href="/logo-jastipin-tan.png?v=20261220">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/logo-jastipin-tan.png">
-<title>Kategori - Jastipin_Tan</title>
+<link rel="preload" as="image" href="/logo-jastipin-tan.png?v=20261220">
+<title>Master Produk - Jastipin_Tan</title>
 <style>
-  .card {
-    background: var(--surface, #fff);
-    border: 1px solid var(--border, #e5e7eb);
-    border-radius: 18px;
-    padding: 18px;
-    box-shadow: 0 6px 24px rgba(74, 50, 43, 0.06);
-  }
-  .kat-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 14px;
-  }
-  .btn-primary {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 10px 16px;
-    border-radius: 12px;
-    border: none;
-    background: var(--text, #111827);
-    color: var(--bg, #fff);
-    font-weight: 700;
-    font-size: 0.86rem;
-    cursor: pointer;
-  }
-  .btn-ghost {
-    padding: 7px 12px;
-    border-radius: 10px;
-    border: 1px solid var(--border, #e5e7eb);
-    background: var(--surface, #fff);
-    color: var(--text, #111827);
-    font-weight: 600;
-    font-size: 0.8rem;
-    cursor: pointer;
-  }
-  .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-  th, td { padding: 11px 12px; border-bottom: 1px solid var(--border, #e5e7eb); text-align: left; white-space: nowrap; }
-  th { color: var(--muted, #6b7280); background: var(--bg, #fafafa); }
-  .msg { padding: 10px 12px; border-radius: 12px; font-size: 0.84rem; margin-bottom: 12px; display: none; }
-  .msg.show { display: block; }
-  .msg-ok { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
-  .msg-err { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+  html, body { width: 100%; min-height: 100%; margin: 0; padding: 0; }
+  .hidden { display: none !important; }
 
-  .kat-modal-bg {
-    position: fixed;
-    inset: 0;
-    background: rgba(17, 24, 39, 0.48);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    z-index: 1000;
+  .admin-shell { width: 100%; margin: 18px 0 0; padding: 0 16px 56px; display: block; box-sizing: border-box; }
+  @media (min-width: 1024px) {
+    .admin-shell { display: grid; grid-template-columns: 255px minmax(0, 1fr); gap: 22px; align-items: start; padding: 0 28px 64px; }
   }
-  .kat-modal-bg.open { display: flex; }
-  .kat-modal {
-    width: 100%;
-    max-width: 420px;
-    background: var(--surface, #fff);
-    border-radius: 20px;
-    padding: 20px;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+  .admin-sidebar { display: none; }
+  @media (min-width: 1024px) {
+    .admin-sidebar { display: flex; flex-direction: column; gap: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 16px 12px; box-shadow: 0 10px 30px rgba(74, 50, 43, 0.06); position: sticky; top: 92px; }
   }
-  .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
-  .field label { font-size: 0.8rem; font-weight: 700; color: var(--muted, #6b7280); }
-  .input {
-    width: 100%;
-    padding: 11px 12px;
-    border-radius: 12px;
-    border: 1px solid var(--border, #e5e7eb);
-    background: var(--bg, #fafafa);
-    color: var(--text, #111827);
-    box-sizing: border-box;
-    font-size: 0.92rem;
+  .side-group { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; padding: 10px 12px 4px; }
+  .side-btn { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: none; background: none; color: var(--muted); text-align: left; cursor: pointer; font-size: 0.88rem; font-weight: 600; text-decoration: none; }
+  .side-btn.active, .side-btn:hover { background: var(--text); color: var(--bg); }
+  .admin-mobile-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+  @media (min-width: 1024px) { .admin-mobile-grid { display: none; } }
+  .admin-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 7px 4px; border-radius: 11px; background: var(--surface); border: 1px solid var(--border); font-size: 0.66rem; font-weight: 700; color: var(--muted); text-align: center; text-decoration: none; }
+  .admin-tile.active, .admin-tile:hover { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .admin-main { width: 100%; min-width: 0; }
+  .page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .btn-plus { width: 44px; height: 44px; border-radius: 14px; border: none; background: var(--brand, #4A322B); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 8px 20px rgba(74, 50, 43, 0.18); }
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+  @media (min-width: 900px) { .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px; }
+  .kpi-label { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+  .kpi-val { font-size: 1.25rem; font-weight: 800; margin-top: 3px; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 5px; }
+  .input, textarea.input, select.input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); color: var(--text); font-size: 0.88rem; box-sizing: border-box; }
+  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 640px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+  .grid-3 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 640px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+  .form-section { border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 14px; background: color-mix(in srgb, var(--bg) 55%, var(--surface)); }
+  .form-section-title { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 10px; }
+  .dropzone { border: 2px dashed var(--border); border-radius: 16px; padding: 16px 14px; text-align: center; background: var(--bg); cursor: pointer; }
+  .dropzone:hover, .dropzone.dragover { border-color: var(--brand, #4A322B); }
+  .dropzone-actions { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .btn-soft { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+  .icon-btn { width: 32px; height: 32px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+  .icon-btn.danger { color: #991b1b; border-color: #fecaca; background: #fef2f2; }
+  .thumbs-916 { display: flex; gap: 10px; margin-top: 12px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; align-items: center; }
+  .thumbs-916.single-photo .thumb-916 { flex: 0 0 112px; }
+  .thumb-916 { position: relative; flex: 0 0 96px; aspect-ratio: 9 / 16; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: #111827; cursor: pointer; scroll-snap-align: start; }
+  .thumb-916[data-ratio="16/9"] { flex: 0 0 144px; aspect-ratio: 16 / 9; }
+  .thumb-916[data-ratio="1/1"] { flex: 0 0 96px; aspect-ratio: 1 / 1; }
+  .thumb-916 img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb-916 .del-photo { position: absolute; top: 5px; right: 5px; width: 24px; height: 24px; border-radius: 999px; border: none; background: rgba(0,0,0,0.72); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+  .thumb-badge { position: absolute; left: 5px; bottom: 5px; padding: 2px 6px; border-radius: 999px; background: rgba(0,0,0,0.72); color: #fff; font-size: 0.62rem; font-weight: 700; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .prod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 270px)); gap: 16px; justify-content: start; align-items: start; }
+  .prod-card { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 6px 18px rgba(74, 50, 43, 0.06); cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease; }
+  .prod-card:hover { transform: translateY(-2px); border-color: var(--brand, #4A322B); }
+  .prod-media { position: relative; width: 100%; aspect-ratio: 1 / 1; background: color-mix(in srgb, var(--surface) 75%, var(--brand) 25%); overflow: hidden; }
+  .prod-thumb { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .prod-thumb-ph { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 0.72rem; font-weight: 700; }
+  .prod-watermark { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; display: flex; align-items: center; justify-content: center; z-index: 6; }
+  .prod-watermark img { width: 42px; height: 42px; object-fit: contain; border-radius: 999px; opacity: 0.45; background: rgba(255, 255, 255, 0.72); padding: 3px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16); }
+.detail-layout { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+  @media (min-width: 820px) {
+    .detail-layout.has-media { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 20px; }
   }
+  .detail-info-col { min-width: 0; }
+  .detail-media { position: relative; width: 100%; border-radius: 14px; overflow: hidden; background: #f8fafc; margin-bottom: 8px; }
+  .detail-slider { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; gap: 0; width: 100%; scrollbar-width: none; }
+  .detail-slider::-webkit-scrollbar { display: none; }
+  .detail-slide { position: relative; flex: 0 0 100%; width: 100%; aspect-ratio: 4 / 3; max-height: 400px; scroll-snap-align: center; display: flex; align-items: center; justify-content: center; background: #111827; overflow: hidden; }
+  .detail-slide::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+  .detail-slide img.detail-photo { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .detail-watermark { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; display: flex; align-items: center; justify-content: center; z-index: 10; }
+  .detail-watermark img { width: 88px; height: 88px; max-width: none; max-height: none; object-fit: contain; border-radius: 999px; opacity: 0.36; background: rgba(255, 255, 255, 0.78); padding: 6px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22); display: block !important; }
+  .slider-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.3); background: rgba(0,0,0,0.52); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; z-index: 5; }
+  .slider-nav.prev { left: 10px; }
+  .slider-nav.next { right: 10px; }
+  .slider-nav:hover { background: rgba(0,0,0,0.75); }
+  .slider-counter { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); padding: 3px 10px; border-radius: 999px; background: rgba(0,0,0,0.62); color: #fff; font-size: 0.72rem; font-weight: 700; z-index: 5; pointer-events: none; }
+  .detail-thumbs { display: flex; gap: 8px; overflow-x: auto; padding: 8px 2px 2px; margin-bottom: 10px; scrollbar-width: thin; }
+  .detail-thumb-btn { flex: 0 0 60px; width: 60px; height: 60px; aspect-ratio: 1 / 1; border-radius: 8px; overflow: hidden; border: 2px solid transparent; padding: 0; background: #111827; cursor: pointer; opacity: 0.65; transition: opacity 0.15s ease, border-color 0.15s ease; }
+  .detail-thumb-btn.active { border-color: var(--brand); opacity: 1; }
+  .detail-thumb-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .prod-body { padding: 11px 12px 12px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+  .prod-meta { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .pill { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px; font-size: 0.66rem; font-weight: 700; background: var(--bg); border: 1px solid var(--border); color: var(--text); }
+  .prod-title { font-size: 0.92rem; font-weight: 800; margin: 0; line-height: 1.25; }
+  .prod-desc { font-size: 0.76rem; color: var(--muted); margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .prod-foot { font-size: 0.7rem; color: var(--muted); display: flex; justify-content: space-between; gap: 6px; padding-top: 6px; border-top: 1px solid var(--border); margin-top: auto; }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.56); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 999; }
+  .modal-card { position: relative; width: 100%; max-width: 960px; max-height: 92vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 20px; box-shadow: 0 22px 54px rgba(0, 0, 0, 0.28); }
+  .modal-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  .kv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0 16px; }
+  .kv-box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+  .kv-label { font-size: 0.7rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+  .kv-val { font-size: 0.86rem; font-weight: 800; margin-top: 2px; word-break: break-word; }
+  .lightbox-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.86); display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 1200; }
+  .lightbox-box { position: relative; max-width: 680px; width: 100%; display: flex; justify-content: center; }
+  .lightbox-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.28); background: rgba(0,0,0,0.58); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; z-index: 5; }
+  .lightbox-nav.prev { left: 10px; }
+  .lightbox-nav.next { right: 10px; }
+  .lightbox-counter { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); padding: 4px 10px; border-radius: 999px; background: rgba(0,0,0,0.65); color: #fff; font-size: 0.74rem; font-weight: 700; z-index: 5; }
+  .lightbox-close { position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; border-radius: 999px; border: none; background: rgba(0, 0, 0, 0.75); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; z-index: 12; }
+  .msg-ok { color: #166534; background: #dcfce7; padding: 10px 14px; border-radius: 12px; font-weight: 700; margin-bottom: 12px; }
+  .msg-err { color: #991b1b; background: #fee2e2; padding: 10px 14px; border-radius: 12px; font-weight: 700; margin-bottom: 12px; }
+  .empty-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px; color: var(--muted); grid-column: 1 / -1; }
 
-  .top-subnav, .subnav, .admin-mobile-grid { position: relative; z-index: 30; }
-  .top-subnav a, .top-subnav button, .subnav a, .subnav button, .admin-mobile-grid a, .admin-mobile-grid button {
-    flex: 0 0 auto;
-    pointer-events: auto;
-    touch-action: manipulation;
-    position: relative;
-    z-index: 31;
-  }
-  @media (max-width: 639px) {
-    .kat-grid, .kategori-grid, .list-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-    .form-grid, .grid-2, .grid-3 { grid-template-columns: 1fr !important; }
-  }
+  .combo-box { position: relative; }
+  .combo-input-wrap { position: relative; display: flex; align-items: center; }
+  .combo-input-wrap .input { padding-right: 34px; }
+  .combo-clear { position: absolute; right: 8px; width: 22px; height: 22px; border-radius: 999px; border: none; background: transparent; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+  .combo-clear:hover { background: var(--surface); color: var(--text); }
+  .combo-menu { position: absolute; left: 0; right: 0; top: calc(100% + 4px); max-height: 210px; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 12px 28px rgba(0,0,0,0.14); z-index: 40; padding: 4px; }
+  .combo-item { width: 100%; text-align: left; border: none; background: transparent; color: var(--text); padding: 8px 10px; border-radius: 8px; font-size: 0.85rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+  .combo-item:hover, .combo-item.active { background: var(--bg); font-weight: 700; }
+  .combo-empty { padding: 8px 10px; font-size: 0.82rem; color: var(--muted); }
+  .varian-list { display: flex; flex-direction: column; gap: 8px; }
+  .varian-row { display: flex; gap: 8px; align-items: center; }
+  .varian-row .input { flex: 1; }
 
-  .kat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .kat-card {
-    background: var(--surface, #fff);
-    border: 1px solid var(--border, #e5e7eb);
-    border-radius: 16px;
-    padding: 14px;
-    box-shadow: 0 6px 18px rgba(74, 50, 43, 0.06);
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    transition: transform 0.15s ease, border-color 0.15s ease;
-    touch-action: manipulation;
-  }
-  .kat-card:hover { transform: translateY(-2px); border-color: var(--brand, #4A322B); }
-  .kat-card-id { font-family: monospace; font-size: 0.72rem; color: var(--muted, #6b7280); word-break: break-all; }
-  .kat-card-title { font-size: 0.95rem; font-weight: 800; color: var(--text, #111827); line-height: 1.3; }
-  .kat-card-meta { font-size: 0.72rem; color: var(--muted, #6b7280); margin-top: auto; }
-  .kat-detail-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
-  .kat-kv { background: var(--bg, #fafafa); border: 1px solid var(--border, #e5e7eb); border-radius: 12px; padding: 10px 12px; }
-  .kat-kv-lbl { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--muted, #6b7280); }
-  .kat-kv-val { font-size: 0.88rem; font-weight: 700; margin-top: 2px; word-break: break-word; }
-
-
-  .prod-card, .prod-card * { touch-action: manipulation; }
-  .admin-mobile-grid, .admin-mobile-grid a, .admin-mobile-grid button, .top-subnav, .top-subnav a, .top-subnav button {
-    pointer-events: auto;
-    touch-action: manipulation;
-  }
-  @media (max-width: 767px) {
-    .prod-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
-    .prod-card { border-radius: 14px; }
-    .prod-body { padding: 9px 10px 10px; }
-    .prod-title { font-size: 0.84rem; }
-  }
-
+  .varian-pkg-list { display: flex; flex-direction: column; gap: 10px; }
+  .varian-pkg-card { border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; background: var(--surface); }
+  .varian-pkg-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) 105px 120px auto; gap: 8px; align-items: end; }
+  @media (max-width: 680px) { .varian-pkg-grid { grid-template-columns: 1fr 1fr; } .varian-pkg-varian { grid-column: 1 / -1; } }
+  .varian-mini-lbl { display: block; font-size: 0.72rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
 </style>
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/rbac.js"></script>
 <script src="/statusbar.js"></script>
-<script src="/admin_layout.js"></script>
 </head>
 <body>
-<script>
-  if (typeof renderStatusBar === 'function') {
-    renderStatusBar({ mode: 'admin', activeTab: 'admin' });
-  }
-</script>
+<script>renderStatusBar({ mode: 'admin', activeTab: 'admin' });</script>
 
 <div class="admin-shell">
-  <div id="adminSidebarMount"></div>
-  <main class="admin-main">
-    <div id="adminMobileMount"></div>
+  <aside class="admin-sidebar">
+    <div style="display:flex;align-items:center;gap:10px;padding:6px 8px 12px;border-bottom:1px solid var(--border)">
+      <span class="avatar-circle" id="admAvatar">JT</span>
+      <div style="font-weight:800;font-size:0.92rem" data-store-name>Jastipin_Tan</div>
+    </div>
+    <div class="side-group">Kelola Admin</div>
+    <a href="/admin_dashboard.html" class="side-btn"><i data-lucide="layout-dashboard" size="16"></i>Dashboard</a>
+    <a href="/admin_event.html" class="side-btn"><i data-lucide="calendar" size="16"></i>Event</a>
+    <a href="/admin_produk.html" class="side-btn active"><i data-lucide="boxes" size="16"></i>Produk</a>
+    <a href="/admin_katalog.html" class="side-btn"><i data-lucide="package" size="16"></i>Katalog</a>
+    <a href="/admin_keuangan.html" class="side-btn"><i data-lucide="receipt" size="16"></i>Keuangan</a>
+    <a href="/admin_anggota.html" class="side-btn"><i data-lucide="users" size="16"></i>Anggota</a>
+    <a href="/admin_role.html" class="side-btn" data-rbac="owner"><i data-lucide="key-round" size="16"></i>Role</a>
+    <a href="/admin_profil_toko.html" class="side-btn"><i data-lucide="store" size="16"></i>Profil Toko</a>
+    <a href="/admin_pengaturan.html" class="side-btn"><i data-lucide="settings" size="16"></i>Pengaturan</a>
+    <button type="button" class="side-btn" onclick="logoutMember()" style="color:var(--danger);margin-top:8px">
+      <i data-lucide="log-out" size="16"></i>Keluar
+    </button>
+  </aside>
 
-    <div class="kat-head">
+  <main class="admin-main">
+    <div class="admin-mobile-grid">
+      <a href="/admin_dashboard.html" class="admin-tile"><i data-lucide="layout-dashboard" size="15"></i><span>Dashboard</span></a>
+      <a href="/admin_event.html" class="admin-tile"><i data-lucide="calendar" size="15"></i><span>Event</span></a>
+      <a href="/admin_produk.html" class="admin-tile active"><i data-lucide="boxes" size="15"></i><span>Produk</span></a>
+      <a href="/admin_katalog.html" class="admin-tile"><i data-lucide="package" size="15"></i><span>Katalog</span></a>
+      <a href="/admin_keuangan.html" class="admin-tile"><i data-lucide="receipt" size="15"></i><span>Keuangan</span></a>
+      <a href="/admin_anggota.html" class="admin-tile"><i data-lucide="users" size="15"></i><span>Anggota</span></a>
+      <a href="/admin_role.html" class="admin-tile" data-rbac="owner"><i data-lucide="key-round" size="15"></i><span>Role</span></a>
+      <a href="/admin_profil_toko.html" class="admin-tile"><i data-lucide="store" size="15"></i><span>Profil Toko</span></a>
+      <a href="/admin_pengaturan.html" class="admin-tile"><i data-lucide="settings" size="15"></i><span>Pengaturan</span></a>
+    </div>
+
+    <div class="page-head">
       <div>
-        <h1 style="font-size:1.3rem;font-weight:800;margin:0">Kategori</h1>
-        <div style="font-size:0.82rem;color:var(--muted)">ID otomatis: <code>NAMATOKO-KATEGORI</code></div>
+        <h1 style="margin:0;font-size:1.35rem;font-weight:800">Master Produk</h1>
+        <div style="font-size:0.82rem;color:var(--muted)">Klik kartu untuk detail lengkap</div>
       </div>
-      <button type="button" class="btn-primary" onclick="openKatModal()">
-        <i data-lucide="plus" size="16"></i><span>Kategori</span>
+      <button type="button" class="btn-plus" title="Tambah Produk" aria-label="Tambah Produk" onclick="openFormModal()">
+        <i data-lucide="plus" size="22"></i>
       </button>
     </div>
 
-    <div id="katMsg" class="msg"></div>
+    <section class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Total Produk</div><div class="kpi-val" id="kpiTotal">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Aktif</div><div class="kpi-val" id="kpiAktif">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Draft / Non Aktif</div><div class="kpi-val" id="kpiDraft">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Total Foto</div><div class="kpi-val" id="kpiFoto">0</div></div>
+    </section>
 
-    <div id="katCardGrid" class="kat-grid">
-      <div class="card" style="grid-column:1/-1;color:var(--muted)">Memuat data...</div>
-    </div>
+    <div id="msg"></div>
 
-    <div id="katDetailBg" class="kat-modal-bg" onclick="if(event.target===this) closeKatDetail()">
-      <div class="kat-modal" id="katDetailBox"></div>
-    </div>
+    <section class="toolbar">
+      <input type="text" id="qSearch" class="input" style="flex:1 1 220px" placeholder="Cari nama, SKU, kategori, brand, tag..." oninput="renderProduk()">
+      <select id="fKategori" class="input" style="width:auto;min-width:150px" onchange="renderProduk()">
+        <option value="">Semua Kategori</option>
+      </select>
+      <select id="fStatus" class="input" style="width:auto;min-width:140px" onchange="renderProduk()">
+        <option value="">Semua Status</option>
+        <option value="aktif">Aktif</option>
+        <option value="draft">Draft</option>
+        <option value="non aktif">Non Aktif</option>
+      </select>
+    </section>
 
-    <div id="katModalBg" class="kat-modal-bg" onclick="if(event.target===this) closeKatModal()">
-      <div class="kat-modal">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
-          <h2 id="katModalTitle" style="font-size:1.05rem;font-weight:800;margin:0">Tambah Kategori</h2>
-          <button type="button" class="btn-ghost" onclick="closeKatModal()">Tutup</button>
-        </div>
-        <form onsubmit="saveKategori(event)">
-          <input type="hidden" id="katEditOldId">
-          <div class="field">
-            <label for="katNama">Nama Kategori</label>
-            <input id="katNama" class="input" required placeholder="Contoh: Mom &amp; Baby">
-          </div>
-          <div style="display:flex;gap:8px;justify-content:flex-end">
-            <button type="button" class="btn-ghost" onclick="closeKatModal()">Batal</button>
-            <button type="submit" class="btn-primary">Simpan</button>
-          </div>
-        </form>
-      </div>
-    </div>
+    <section id="daftarProduk" class="prod-grid"></section>
   </main>
 </div>
 
+<div id="formModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeFormModal()">
+  <div class="modal-card">
+    <div class="modal-top">
+      <h2 id="formTitle" style="margin:0;font-size:1.12rem;font-weight:800">Tambah Produk</h2>
+      <button type="button" class="icon-btn" title="Tutup" aria-label="Tutup" onclick="closeFormModal()"><i data-lucide="x" size="16"></i></button>
+    </div>
+    <form onsubmit="submitProduk(event)">
+      <input type="hidden" id="editIdProduk">
+      <div class="form-section">
+        <div class="form-section-title">Media Foto</div>
+        <div id="dropzone" class="dropzone" ondragover="event.preventDefault();this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="handleDrop(event)">
+          <i data-lucide="image-plus" size="24"></i>
+          <div class="dropzone-actions">
+            <button type="button" class="btn-soft" onclick="document.getElementById('fotoFiles').click()"><i data-lucide="upload" size="14"></i>Pilih File</button>
+            <button type="button" class="btn-soft" onclick="document.getElementById('fotoCamera').click()"><i data-lucide="camera" size="14"></i>Kamera</button>
+          </div>
+          <input type="file" id="fotoFiles" accept="image/*" multiple class="hidden" onchange="uploadFoto(event)">
+          <input type="file" id="fotoCamera" accept="image/*" capture="environment" class="hidden" onchange="uploadFoto(event)">
+        </div>
+        <div id="thumbs" class="thumbs-916"></div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">Identitas Produk</div>
+        <div class="grid-2">
+          <div class="field"><label>Nama Produk *</label><input type="text" id="namaProduk" class="input" required placeholder="Contoh: Botol Pero"></div>
+          <div class="field"><label>SKU Default</label><input type="text" id="skuDefault" class="input" placeholder="Otomatis jika dikosongkan"></div>
+        </div>
+        <div class="grid-3">
+          <div class="field combo-box" id="kategoriComboBox">
+            <label>Kategori</label>
+            <input type="hidden" id="kategoriProduk">
+            <div class="combo-input-wrap">
+              <input type="text" id="kategoriSearch" class="input" autocomplete="off" placeholder="Cari &amp; pilih kategori..." onfocus="openKategoriMenu()" oninput="filterKategoriMenu()">
+              <button type="button" class="combo-clear" title="Hapus kategori" aria-label="Hapus kategori" onclick="clearKategoriSelection()">×</button>
+            </div>
+            <div id="kategoriMenu" class="combo-menu hidden"></div>
+          </div>
+          <div class="field"><label>Brand / Merk</label><input type="text" id="brandProduk" class="input" placeholder="Contoh: Pero"></div>
+          <div class="field"><label>Status</label><select id="statusProduk" class="input"><option value="aktif">Aktif</option><option value="draft">Draft</option><option value="non aktif">Non Aktif</option></select></div>
+        </div>
+        <div class="field" style="margin-bottom:0"><label>Deskripsi Produk</label><textarea id="deskripsiProduk" class="input" rows="3" placeholder="Deskripsi singkat produk"></textarea></div>
+      </div>
+      <div class="form-section">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">
+          <div class="form-section-title" style="margin:0">Varian Produk</div>
+          <button type="button" class="btn-soft" onclick="addVarianRow()"><i data-lucide="plus" size="14"></i>Tambah Varian</button>
+        </div>
+        <div id="varianList" class="varian-pkg-list"></div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button type="button" class="btn-soft" onclick="closeFormModal()">Batal</button>
+        <button type="submit" id="btnSubmit" class="portal-btn" style="padding:10px 18px">Simpan Produk</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="detailModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeDetail()">
+  <div class="modal-card" id="detailContent"></div>
+</div>
+
+<div id="lightboxModal" class="lightbox-backdrop hidden" onclick="if(event.target===this)closeLightbox()">
+  <div class="lightbox-box" onclick="event.stopPropagation()">
+    <button type="button" class="lightbox-close" title="Tutup" aria-label="Tutup" onclick="closeLightbox()"><i data-lucide="x" size="18"></i></button>
+    <button type="button" id="lbPrevBtn" class="lightbox-nav prev hidden" title="Foto sebelumnya" aria-label="Foto sebelumnya" onclick="stepLightbox(-1)"><i data-lucide="chevron-left" size="20"></i></button>
+    <button type="button" id="lbNextBtn" class="lightbox-nav next hidden" title="Foto berikutnya" aria-label="Foto berikutnya" onclick="stepLightbox(1)"><i data-lucide="chevron-right" size="20"></i></button>
+    <div class="detail-media" style="margin:0;width:100%">
+      <div id="lightboxSlider" class="detail-slider" onscroll="syncLightboxSliderState()"></div>
+    </div>
+    <div id="lbCounter" class="lightbox-counter hidden">1 / 1</div>
+  </div>
+</div>
+
 <script>
-  let kategoriList = [];
+  const WATERMARK_LOGO_SRC = '/logo-jastipin-tan.png';
+  const produkSignedUrlCache = new Map();
+  let me = null, allProducts = [], allCategories = [], fotoItems = [], uploadCounter = 0;
+  let lightboxPhotos = [], lightboxIndex = 0;
 
-  function escHtml(v) {
-    return String(v ?? '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+  const esc = (v) => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  const normalizePhotoUrl = (url) => (!url || typeof url !== 'string') ? '' : url.trim();
+  const slugify = (s) => String(s || 'produk').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 28) || 'produk';
+  const parseList = (v) => Array.isArray(v) ? v : String(v || '').split(',').map((x) => x.trim()).filter(Boolean);
+  const fmtDate = (d) => d ? new Date(d).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : '-';
+  const showMsg = (type, text) => { document.getElementById('msg').innerHTML = `<div class="${type === 'ok' ? 'msg-ok' : 'msg-err'}">${esc(text)}</div>`; };
+
+  function getStoreLogoUrl() {
+    return window.storeProfile?.logo_url || '/logo-jastipin-tan.png?v=20261220';
   }
 
-  function getStorePrefix() {
-    const el = document.querySelector('[data-store-name]');
-    const raw = (el && el.textContent ? el.textContent : 'Jastipin_Tan').trim();
-    return raw
-      .toUpperCase()
-      .replace(/[^A-Z0-9]+/g, '_')
-      .replace(/^_+|_+$/g, '') || 'TOKO';
-  }
-
-  function makeKatId(nama) {
-    const slug = String(nama || '')
-      .toUpperCase()
-      .replace(/\s*&\s*/g, '&')
-      .replace(/[^A-Z0-9&]+/g, '') || 'KATEGORI';
-    return `${getStorePrefix()}-${slug}`;
-  }
-
-async function resolveMemberIdAnggota() {
-    const m = typeof getMemberSession === 'function' ? getMemberSession() : null;
-    // 1. Jika di sesi sudah ada id_anggota format JASTIPIN_TAN-...
-    if (m && typeof m.id_anggota === 'string' && /^JASTIPIN_TAN-\d+$/i.test(m.id_anggota.trim())) {
-      return m.id_anggota.trim();
-    }
-    // 2. Coba cocokkan ke tabel `anggota` lewat email/user_id/hp/nama jika ada window.sb
-    if (window.sb && m) {
-      try {
-        if (m.email) {
-          const { data } = await window.sb.from('anggota').select('id_anggota').eq('email', m.email).maybeSingle();
-          if (data && data.id_anggota) return data.id_anggota;
-        }
-      } catch (_) {}
-    }
-    // 3. Fallback ke id_anggota / member_id / user_id / id bila ada
-    if (m) {
-      const cand = m.id_anggota || m.member_id || m.anggota_id || m.user_id || m.id;
-      if (cand) return String(cand);
+  function parseProdukStorageRef(url) {
+    if (!url || typeof url !== 'string') return null;
+    const raw = url.trim();
+    if (!raw || raw.startsWith('blob:') || raw.startsWith('data:') || raw.startsWith('/')) return null;
+    const m = raw.match(/\/storage\/v1\/object\/(?:public|sign|authenticated)\/([^/?#]+)\/([^?#]+)/i);
+    if (m) return { bucket: decodeURIComponent(m[1]), path: decodeURIComponent(m[2]) };
+    if (!raw.startsWith('http')) {
+      const clean = raw.replace(/^\/+/, '');
+      const parts = clean.split('/').filter(Boolean);
+      if (parts.length >= 2) return { bucket: parts[0], path: parts.slice(1).join('/') };
     }
     return null;
   }
 
-  function showKatMsg(text, isErr = false) {
-    const el = document.getElementById('katMsg');
-    if (!el) return;
-    el.textContent = text;
-    el.className = 'msg show ' + (isErr ? 'msg-err' : 'msg-ok');
+  async function resolveProdukPhotoUrl(url) {
+    if (!url || typeof url !== 'string') return '';
+    const clean = url.trim();
+    if (!clean || clean.startsWith('blob:') || clean.startsWith('data:') || clean.startsWith('/')) return clean;
+    const sb = ensureSupabaseClient();
+    const ref = parseProdukStorageRef(clean);
+    if (!ref || !sb?.storage) return clean;
+
+    const cacheKey = `${ref.bucket}/${ref.path}`;
+    const now = Date.now();
+    const cached = produkSignedUrlCache.get(cacheKey);
+    if (cached && cached.expiresAt > now) return cached.url;
+
+    const fallbackBuckets = Array.isArray(window.BUCKET_CANDIDATES) ? window.BUCKET_CANDIDATES : ['PRODUK', 'produk', 'event', 'EVENT', 'katalog', 'KATALOG'];
+    const bucketOrder = [ref.bucket, 'PRODUK', 'produk', ...fallbackBuckets].filter((v, i, a) => v && a.indexOf(v) === i);
+    for (const b of bucketOrder) {
+      try {
+        const { data, error } = await sb.storage.from(b).createSignedUrl(ref.path, 3600);
+        if (!error && data?.signedUrl) {
+          produkSignedUrlCache.set(cacheKey, { url: data.signedUrl, expiresAt: now + 50 * 60 * 1000 });
+          return data.signedUrl;
+        }
+      } catch (_) {}
+    }
+
+    if (clean.startsWith('http')) return clean;
+    const baseUrl = sb?.supabaseUrl || 'https://lsvxjmndfvnnwnkwbvxh.supabase.co';
+    return `${baseUrl}/storage/v1/object/public/${encodeURIComponent(ref.bucket)}/${ref.path.split('/').map(encodeURIComponent).join('/')}`;
   }
 
-  window.openKatModal = function (idx = null) {
-    const isEdit = idx !== null && kategoriList[idx];
-    document.getElementById('katModalTitle').textContent = isEdit ? 'Edit Kategori' : 'Tambah Kategori';
-    document.getElementById('katEditOldId').value = isEdit ? kategoriList[idx].id_kategori : '';
-    document.getElementById('katNama').value = isEdit ? kategoriList[idx].nama_kategori : '';
-    document.getElementById('katModalBg').classList.add('open');
-  };
-
-  window.closeKatModal = function () {
-    document.getElementById('katModalBg').classList.remove('open');
-  };
-
-  function renderKategori() {
-    const grid = document.getElementById('katCardGrid');
-    if (!grid) return;
-    if (!kategoriList.length) {
-      grid.innerHTML = '<div class="card" style="grid-column:1/-1;color:var(--muted)">Belum ada kategori. Klik + Kategori untuk menambah.</div>';
-      return;
+  function extractRawGallery(row) {
+    let list = [];
+    const fg = row?.foto_gallery;
+    if (Array.isArray(fg)) list = fg;
+    else if (typeof fg === 'string' && fg.trim()) {
+      const s = fg.trim();
+      if (s.startsWith('[')) { try { const parsed = JSON.parse(s); if (Array.isArray(parsed)) list = parsed; } catch (_) {} }
+      else list = [s];
     }
-    grid.innerHTML = kategoriList.map((k, idx) => `
-      <article class="kat-card" role="button" tabindex="0" onclick="openKatDetail(${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openKatDetail(${idx});}">
-        <div class="kat-card-id">${escHtml(k.id_kategori)}</div>
-        <div class="kat-card-title">${escHtml(k.nama_kategori)}</div>
-        <div class="kat-card-meta">${k.updated_at ? new Date(k.updated_at).toLocaleDateString('id-ID') : '-'}${k.updated_by ? ' · ' + escHtml(k.updated_by) : ''}</div>
-      </article>
+    const normalized = list
+      .map((g) => typeof g === 'string' ? g : (g && (g.url || g.publicUrl || g.src) ? (g.url || g.publicUrl || g.src) : ''))
+      .filter(Boolean);
+    if (normalized.length) return normalized;
+    const fallback = row?.foto_utama || row?.foto_url || row?.foto || row?.gambar || '';
+    return fallback ? [fallback] : [];
+  }
+
+  async function hydrateProductPhotos(products) {
+    const list = Array.isArray(products) ? products : [];
+    await Promise.all(list.map(async (p) => {
+      const rawPhotos = Array.isArray(p.foto_gallery) ? p.foto_gallery : [];
+      if (!rawPhotos.length) { p._resolvedPhotos = []; return; }
+      const resolved = await Promise.all(rawPhotos.map((u) => resolveProdukPhotoUrl(u)));
+      p._resolvedPhotos = resolved.filter(Boolean);
+    }));
+  }
+
+  function clearLocalPreviews() {
+    fotoItems.forEach((item) => {
+      if (item.previewUrl && item.previewUrl.startsWith('blob:')) {
+        try { URL.revokeObjectURL(item.previewUrl); } catch (_) {}
+      }
+    });
+    fotoItems = [];
+  }
+
+  function sanitizeProductFileName(nama, file) {
+    const ext = (file && file.type === 'image/jpeg' ? 'jpg' : ((file && file.name ? file.name.split('.').pop() : 'jpg') || 'jpg')).toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+    const cleanName = String(nama || 'PRODUK').toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'PRODUK';
+    return { cleanName, ext };
+  }
+
+  function buildPhotoPath(nama, seqNum, file) {
+    const { cleanName, ext } = sanitizeProductFileName(nama, file);
+    return `produk/${cleanName}-${String(seqNum).padStart(4, '0')}.${ext}`;
+  }
+
+  function renderLightboxSlider() {
+    const slider = document.getElementById('lightboxSlider');
+    const storeLogoUrl = getStoreLogoUrl();
+    const photos = lightboxPhotos.filter(Boolean);
+    if (!slider || !photos.length) return;
+    slider.innerHTML = photos.map((u, idx) => `
+      <div class="detail-slide" data-idx="${idx}">
+        <img class="detail-photo" src="${esc(u)}" alt="Preview ${idx + 1}" onerror="if(this.dataset.fb){this.style.display='none';this.nextElementSibling.style.display='flex';return;}this.dataset.fb='1';this.src=this.src.replace('/object/public/','/object/sign/');">
+        <div class="prod-thumb-ph" style="display:none;color:#fff">Tanpa Foto</div>
+        <div class="detail-watermark"><img src="${esc(storeLogoUrl)}" alt="Watermark" onerror="if(this.dataset.wmfb){this.style.display='none';return;}this.dataset.wmfb='1';this.src='/logo-jastipin-tan.png';"></div>
+      </div>
     `).join('');
+    const multi = photos.length > 1;
+    document.getElementById('lbPrevBtn').classList.toggle('hidden', !multi);
+    document.getElementById('lbNextBtn').classList.toggle('hidden', !multi);
+    const counter = document.getElementById('lbCounter');
+    counter.classList.toggle('hidden', !multi);
+    requestAnimationFrame(() => {
+      slider.scrollTo({ left: lightboxIndex * slider.clientWidth, behavior: 'instant' });
+      syncLightboxSliderState();
+    });
   }
 
-  window.openKatDetail = function (idx) {
-    const k = kategoriList[idx];
-    const box = document.getElementById('katDetailBox');
-    if (!k || !box) return;
-    box.innerHTML = `
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px">
-        <h2 style="font-size:1.05rem;font-weight:800;margin:0">Detail Kategori</h2>
-        <button type="button" class="btn-ghost" onclick="closeKatDetail()">Tutup</button>
-      </div>
-      <div class="kat-detail-grid">
-        <div class="kat-kv"><div class="kat-kv-lbl">Nama Kategori</div><div class="kat-kv-val">${escHtml(k.nama_kategori)}</div></div>
-        <div class="kat-kv"><div class="kat-kv-lbl">ID Kategori</div><div class="kat-kv-val" style="font-family:monospace;font-size:0.8rem">${escHtml(k.id_kategori)}</div></div>
-        <div class="kat-kv"><div class="kat-kv-lbl">Diupdate</div><div class="kat-kv-val">${k.updated_at ? new Date(k.updated_at).toLocaleString('id-ID') : '-'}</div></div>
-        <div class="kat-kv"><div class="kat-kv-lbl">Oleh</div><div class="kat-kv-val">${escHtml(k.updated_by || '-')}</div></div>
-      </div>
-      <div style="display:flex;gap:8px;justify-content:flex-end">
-        <button type="button" class="btn-ghost" style="color:#991b1b" onclick="closeKatDetail();deleteKategori(${idx})">Hapus</button>
-        <button type="button" class="btn-primary" onclick="closeKatDetail();openKatModal(${idx})">Edit</button>
-      </div>
-    `;
-    document.getElementById('katDetailBg').classList.add('open');
-  };
+  function syncLightboxSliderState() {
+    const slider = document.getElementById('lightboxSlider');
+    if (!slider || !slider.clientWidth || !lightboxPhotos.length) return;
+    lightboxIndex = Math.max(0, Math.min(lightboxPhotos.length - 1, Math.round(slider.scrollLeft / slider.clientWidth)));
+    const counter = document.getElementById('lbCounter');
+    if (counter) counter.textContent = `${lightboxIndex + 1} / ${lightboxPhotos.length}`;
+  }
 
-  window.closeKatDetail = function () {
-    document.getElementById('katDetailBg')?.classList.remove('open');
-  };
+  function stepLightbox(delta) {
+    const slider = document.getElementById('lightboxSlider');
+    if (!slider || lightboxPhotos.length <= 1) return;
+    const target = ((lightboxIndex + delta) % lightboxPhotos.length + lightboxPhotos.length) % lightboxPhotos.length;
+    lightboxIndex = target;
+    slider.scrollTo({ left: target * slider.clientWidth, behavior: 'smooth' });
+    syncLightboxSliderState();
+  }
 
-  window.saveKategori = async function (e) {
+  function openLightbox(url, galleryList = null) {
+    const list = Array.isArray(galleryList) && galleryList.length ? galleryList.filter(Boolean) : (url ? [url] : []);
+    if (!list.length) return;
+    const idx = url ? list.indexOf(url) : 0;
+    lightboxPhotos = list;
+    lightboxIndex = idx >= 0 ? idx : 0;
+    renderLightboxSlider();
+    document.getElementById('lightboxModal').classList.remove('hidden');
+    if (window.lucide) window.lucide.createIcons();
+  }
+  function closeLightbox() { document.getElementById('lightboxModal').classList.add('hidden'); }
+
+  document.addEventListener('keydown', (e) => {
+    const modal = document.getElementById('lightboxModal');
+    if (!modal || modal.classList.contains('hidden')) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') stepLightbox(-1);
+    if (e.key === 'ArrowRight') stepLightbox(1);
+  });
+
+  function openFormModal(prod = null) {
+    clearLocalPreviews();
+    if (prod) {
+      document.getElementById('formTitle').textContent = `Edit Produk: ${prod.nama_produk}`;
+      document.getElementById('editIdProduk').value = prod.id_produk;
+      document.getElementById('namaProduk').value = prod.nama_produk || '';
+      document.getElementById('skuDefault').value = prod.sku_default || '';
+      document.getElementById('kategoriProduk').value = prod.kategori || '';
+      document.getElementById('brandProduk').value = prod.brand || '';
+      document.getElementById('statusProduk').value = prod.status || 'aktif';
+      setKategoriSelection(prod.kategori || '');
+      renderVarianRows(normalizeVarianPackages(prod.varian_default, prod.berat_gram));
+      document.getElementById('deskripsiProduk').value = prod.deskripsi_default || '';
+      const existing = Array.isArray(prod.foto_gallery) ? prod.foto_gallery : [];
+      const resolvedExisting = Array.isArray(prod._resolvedPhotos) && prod._resolvedPhotos.length ? prod._resolvedPhotos : existing;
+      fotoItems = existing.map((url, idx) => ({ id: `ext_${idx}_${Date.now()}`, previewUrl: resolvedExisting[idx] || url, remoteUrl: url, uploading: false, error: '' }));
+    } else {
+      document.getElementById('formTitle').textContent = 'Tambah Produk';
+      document.getElementById('editIdProduk').value = '';
+      ['namaProduk','skuDefault','brandProduk','deskripsiProduk'].forEach((id) => { document.getElementById(id).value = ''; });
+      setKategoriSelection('');
+      renderVarianRows([]);
+      document.getElementById('statusProduk').value = 'aktif';
+      fotoItems = [];
+    }
+    renderThumbs();
+    document.getElementById('formModal').classList.remove('hidden');
+    if (window.lucide) window.lucide.createIcons();
+  }
+  function closeFormModal() { clearLocalPreviews(); document.getElementById('formModal').classList.add('hidden'); }
+  function handleDrop(e) { e.preventDefault(); e.currentTarget.classList.remove('dragover'); const files = Array.from(e.dataTransfer?.files || []); if (files.length) processFiles(files); }
+  function uploadFoto(e) { const files = Array.from(e.target.files || []); if (files.length) processFiles(files); e.target.value = ''; }
+
+  async function compressImage(file, maxDim = 1200, quality = 0.74) {
+    if (!file) return file;
+    const isImg = (file.type && file.type.startsWith('image/')) || /\.(jpe?g|png|webp|gif|heic|heif)$/i.test(file.name || '');
+    if (!isImg) return file;
+    try {
+      let bitmap = typeof createImageBitmap === 'function' ? await createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => null) : null;
+      let width = 0, height = 0, source = null, revokeUrl = null;
+      if (bitmap) { width = bitmap.width; height = bitmap.height; source = bitmap; }
+      else {
+        const img = await new Promise((resolve, reject) => {
+          const el = new Image(); const url = URL.createObjectURL(file);
+          el.onload = () => resolve({ el, url }); el.onerror = () => { URL.revokeObjectURL(url); reject(new Error('img load failed')); }; el.src = url;
+        });
+        width = img.el.naturalWidth || img.el.width; height = img.el.naturalHeight || img.el.height; source = img.el; revokeUrl = img.url;
+      }
+      if (!width || !height) { if (revokeUrl) URL.revokeObjectURL(revokeUrl); if (bitmap?.close) bitmap.close(); return file; }
+      if (width > maxDim || height > maxDim) {
+        if (width >= height) { height = Math.round((height * maxDim) / width); width = maxDim; }
+        else { width = Math.round((width * maxDim) / height); height = maxDim; }
+      }
+      const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
+      canvas.getContext('2d').drawImage(source, 0, 0, width, height);
+      if (revokeUrl) URL.revokeObjectURL(revokeUrl); if (bitmap?.close) bitmap.close();
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+      return blob && blob.size ? new File([blob], (file.name || 'foto').replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' }) : file;
+    } catch (_) { return file; }
+  }
+
+  async function processFiles(files) {
+    for (let i = 0; i < files.length; i++) {
+      const compressed = await compressImage(files[i], 1200, 0.74);
+      const pendingFile = compressed && compressed.size ? compressed : files[i];
+      const previewUrl = URL.createObjectURL(pendingFile);
+      const seqNum = fotoItems.length + 1;
+      const nama = document.getElementById('namaProduk').value.trim() || 'PRODUK';
+      const { cleanName, ext } = sanitizeProductFileName(nama, pendingFile);
+      fotoItems.push({ id: `photo_${++uploadCounter}_${Date.now()}`, file: pendingFile, previewUrl, remoteUrl: '', fileName: `${cleanName}-${String(seqNum).padStart(4, '0')}.${ext}`, uploading: false, error: '' });
+    }
+    renderThumbs();
+    document.getElementById('msg').innerHTML = '';
+  }
+
+  async function uploadPendingPhotos(namaProduk) {
+    const finalUrls = [];
+    let seq = 0;
+    for (let i = 0; i < fotoItems.length; i++) {
+      const item = fotoItems[i];
+      if (!item.file && item.remoteUrl) { finalUrls.push(item.remoteUrl); continue; }
+      if (!item.file) continue;
+      seq += 1;
+      const path = buildPhotoPath(namaProduk, seq, item.file);
+      const sb = ensureSupabaseClient();
+      if (!sb?.storage) throw new Error('Koneksi storage Supabase belum siap.');
+      let bucket = 'PRODUK';
+      let { error } = await sb.storage.from(bucket).upload(path, item.file, { upsert: true, cacheControl: '0', contentType: item.file.type || 'image/jpeg' });
+      if (error && /bucket not found/i.test(error.message || '')) {
+        bucket = 'produk';
+        ({ error } = await sb.storage.from(bucket).upload(path, item.file, { upsert: true, cacheControl: '0', contentType: item.file.type || 'image/jpeg' }));
+      }
+      if (error) throw new Error(`Upload ${path} gagal: ${error.message}`);
+      const canonicalRef = `${bucket}/${path}`;
+      item.remoteUrl = canonicalRef;
+      item.previewUrl = (await resolveProdukPhotoUrl(canonicalRef)) || item.previewUrl;
+      finalUrls.push(canonicalRef);
+    }
+    return finalUrls;
+  }
+
+  function removePhotoAt(idx) {
+    const item = fotoItems[idx];
+    if (item?.previewUrl?.startsWith('blob:')) { try { URL.revokeObjectURL(item.previewUrl); } catch (_) {} }
+    fotoItems.splice(idx, 1);
+    renderThumbs();
+  }
+
+  function renderThumbs() {
+    const el = document.getElementById('thumbs');
+    el.classList.toggle('single-photo', fotoItems.length === 1);
+    el.innerHTML = fotoItems.map((item, idx) => {
+      const src = item.previewUrl || item.remoteUrl || '/logo-jastipin-tan.png';
+      const badge = item.file ? `<span class="thumb-badge">${esc(item.fileName || 'Draft')}</span>` : (item.error ? '<span class="thumb-badge">Gagal</span>' : '');
+      return `<div class="thumb-916" onclick="openLightbox('${esc(src)}', fotoItems.map((x) => x.previewUrl || x.remoteUrl).filter(Boolean))"><img src="${esc(src)}" alt="" onerror="this.onerror=null;this.src='/logo-jastipin-tan.png';">${badge}<button type="button" class="del-photo" title="Hapus foto" onclick="event.stopPropagation();removePhotoAt(${idx})">×</button></div>`;
+    }).join('');
+  }
+
+  async function submitProduk(e) {
     e.preventDefault();
-    const oldId = document.getElementById('katEditOldId').value.trim();
-    const nama = document.getElementById('katNama').value.trim();
-    if (!nama) return;
-    const id = oldId || makeKatId(nama);
-    const by = await resolveMemberIdAnggota();
-    if (!by) {
-      showKatMsg('Sesi id_anggota tidak ditemukan. Silakan login ulang.', true);
+    if (fotoItems.some((x) => x.uploading)) return showMsg('err', 'Tunggu upload foto selesai.');
+    const nama = document.getElementById('namaProduk').value.trim();
+    if (!nama) return showMsg('err', 'Nama produk wajib diisi.');
+    const editId = document.getElementById('editIdProduk').value.trim();
+    const skuInput = document.getElementById('skuDefault').value.trim();
+    const btnSubmit = document.getElementById('btnSubmit');
+    btnSubmit.disabled = true;
+    let fotoUrls = [];
+    try { fotoUrls = await uploadPendingPhotos(nama); } catch (err) { btnSubmit.disabled = false; return showMsg('err', err.message || 'Gagal upload foto.'); }
+    btnSubmit.disabled = false;
+    const payload = {
+      id_produk: editId || ('PRD-' + Date.now().toString(36).toUpperCase()),
+      sku_default: skuInput || ('SKU-' + slugify(nama).toUpperCase().replace(/-/g, '').slice(0, 8) + '-' + String(Math.floor(100 + Math.random() * 900))),
+      nama_produk: nama,
+      kategori: document.getElementById('kategoriProduk').value.trim() || null,
+      brand: document.getElementById('brandProduk').value.trim() || null,
+      berat_gram: getPrimaryVarianWeight(),
+      varian_default: getVarianValues(),
+      deskripsi_default: document.getElementById('deskripsiProduk').value.trim() || null,
+      foto_gallery: fotoUrls,
+      status: document.getElementById('statusProduk').value || 'aktif',
+      updated_at: new Date().toISOString()
+    };
+    const sb = ensureSupabaseClient();
+    if (!sb) { btnSubmit.disabled = false; return showMsg('err', 'Koneksi Supabase belum siap.'); }
+    if (!editId) payload.created_at = payload.updated_at;
+    let { error } = await sb.from('produk').upsert(payload, { onConflict: 'id_produk' });
+    if (error && /schema cache|column|kategori|sku_default|berat_gram|varian_default|tags|catatan_jastip|brand|satuan|created_at/i.test(error.message || '')) {
+      const fallbackPayload = {
+        id_produk: payload.id_produk,
+        nama_produk: payload.nama_produk,
+        deskripsi_default: payload.deskripsi_default,
+        foto_gallery: payload.foto_gallery,
+        status: payload.status,
+        sku_default: payload.sku_default,
+        berat_gram: payload.berat_gram,
+        satuan: payload.satuan,
+        varian_default: payload.varian_default,
+        brand: payload.brand,
+        kategori: payload.kategori,
+        updated_at: payload.updated_at
+      };
+      const retry = await sb.from('produk').upsert(fallbackPayload, { onConflict: 'id_produk' });
+      error = retry.error;
+    }
+    if (error) { btnSubmit.disabled = false; return showMsg('err', 'Gagal simpan: ' + error.message); }
+    closeFormModal();
+    showMsg('ok', editId ? `Produk "${nama}" diperbarui.` : `Produk "${nama}" berhasil disimpan.`);
+    loadProduk();
+  }
+
+  function ensureSupabaseClient() {
+    if (window.sb && typeof window.sb.from === 'function') return window.sb;
+    if (typeof window.getSupabase === 'function') {
+      window.sb = window.getSupabase();
+      if (window.sb) return window.sb;
+    }
+    const url = window.SUPABASE_URL || window.__SUPABASE_URL__ || localStorage.getItem('sb_url') || '';
+    const key = window.SUPABASE_ANON_KEY || window.__SUPABASE_ANON_KEY__ || localStorage.getItem('sb_anon_key') || '';
+    if (url && key && window.supabase && typeof window.supabase.createClient === 'function') {
+      window.sb = window.supabase.createClient(url, key);
+    }
+    return window.sb || null;
+  }
+
+  async function loadProduk() {
+    const sb = ensureSupabaseClient();
+    let rows = null;
+    let loadErr = null;
+    if (sb) {
+      let res = await sb.from('produk').select('*').order('created_at', { ascending: false });
+      if (res.error && /column.*created_at|does not exist/i.test(res.error.message || '')) {
+        res = await sb.from('produk').select('*');
+      }
+      rows = res.data;
+      loadErr = res.error;
+    }
+    if (loadErr) {
+      showMsg('err', 'Gagal memuat dari Supabase: ' + loadErr.message);
+      try {
+        const cached = JSON.parse(sessionStorage.getItem('jt_admin_produk_v1') || '[]');
+        if (Array.isArray(cached) && cached.length) {
+          allProducts = cached.map((row) => ({ ...row, foto_gallery: extractRawGallery(row) }));
+          await hydrateProductPhotos(allProducts);
+          updateKpiAndFilters();
+          renderProduk();
+          return;
+        }
+      } catch (_) {}
+      allProducts = [];
+      updateKpiAndFilters();
+      renderProduk();
       return;
     }
-    const now = new Date().toISOString();
+    allProducts = (rows || []).map((row) => ({ ...row, foto_gallery: extractRawGallery(row) }));
+    try { sessionStorage.setItem('jt_admin_produk_v1', JSON.stringify(allProducts)); } catch (_) {}
+    await hydrateProductPhotos(allProducts);
+    updateKpiAndFilters();
+    renderProduk();
+  }
 
-    const payload = oldId
-      ? { nama_kategori: nama, updated_at: now, updated_by: by }
-      : { id_kategori: id, nama_kategori: nama, created_at: now, created_by: by, updated_at: now, updated_by: by };
+  function updateKpiAndFilters() {
+    const total = allProducts.length;
+    const aktif = allProducts.filter((p) => (p.status || 'aktif') === 'aktif').length;
+    document.getElementById('kpiTotal').textContent = total;
+    document.getElementById('kpiAktif').textContent = aktif;
+    document.getElementById('kpiDraft').textContent = total - aktif;
+    document.getElementById('kpiFoto').textContent = allProducts.reduce((acc, p) => acc + Math.max(Array.isArray(p.foto_gallery) ? p.foto_gallery.length : 0, Array.isArray(p._resolvedPhotos) ? p._resolvedPhotos.length : 0), 0);
+    const katSelect = document.getElementById('fKategori');
+    const currentKat = katSelect.value;
+    const kats = [...new Set([...allCategories.map((c) => c.nama_kategori || c.nama || c.kategori), ...allProducts.map((p) => p.kategori)].filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'));
+    katSelect.innerHTML = '<option value="">Semua Kategori</option>' + kats.map((k) => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
+    katSelect.value = kats.includes(currentKat) ? currentKat : '';
+  }
 
-    if (window.sb) {
-      const q = oldId
-        ? window.sb.from('kategori').update(payload).eq('id_kategori', oldId)
-        : window.sb.from('kategori').insert(payload);
-      const { error } = await q;
-      if (error) {
-        showKatMsg('Gagal simpan: ' + error.message, true);
-        return;
+  function renderProduk() {
+    const q = (document.getElementById('qSearch').value || '').toLowerCase().trim();
+    const kat = document.getElementById('fKategori').value;
+    const st = document.getElementById('fStatus').value;
+    const rows = allProducts.filter((p) => {
+      if (st && (p.status || 'aktif') !== st) return false;
+      if (kat && p.kategori !== kat) return false;
+      if (!q) return true;
+      return [p.nama_produk, p.sku_default, p.kategori, p.brand, p.negara_asal, p.id_produk, p.deskripsi_default, p.catatan_jastip, ...parseList(p.tags), ...parseList(p.varian_default)].some((x) => String(x || '').toLowerCase().includes(q));
+    });
+    const el = document.getElementById('daftarProduk');
+    if (!rows.length) { el.innerHTML = '<div class="empty-card">Belum ada produk yang cocok. <button type="button" class="btn-soft" style="margin-left:8px" onclick="resetFilters()">Reset Filter</button></div>'; return; }
+    const storeLogoUrl = getStoreLogoUrl();
+    el.innerHTML = rows.map((p) => {
+      const rawPhotos = Array.isArray(p.foto_gallery) ? p.foto_gallery : [];
+      const photos = (Array.isArray(p._resolvedPhotos) && p._resolvedPhotos.length ? p._resolvedPhotos : rawPhotos).filter(Boolean);
+      const photoCount = Math.max(rawPhotos.length, photos.length);
+      const img = photos[0] || '';
+      const imgHtml = img
+        ? `<img src="${esc(img)}" alt="${esc(p.nama_produk)}" class="prod-thumb" loading="lazy" onerror="if(this.dataset.fb){this.style.display='none';this.nextElementSibling.style.display='flex';return;}this.dataset.fb='1';this.src=this.src.replace('/object/public/','/object/sign/');"><div class="prod-thumb-ph" style="display:none">Tanpa Foto</div>`
+        : `<div class="prod-thumb-ph">Tanpa Foto</div>`;
+      return `<article class="prod-card" data-id="${esc(p.id_produk)}" role="button" tabindex="0" onclick="openDetail('${esc(p.id_produk)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDetail('${esc(p.id_produk)}');}"><div class="prod-media">${imgHtml}${img ? `<div class="prod-watermark"><img src="${esc(storeLogoUrl)}" alt="" onerror="if(this.dataset.wmfb){this.style.display='none';return;}this.dataset.wmfb='1';this.src='/logo-jastipin-tan.png';"></div>` : ''}</div><div class="prod-body"><div class="prod-meta"><span class="pill">${esc(p.status || 'aktif')}</span><span class="pill">${photoCount} foto</span>${p.berat_gram ? `<span class="pill">${esc(p.berat_gram)}g</span>` : ''}</div><h3 class="prod-title">${esc(p.nama_produk)}</h3><p class="prod-desc">${esc(p.deskripsi_default || 'Belum ada deskripsi.')}</p><div class="prod-foot"><span>${esc(p.sku_default || p.id_produk)}</span><span>${esc(p.brand || '-')}</span></div></div></article>`;
+    }).join('');
+    if (window.lucide) window.lucide.createIcons();
+  }
+
+  function goDetailSlide(idx) {
+    const slider = document.getElementById('detailSlider');
+    if (!slider) return;
+    const total = window._detailSlideCount || slider.children.length || 1;
+    const target = ((idx % total) + total) % total;
+    window._detailSlideIndex = target;
+    slider.scrollTo({ left: target * slider.clientWidth, behavior: 'smooth' });
+    updateDetailSliderUI(target, total);
+  }
+  function stepDetailSlide(delta) { goDetailSlide((window._detailSlideIndex || 0) + delta); }
+  function syncDetailSliderState() {
+    const slider = document.getElementById('detailSlider');
+    if (!slider || !slider.clientWidth) return;
+    const total = window._detailSlideCount || slider.children.length || 1;
+    const idx = Math.max(0, Math.min(total - 1, Math.round(slider.scrollLeft / slider.clientWidth)));
+    window._detailSlideIndex = idx;
+    updateDetailSliderUI(idx, total);
+  }
+  function updateDetailSliderUI(idx, total) {
+    const counter = document.getElementById('detailSliderCounter');
+    if (counter) counter.textContent = `${idx + 1} / ${total}`;
+    document.querySelectorAll('#detailThumbs .detail-thumb-btn').forEach((btn, i) => btn.classList.toggle('active', i === idx));
+  }
+
+  function openDetail(id) {
+    const p = allProducts.find((x) => x.id_produk === id);
+    if (!p) return;
+    const rawPhotos = Array.isArray(p.foto_gallery) ? p.foto_gallery : [];
+    const photos = (Array.isArray(p._resolvedPhotos) && p._resolvedPhotos.length ? p._resolvedPhotos : rawPhotos).filter(Boolean);
+    const variants = parseList(p.varian_default);
+    const tags = parseList(p.tags);
+    const storeLogoUrl = getStoreLogoUrl();
+    const multi = photos.length > 1;
+    const galleryHtml = !photos.length
+      ? `<div class="detail-media"><div class="detail-slide" style="background:var(--bg)"><div class="prod-thumb-ph">Tanpa Foto</div></div></div>`
+      : `<div class="detail-media">
+          <div class="detail-slider" id="detailSlider" onscroll="syncDetailSliderState()">
+            ${photos.map((u, idx) => `
+              <div class="detail-slide" data-idx="${idx}" onclick="openLightbox('${esc(u)}', window._detailPhotos || [])">
+                <img class="detail-photo" src="${esc(u)}" alt="${esc(p.nama_produk)} (${idx + 1})" onerror="if(this.dataset.fb){this.style.display='none';this.nextElementSibling.style.display='flex';return;}this.dataset.fb='1';this.src=this.src.replace('/object/public/','/object/sign/');">
+                <div class="prod-thumb-ph" style="display:none;color:#fff">Tanpa Foto</div>
+                <div class="detail-watermark"><img src="${esc(storeLogoUrl)}" alt="Watermark" onerror="if(this.dataset.wmfb){this.style.display='none';return;}this.dataset.wmfb='1';this.src='/logo-jastipin-tan.png';"></div>
+              </div>
+            `).join('')}
+          </div>
+          ${multi ? `<button type="button" class="slider-nav prev" aria-label="Foto sebelumnya" onclick="event.stopPropagation();stepDetailSlide(-1)"><i data-lucide="chevron-left" size="18"></i></button>
+          <button type="button" class="slider-nav next" aria-label="Foto berikutnya" onclick="event.stopPropagation();stepDetailSlide(1)"><i data-lucide="chevron-right" size="18"></i></button>
+          <div class="slider-counter" id="detailSliderCounter">1 / ${photos.length}</div>` : ''}
+          ${multi ? `<div class="detail-thumbs" id="detailThumbs">${photos.map((u, idx) => `<button type="button" class="detail-thumb-btn ${idx === 0 ? 'active' : ''}" data-thumb-idx="${idx}" onclick="goDetailSlide(${idx})"><img src="${esc(u)}" alt="Thumb ${idx + 1}"></button>`).join('')}</div>` : ''}
+        </div>`;
+    window._detailPhotos = photos;
+    window._detailSlideCount = photos.length;
+    window._detailSlideIndex = 0;
+    const hasMediaClass = photos.length ? 'has-media' : '';
+    document.getElementById('detailContent').innerHTML = `
+      <div class="modal-top">
+        <div>
+          <h2 style="margin:0;font-size:1.15rem;font-weight:800">${esc(p.nama_produk)}</h2>
+          <div style="font-size:0.74rem;color:var(--muted);margin-top:2px">${esc(p.sku_default || p.id_produk)}</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button type="button" class="icon-btn danger" title="Hapus" aria-label="Hapus" onclick="closeDetail();deleteById('${esc(p.id_produk)}','${esc(p.nama_produk)}')"><i data-lucide="trash-2" size="15"></i></button>
+          <button type="button" class="btn-soft" onclick="closeDetail();editById('${esc(p.id_produk)}')"><i data-lucide="pencil" size="14"></i><span>Edit</span></button>
+          <button type="button" class="icon-btn" title="Tutup" aria-label="Tutup" onclick="closeDetail()"><i data-lucide="x" size="16"></i></button>
+        </div>
+      </div>
+      <div class="detail-layout ${hasMediaClass}">
+        <div class="detail-media-col">${galleryHtml}</div>
+        <div class="detail-info-col">
+          <p style="margin:0 0 10px;color:var(--muted);line-height:1.5">${esc(p.deskripsi_default || 'Tidak ada deskripsi.')}</p>
+          <div class="kv-grid">
+            <div class="kv-box"><div class="kv-label">SKU Default</div><div class="kv-val">${esc(p.sku_default || '-')}</div></div>
+            <div class="kv-box"><div class="kv-label">Status</div><div class="kv-val">${esc(p.status || 'aktif')}</div></div>
+            <div class="kv-box"><div class="kv-label">Kategori</div><div class="kv-val">${esc(p.kategori || '-')}</div></div>
+            <div class="kv-box"><div class="kv-label">Brand</div><div class="kv-val">${esc(p.brand || '-')}</div></div>
+            <div class="kv-box"><div class="kv-label">Berat &amp; Satuan</div><div class="kv-val">${esc(p.berat_gram ? `${p.berat_gram} gram` : '-')} (${esc(p.satuan || 'pcs')})</div></div>
+            <div class="kv-box" style="grid-column:1/-1"><div class="kv-label">Varian Produk</div><div class="kv-val">${esc(normalizeVarianPackages(p.varian_default, p.berat_gram).map((x) => `${x.varian || '-'} (qty: ${x.jumlah}, ${x.berat_gram ?? '-'}g)`).join(' • ') || '-')}</div></div>
+            <div class="kv-box hidden"><div class="kv-label">Dibuat</div><div class="kv-val">${esc(fmtDate(p.created_at))}</div></div>
+            <div class="kv-box hidden"><div class="kv-label">Diupdate</div><div class="kv-val">${esc(fmtDate(p.updated_at))}</div></div>
+          </div>
+        </div>
+      </div>`;
+    document.getElementById('detailModal').classList.remove('hidden');
+    if (window.lucide) window.lucide.createIcons();
+  }
+  function resetFilters() {
+    document.getElementById('qSearch').value = '';
+    document.getElementById('fKategori').value = '';
+    document.getElementById('fStatus').value = '';
+    renderProduk();
+  }
+
+
+  function normalizeVarianPackages(raw, fallbackBerat = null) {
+    let arr = raw;
+    if (typeof arr === 'string' && arr.trim()) {
+      try { arr = JSON.parse(arr); } catch (_) { arr = parseList(arr); }
+    }
+    if (!Array.isArray(arr) || !arr.length) return [];
+    return arr.map((item) => {
+      if (item && typeof item === 'object') {
+        return {
+          varian: String(item.varian || item.nama || item.name || '').trim(),
+          jumlah: item.jumlah === '' || item.jumlah == null ? 1 : Number(item.jumlah),
+          berat_gram: item.berat_gram === '' || item.berat_gram == null ? (fallbackBerat ?? '') : Number(item.berat_gram)
+        };
       }
+      return { varian: String(item || '').trim(), jumlah: 1, berat_gram: fallbackBerat ?? '' };
+    }).filter((x) => x.varian || x.berat_gram !== '');
+  }
+  function buildVarianCardHtml(pkg = {}) {
+    const v = pkg.varian ?? '';
+    const j = pkg.jumlah ?? 1;
+    const b = pkg.berat_gram ?? '';
+    return `
+      <div class="varian-pkg-card">
+        <div class="varian-pkg-grid">
+          <div class="varian-pkg-varian">
+            <label class="varian-mini-lbl">Varian</label>
+            <input type="text" class="input var-nama" value="${esc(v)}" placeholder="Contoh: Hitam / 500ml">
+          </div>
+          <div>
+            <label class="varian-mini-lbl">Jumlah</label>
+            <input type="number" class="input var-jumlah" min="1" value="${esc(j)}" placeholder="1">
+          </div>
+          <div>
+            <label class="varian-mini-lbl">Berat (gram)</label>
+            <input type="number" class="input var-berat" min="0" value="${esc(b)}" placeholder="350">
+          </div>
+          <div>
+            <button type="button" class="icon-btn danger" title="Hapus varian" aria-label="Hapus varian" onclick="removeVarianRow(this)"><i data-lucide="trash-2" size="14"></i></button>
+          </div>
+        </div>
+      </div>`;
+  }
+  function renderVarianRows(items = []) {
+    const list = document.getElementById('varianList');
+    if (!list) return;
+    list.innerHTML = (Array.isArray(items) ? items : []).map((pkg) => buildVarianCardHtml(pkg)).join('');
+    if (window.lucide) window.lucide.createIcons();
+  }
+  function addVarianRow(pkg = null) {
+    const list = document.getElementById('varianList');
+    if (!list) return;
+    const wrap = document.createElement('div');
+    wrap.innerHTML = buildVarianCardHtml(pkg || { varian: '', jumlah: 1, berat_gram: '' });
+    const card = wrap.firstElementChild;
+    list.appendChild(card);
+    card.querySelector('.var-nama')?.focus();
+    if (window.lucide) window.lucide.createIcons();
+  }
+  function removeVarianRow(btn) {
+    btn?.closest('.varian-pkg-card')?.remove();
+  }
+  function getVarianValues() {
+    return Array.from(document.querySelectorAll('#varianList .varian-pkg-card')).map((card) => {
+      const varian = (card.querySelector('.var-nama')?.value || '').trim();
+      const jRaw = card.querySelector('.var-jumlah')?.value;
+      const bRaw = card.querySelector('.var-berat')?.value;
+      return {
+        varian,
+        jumlah: jRaw === '' ? 1 : Math.max(1, Number(jRaw)),
+        berat_gram: bRaw === '' ? null : Number(bRaw)
+      };
+    }).filter((x) => x.varian);
+  }
+  function getPrimaryVarianWeight() {
+    const list = getVarianValues();
+    const found = list.find((x) => x.berat_gram != null && !Number.isNaN(x.berat_gram));
+    return found ? found.berat_gram : null;
+  }
+
+  function setKategoriSelection(val) {
+    const clean = String(val || '').trim();
+    document.getElementById('kategoriProduk').value = clean;
+    document.getElementById('kategoriSearch').value = clean;
+  }
+  function clearKategoriSelection() {
+    setKategoriSelection('');
+    filterKategoriMenu();
+  }
+  function openKategoriMenu() {
+    filterKategoriMenu();
+    document.getElementById('kategoriMenu')?.classList.remove('hidden');
+  }
+  function filterKategoriMenu() {
+    const menu = document.getElementById('kategoriMenu');
+    const q = (document.getElementById('kategoriSearch')?.value || '').toLowerCase().trim();
+    if (!menu) return;
+    const names = allCategories.map((c) => c.nama_kategori || c.nama || c.kategori || '').filter(Boolean);
+    const uniqueNames = [...new Set(names)].sort((a, b) => a.localeCompare(b, 'id'));
+    const filtered = q ? uniqueNames.filter((n) => n.toLowerCase().includes(q)) : uniqueNames;
+    if (!filtered.length) {
+      menu.innerHTML = '<div class="combo-empty">Kategori tidak ditemukan di DB.</div>';
     } else {
-      if (oldId) {
-        kategoriList = kategoriList.map((x) => x.id_kategori === oldId ? { ...x, ...payload } : x);
-      } else {
-        kategoriList.unshift(payload);
-      }
-      sessionStorage.setItem('jt_kategori_v1', JSON.stringify(kategoriList));
+      menu.innerHTML = filtered.map((n) => `<button type="button" class="combo-item" onclick="selectKategoriItem('${esc(n)}')"><span>${esc(n)}</span></button>`).join('');
     }
-    closeKatModal();
-    showKatMsg(oldId ? 'Kategori diperbarui.' : 'Kategori berhasil ditambahkan.');
-    await window.initAdminPage();
-  };
+    menu.classList.remove('hidden');
+  }
+  function selectKategoriItem(name) {
+    setKategoriSelection(name);
+    document.getElementById('kategoriMenu')?.classList.add('hidden');
+  }
+  document.addEventListener('click', (e) => {
+    const box = document.getElementById('kategoriComboBox');
+    if (box && !box.contains(e.target)) {
+      document.getElementById('kategoriMenu')?.classList.add('hidden');
+    }
+  });
 
-  window.deleteKategori = async function (idx) {
-    const k = kategoriList[idx];
-    if (!k || !confirm(`Hapus kategori "${k.nama_kategori}"?`)) return;
-    if (window.sb) {
-      const { error } = await window.sb.from('kategori').delete().eq('id_kategori', k.id_kategori);
-      if (error) {
-        showKatMsg('Gagal hapus: ' + error.message, true);
-        return;
-      }
-    } else {
-      kategoriList.splice(idx, 1);
-      sessionStorage.setItem('jt_kategori_v1', JSON.stringify(kategoriList));
-    }
-    showKatMsg('Kategori dihapus.');
-    await window.initAdminPage();
-  };
-
-  window.initAdminPage = async function () {
-    if (window.sb) {
-      const { data, error } = await window.sb.from('kategori').select('*').order('created_at', { ascending: false });
-      if (!error && Array.isArray(data)) {
-        kategoriList = data;
-        renderKategori();
-        return;
-      }
-    }
+  async function loadKategoriMaster() {
+    const sb = ensureSupabaseClient();
+    if (!sb) return;
     try {
-      kategoriList = JSON.parse(sessionStorage.getItem('jt_kategori_v1') || '[]');
-    } catch (_) {
-      kategoriList = [];
-    }
-    renderKategori();
-  };
+      let res = await sb.from('kategori').select('*').order('nama_kategori', { ascending: true });
+      if (res.error) res = await sb.from('kategori').select('*');
+      if (!res.error && Array.isArray(res.data)) {
+        allCategories = res.data.filter((c) => (c.status || 'aktif').toLowerCase() !== 'non aktif');
+      }
+    } catch (_) {}
+    updateKpiAndFilters();
+  }
+
+  function closeDetail() { document.getElementById('detailModal').classList.add('hidden'); }
+  function editById(id) { const p = allProducts.find((x) => x.id_produk === id); if (p) openFormModal(p); }
+  async function deleteById(id, nama) {
+    if (!confirm(`Hapus produk "${nama}"?`)) return;
+    const sb = ensureSupabaseClient();
+    if (!sb) return showMsg('err', 'Koneksi Supabase belum siap.');
+    const { error } = await sb.from('produk').delete().eq('id_produk', id);
+    if (error) return showMsg('err', 'Gagal hapus: ' + error.message);
+    showMsg('ok', `Produk "${nama}" dihapus.`);
+    loadProduk();
+  }
 
   (async function () {
+    if (window.lucide) window.lucide.createIcons();
+    if (typeof loadStoreProfile === 'function') {
+      try { await loadStoreProfile(); } catch (_) {}
+    }
     const member = typeof getMemberSession === 'function' ? getMemberSession() : null;
-    if (!member || !window.RBAC || !window.RBAC.isAdminRole(member.role)) {
-      location.href = '/';
-      return;
-    }
-    if (typeof renderAdminSidebar === 'function') {
-      renderAdminSidebar({ activeKey: 'kategori' });
-    }
-    await window.initAdminPage();
+    if (!member || !window.RBAC || !window.RBAC.isAdminRole(member.role)) { location.href = '/'; return; }
+    me = member;
+    const av = document.getElementById('admAvatar');
+    if (av && typeof getInitials === 'function') av.textContent = getInitials(member);
+    if (window.RBAC.applyRbacVisibility) window.RBAC.applyRbacVisibility(member.role);
+    await loadKategoriMaster();
+    await loadProduk();
   })();
-</script>
-
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.top-subnav a, .top-subnav button, .subnav a, .subnav button, .admin-mobile-grid a, .admin-mobile-grid button').forEach(function (el) {
-      el.style.pointerEvents = 'auto';
-      el.style.touchAction = 'manipulation';
-    });
-  });
-</script>
-
-
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    const grid = document.getElementById('daftarProduk');
-    if (grid && !grid.dataset.tapBound) {
-      grid.dataset.tapBound = '1';
-      grid.addEventListener('click', function (e) {
-        const card = e.target.closest('.prod-card');
-        if (!card) return;
-        const onClickAttr = card.getAttribute('onclick') || '';
-        const m = onClickAttr.match(/openDetail\('([^']+)'\)/);
-        if (m && typeof openDetail === 'function') {
-          openDetail(m[1]);
-        }
-      });
-    }
-    document.querySelectorAll('.admin-mobile-grid a, .admin-mobile-grid button, .top-subnav a, .top-subnav button').forEach(function (el) {
-      el.style.pointerEvents = 'auto';
-      el.style.touchAction = 'manipulation';
-    });
-  });
 </script>
 </body>
 </html>
