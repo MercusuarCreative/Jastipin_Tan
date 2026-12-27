@@ -126,6 +126,12 @@
   .varian-list { display: flex; flex-direction: column; gap: 8px; }
   .varian-row { display: flex; gap: 8px; align-items: center; }
   .varian-row .input { flex: 1; }
+
+  .varian-pkg-list { display: flex; flex-direction: column; gap: 10px; }
+  .varian-pkg-card { border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; background: var(--surface); }
+  .varian-pkg-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) 105px 120px auto; gap: 8px; align-items: end; }
+  @media (max-width: 680px) { .varian-pkg-grid { grid-template-columns: 1fr 1fr; } .varian-pkg-varian { grid-column: 1 / -1; } }
+  .varian-mini-lbl { display: block; font-size: 0.72rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
 </style>
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -228,7 +234,6 @@
       </div>
       <div class="form-section">
         <div class="form-section-title">Identitas Produk</div>
-        <div class="field"><label>Deskripsi Produk</label><textarea id="deskripsiProduk" class="input" rows="3" placeholder="Deskripsi singkat produk"></textarea></div>
         <div class="grid-2">
           <div class="field"><label>Nama Produk *</label><input type="text" id="namaProduk" class="input" required placeholder="Contoh: Botol Pero"></div>
           <div class="field"><label>SKU Default</label><input type="text" id="skuDefault" class="input" placeholder="Otomatis jika dikosongkan"></div>
@@ -246,20 +251,14 @@
           <div class="field"><label>Brand / Merk</label><input type="text" id="brandProduk" class="input" placeholder="Contoh: Pero"></div>
           <div class="field"><label>Status</label><select id="statusProduk" class="input"><option value="aktif">Aktif</option><option value="draft">Draft</option><option value="non aktif">Non Aktif</option></select></div>
         </div>
+        <div class="field" style="margin-bottom:0"><label>Deskripsi Produk</label><textarea id="deskripsiProduk" class="input" rows="3" placeholder="Deskripsi singkat produk"></textarea></div>
       </div>
       <div class="form-section">
-        <div class="form-section-title">Spesifikasi &amp; Varian</div>
-        <div class="grid-2">
-          <div class="field"><label>Berat (gram)</label><input type="number" id="beratGram" class="input" min="0" placeholder="Contoh: 350"></div>
-          <div class="field"><label>Satuan</label><input type="text" id="satuanProduk" class="input" value="pcs" placeholder="pcs / set / box"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">
+          <div class="form-section-title" style="margin:0">Varian Produk</div>
+          <button type="button" class="btn-soft" onclick="addVarianRow()"><i data-lucide="plus" size="14"></i>Tambah Varian</button>
         </div>
-        <div class="field">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
-            <label style="margin:0">Varian Bawaan</label>
-            <button type="button" class="btn-soft" onclick="addVarianRow()"><i data-lucide="plus" size="14"></i>Tambah Varian</button>
-          </div>
-          <div id="varianList" class="varian-list"></div>
-        </div>
+        <div id="varianList" class="varian-pkg-list"></div>
       </div>
       <div style="display:flex;gap:10px;justify-content:flex-end">
         <button type="button" class="btn-soft" onclick="closeFormModal()">Batal</button>
@@ -463,10 +462,8 @@
       document.getElementById('kategoriProduk').value = prod.kategori || '';
       document.getElementById('brandProduk').value = prod.brand || '';
       document.getElementById('statusProduk').value = prod.status || 'aktif';
-      document.getElementById('beratGram').value = prod.berat_gram ?? '';
-      document.getElementById('satuanProduk').value = prod.satuan || 'pcs';
       setKategoriSelection(prod.kategori || '');
-      renderVarianRows(parseList(prod.varian_default));
+      renderVarianRows(normalizeVarianPackages(prod.varian_default, prod.berat_gram));
       document.getElementById('deskripsiProduk').value = prod.deskripsi_default || '';
       const existing = Array.isArray(prod.foto_gallery) ? prod.foto_gallery : [];
       const resolvedExisting = Array.isArray(prod._resolvedPhotos) && prod._resolvedPhotos.length ? prod._resolvedPhotos : existing;
@@ -474,10 +471,9 @@
     } else {
       document.getElementById('formTitle').textContent = 'Tambah Produk';
       document.getElementById('editIdProduk').value = '';
-      ['namaProduk','skuDefault','brandProduk','beratGram','deskripsiProduk'].forEach((id) => { document.getElementById(id).value = ''; });
+      ['namaProduk','skuDefault','brandProduk','deskripsiProduk'].forEach((id) => { document.getElementById(id).value = ''; });
       setKategoriSelection('');
       renderVarianRows([]);
-      document.getElementById('satuanProduk').value = 'pcs';
       document.getElementById('statusProduk').value = 'aktif';
       fotoItems = [];
     }
@@ -581,7 +577,6 @@
     if (!nama) return showMsg('err', 'Nama produk wajib diisi.');
     const editId = document.getElementById('editIdProduk').value.trim();
     const skuInput = document.getElementById('skuDefault').value.trim();
-    const beratVal = document.getElementById('beratGram').value;
     const btnSubmit = document.getElementById('btnSubmit');
     btnSubmit.disabled = true;
     let fotoUrls = [];
@@ -593,8 +588,7 @@
       nama_produk: nama,
       kategori: document.getElementById('kategoriProduk').value.trim() || null,
       brand: document.getElementById('brandProduk').value.trim() || null,
-      berat_gram: beratVal === '' ? null : Number(beratVal),
-      satuan: document.getElementById('satuanProduk').value.trim() || 'pcs',
+      berat_gram: getPrimaryVarianWeight(),
       varian_default: getVarianValues(),
       deskripsi_default: document.getElementById('deskripsiProduk').value.trim() || null,
       foto_gallery: fotoUrls,
@@ -795,7 +789,7 @@
             <div class="kv-box"><div class="kv-label">Kategori</div><div class="kv-val">${esc(p.kategori || '-')}</div></div>
             <div class="kv-box"><div class="kv-label">Brand</div><div class="kv-val">${esc(p.brand || '-')}</div></div>
             <div class="kv-box"><div class="kv-label">Berat &amp; Satuan</div><div class="kv-val">${esc(p.berat_gram ? `${p.berat_gram} gram` : '-')} (${esc(p.satuan || 'pcs')})</div></div>
-            <div class="kv-box"><div class="kv-label">Varian Bawaan</div><div class="kv-val">${esc(variants.join(', ') || '-')}</div></div>
+            <div class="kv-box" style="grid-column:1/-1"><div class="kv-label">Varian Produk</div><div class="kv-val">${esc(normalizeVarianPackages(p.varian_default, p.berat_gram).map((x) => `${x.varian || '-'} (qty: ${x.jumlah}, ${x.berat_gram ?? '-'}g)`).join(' • ') || '-')}</div></div>
             <div class="kv-box hidden"><div class="kv-label">Dibuat</div><div class="kv-val">${esc(fmtDate(p.created_at))}</div></div>
             <div class="kv-box hidden"><div class="kv-label">Diupdate</div><div class="kv-val">${esc(fmtDate(p.updated_at))}</div></div>
           </div>
@@ -812,43 +806,83 @@
   }
 
 
-  function renderVarianRows(values = []) {
+  function normalizeVarianPackages(raw, fallbackBerat = null) {
+    let arr = raw;
+    if (typeof arr === 'string' && arr.trim()) {
+      try { arr = JSON.parse(arr); } catch (_) { arr = parseList(arr); }
+    }
+    if (!Array.isArray(arr) || !arr.length) return [];
+    return arr.map((item) => {
+      if (item && typeof item === 'object') {
+        return {
+          varian: String(item.varian || item.nama || item.name || '').trim(),
+          jumlah: item.jumlah === '' || item.jumlah == null ? 1 : Number(item.jumlah),
+          berat_gram: item.berat_gram === '' || item.berat_gram == null ? (fallbackBerat ?? '') : Number(item.berat_gram)
+        };
+      }
+      return { varian: String(item || '').trim(), jumlah: 1, berat_gram: fallbackBerat ?? '' };
+    }).filter((x) => x.varian || x.berat_gram !== '');
+  }
+  function buildVarianCardHtml(pkg = {}) {
+    const v = pkg.varian ?? '';
+    const j = pkg.jumlah ?? 1;
+    const b = pkg.berat_gram ?? '';
+    return `
+      <div class="varian-pkg-card">
+        <div class="varian-pkg-grid">
+          <div class="varian-pkg-varian">
+            <label class="varian-mini-lbl">Varian</label>
+            <input type="text" class="input var-nama" value="${esc(v)}" placeholder="Contoh: Hitam / 500ml">
+          </div>
+          <div>
+            <label class="varian-mini-lbl">Jumlah</label>
+            <input type="number" class="input var-jumlah" min="1" value="${esc(j)}" placeholder="1">
+          </div>
+          <div>
+            <label class="varian-mini-lbl">Berat (gram)</label>
+            <input type="number" class="input var-berat" min="0" value="${esc(b)}" placeholder="350">
+          </div>
+          <div>
+            <button type="button" class="icon-btn danger" title="Hapus varian" aria-label="Hapus varian" onclick="removeVarianRow(this)"><i data-lucide="trash-2" size="14"></i></button>
+          </div>
+        </div>
+      </div>`;
+  }
+  function renderVarianRows(items = []) {
     const list = document.getElementById('varianList');
     if (!list) return;
-    const items = Array.isArray(values) && values.length ? values : [''];
-    list.innerHTML = items.map((v, idx) => `
-      <div class="varian-row" data-v-idx="${idx}">
-        <input type="text" class="input varian-input" value="${esc(v)}" placeholder="Contoh: Hitam / 500ml">
-        <button type="button" class="icon-btn danger" title="Hapus varian" aria-label="Hapus varian" onclick="removeVarianRow(this)"><i data-lucide="trash-2" size="14"></i></button>
-      </div>
-    `).join('');
+    list.innerHTML = (Array.isArray(items) ? items : []).map((pkg) => buildVarianCardHtml(pkg)).join('');
     if (window.lucide) window.lucide.createIcons();
   }
-  function addVarianRow(val = '') {
+  function addVarianRow(pkg = null) {
     const list = document.getElementById('varianList');
     if (!list) return;
-    const row = document.createElement('div');
-    row.className = 'varian-row';
-    row.innerHTML = `<input type="text" class="input varian-input" value="${esc(val)}" placeholder="Contoh: Putih / 1L"><button type="button" class="icon-btn danger" title="Hapus varian" aria-label="Hapus varian" onclick="removeVarianRow(this)"><i data-lucide="trash-2" size="14"></i></button>`;
-    list.appendChild(row);
-    row.querySelector('input')?.focus();
+    const wrap = document.createElement('div');
+    wrap.innerHTML = buildVarianCardHtml(pkg || { varian: '', jumlah: 1, berat_gram: '' });
+    const card = wrap.firstElementChild;
+    list.appendChild(card);
+    card.querySelector('.var-nama')?.focus();
     if (window.lucide) window.lucide.createIcons();
   }
   function removeVarianRow(btn) {
-    const list = document.getElementById('varianList');
-    const row = btn?.closest('.varian-row');
-    if (!list || !row) return;
-    if (list.children.length <= 1) {
-      const inp = row.querySelector('input');
-      if (inp) inp.value = '';
-      return;
-    }
-    row.remove();
+    btn?.closest('.varian-pkg-card')?.remove();
   }
   function getVarianValues() {
-    return Array.from(document.querySelectorAll('#varianList .varian-input'))
-      .map((el) => el.value.trim())
-      .filter(Boolean);
+    return Array.from(document.querySelectorAll('#varianList .varian-pkg-card')).map((card) => {
+      const varian = (card.querySelector('.var-nama')?.value || '').trim();
+      const jRaw = card.querySelector('.var-jumlah')?.value;
+      const bRaw = card.querySelector('.var-berat')?.value;
+      return {
+        varian,
+        jumlah: jRaw === '' ? 1 : Math.max(1, Number(jRaw)),
+        berat_gram: bRaw === '' ? null : Number(bRaw)
+      };
+    }).filter((x) => x.varian);
+  }
+  function getPrimaryVarianWeight() {
+    const list = getVarianValues();
+    const found = list.find((x) => x.berat_gram != null && !Number.isNaN(x.berat_gram));
+    return found ? found.berat_gram : null;
   }
 
   function setKategoriSelection(val) {
