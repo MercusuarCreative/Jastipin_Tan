@@ -4,7 +4,8 @@
     { key: 'event', label: 'Event', href: '/admin_event.html', icon: 'calendar' },
     { key: 'produk', label: 'Produk', href: '/admin_produk.html', icon: 'boxes' },
     { key: 'katalog', label: 'Katalog', href: '/admin_katalog.html', icon: 'package' },
-    { key: 'master_data', label: 'Master Data', href: '/admin_master_data.html', icon: 'database' },
+    { key: 'kategori', label: 'Kategori', href: '/admin_kategori.html', icon: 'tags' },
+    { key: 'fee', label: 'Fee', href: '/admin_fee.html', icon: 'percent' },
     { key: 'keuangan', label: 'Keuangan', href: '/admin_keuangan.html', icon: 'receipt' },
     { key: 'anggota', label: 'Anggota', href: '/admin_anggota.html', icon: 'users' },
     { key: 'role', label: 'Role', href: '/admin_role.html', icon: 'key-round', ownerOnly: true },
@@ -14,17 +15,20 @@
 
   const ADMIN_LAYOUT_CSS = `
     :root {
-      --admin-topbar-offset: 88px;
+      --admin-topbar-offset: 76px;
     }
     .admin-shell {
       width: 100%;
       max-width: none;
       margin: 0;
-      padding: var(--admin-topbar-offset) 14px 88px;
+      padding: var(--admin-topbar-offset) 14px 92px;
       display: block;
       box-sizing: border-box;
     }
     @media (min-width: 1024px) {
+      :root {
+        --admin-topbar-offset: 88px;
+      }
       .admin-shell {
         display: grid;
         grid-template-columns: 255px minmax(0, 1fr);
@@ -88,70 +92,17 @@
       color: var(--bg, #fff);
     }
 
-    /* Mobile compact bar + bottom sheet drawer */
-    .admin-mobile-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
-      padding: 8px 10px;
-      border-radius: 14px;
-      background: var(--surface, #fff);
-      border: 1px solid var(--border, #e5e7eb);
-      box-shadow: 0 4px 14px rgba(74, 50, 43, 0.05);
+    /* Hide desktop-only / old top mobile pill bar */
+    #adminMobileMount {
+      display: none !important;
     }
+
     @media (min-width: 1024px) {
-      .admin-mobile-bar,
       .admin-drawer-backdrop,
       .admin-drawer,
       .admin-bottom-nav {
         display: none !important;
       }
-    }
-    .admin-mobile-pills {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      padding: 2px 0;
-      flex: 1;
-      min-width: 0;
-    }
-    .admin-mobile-pills::-webkit-scrollbar { display: none; }
-    .admin-mobile-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 7px 11px;
-      border-radius: 999px;
-      border: 1px solid var(--border, #e5e7eb);
-      background: var(--bg, #fafafa);
-      color: var(--muted, #6b7280);
-      font-size: 0.76rem;
-      font-weight: 700;
-      white-space: nowrap;
-      text-decoration: none;
-      flex-shrink: 0;
-    }
-    .admin-mobile-pill.active {
-      background: var(--text, #111827);
-      color: var(--bg, #fff);
-      border-color: var(--text, #111827);
-    }
-    .admin-menu-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 11px;
-      border-radius: 10px;
-      border: 1px solid var(--border, #e5e7eb);
-      background: var(--text, #111827);
-      color: var(--bg, #fff);
-      font-size: 0.76rem;
-      font-weight: 700;
-      cursor: pointer;
-      flex-shrink: 0;
     }
 
     .admin-drawer-backdrop {
@@ -235,12 +186,12 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
-      padding: 5px 2px;
+      gap: 3px;
+      padding: 6px 2px;
       border: none;
       background: none;
       color: var(--muted, #6b7280);
-      font-size: 0.65rem;
+      font-size: 0.68rem;
       font-weight: 700;
       text-decoration: none;
       cursor: pointer;
@@ -270,11 +221,7 @@
       flex-direction: column;
       gap: 14px;
     }
-    .skel-head {
-      height: 36px;
-      width: 240px;
-      border-radius: 12px;
-    }
+    .skel-head { height: 36px; width: 220px; border-radius: 12px; }
     .skel-kpis {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -283,22 +230,8 @@
     @media (min-width: 900px) {
       .skel-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
-    .skel-kpi {
-      height: 86px;
-      border-radius: 18px;
-    }
-    .skel-cards {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-    @media (min-width: 768px) {
-      .skel-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    }
-    .skel-card {
-      height: 132px;
-      border-radius: 18px;
-    }
+    .skel-kpi { height: 86px; border-radius: 18px; }
+    .skel-card { height: 140px; border-radius: 18px; }
   `;
 
   const STORE_CACHE_KEY = 'jt_store_profile_cache_v1';
@@ -333,11 +266,7 @@
           <div class="skel skel-kpi"></div>
           <div class="skel skel-kpi"></div>
         </div>
-        <div class="skel-cards">
-          <div class="skel skel-card"></div>
-          <div class="skel skel-card"></div>
-          <div class="skel skel-card"></div>
-        </div>
+        <div class="skel skel-card"></div>
       </div>
     `;
   }
@@ -448,11 +377,8 @@
       if (pushState) {
         history.pushState({ adminSoftNav: true, href: targetUrl.pathname + targetUrl.search }, '', targetUrl.pathname + targetUrl.search);
       }
-
       if (doc.title) document.title = doc.title;
 
-      // Sync inline page styles if not already added
-      const pageKey = targetUrl.pathname;
       const oldStyle = document.getElementById('adminPageStyleSwap');
       if (oldStyle) oldStyle.remove();
       const stylesText = Array.from(doc.querySelectorAll('style'))
@@ -468,11 +394,9 @@
 
       mainEl.innerHTML = nextMain.innerHTML;
 
-      // Update active nav key based on path
-      const matched = NAV_ITEMS.find((n) => targetUrl.pathname.endsWith(n.href) || targetUrl.pathname.includes(n.key));
+      const matched = NAV_ITEMS.find((n) => targetUrl.pathname.endsWith(n.href) || targetUrl.pathname.includes('/admin_' + n.key));
       if (matched) setActiveNavKey(matched.key);
 
-      // Execute non-global inline scripts from target page
       const scripts = Array.from(doc.querySelectorAll('script')).filter((s) => !s.src);
       for (const sc of scripts) {
         const code = sc.textContent || '';
@@ -557,75 +481,58 @@
       `;
     }
 
-    const mobileMount = document.getElementById('adminMobileMount');
-    if (mobileMount) {
-      const quickKeys = ['dashboard', 'event', 'produk', 'master_data', 'keuangan'];
-      const pillsHtml = NAV_ITEMS.filter((n) => quickKeys.includes(n.key)).map((item) => {
-        const activeClass = item.key === activeKey ? ' active' : '';
-        return `<a href="${item.href}" data-nav-key="${item.key}" class="admin-mobile-pill${activeClass}"><i data-lucide="${item.icon}" size="13"></i><span>${esc(item.label)}</span></a>`;
-      }).join('');
-
-      mobileMount.innerHTML = `
-        <div class="admin-mobile-bar">
-          <div class="admin-mobile-pills">${pillsHtml}</div>
-          <button type="button" class="admin-menu-btn" onclick="toggleAdminDrawer()">
-            <i data-lucide="menu" size="14"></i><span>Semua</span>
-          </button>
-        </div>
-      `;
-
-      if (!document.getElementById('adminDrawerBackdrop')) {
-        const backdrop = document.createElement('div');
-        backdrop.id = 'adminDrawerBackdrop';
-        backdrop.className = 'admin-drawer-backdrop';
-        backdrop.onclick = closeMobileDrawer;
-        document.body.appendChild(backdrop);
-      }
-
-      let drawer = document.getElementById('adminDrawer');
-      if (!drawer) {
-        drawer = document.createElement('div');
-        drawer.id = 'adminDrawer';
-        drawer.className = 'admin-drawer';
-        document.body.appendChild(drawer);
-      }
-
-      const drawerItemsHtml = NAV_ITEMS.map((item) => {
-        const activeClass = item.key === activeKey ? ' active' : '';
-        const rbacAttr = item.ownerOnly ? ' data-rbac="owner"' : '';
-        return `<a href="${item.href}" data-nav-key="${item.key}" class="admin-drawer-item${activeClass}"${rbacAttr}><i data-lucide="${item.icon}" size="16"></i><span>${esc(item.label)}</span></a>`;
-      }).join('');
-
-      drawer.innerHTML = `
-        <div class="admin-drawer-handle"></div>
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-          <div style="font-weight:800;font-size:0.95rem">Menu Admin</div>
-          <button type="button" onclick="toggleAdminDrawer(false)" style="border:none;background:none;font-weight:700;color:var(--muted);cursor:pointer">Tutup</button>
-        </div>
-        <div class="admin-drawer-grid">
-          ${drawerItemsHtml}
-          <a href="/" class="admin-drawer-item"><i data-lucide="home" size="16"></i><span>Beranda</span></a>
-        </div>
-      `;
-
-      let bottomNav = document.getElementById('adminBottomNav');
-      if (!bottomNav) {
-        bottomNav = document.createElement('nav');
-        bottomNav.id = 'adminBottomNav';
-        bottomNav.className = 'admin-bottom-nav';
-        document.body.appendChild(bottomNav);
-      }
-      const bItems = [
-        { key: 'dashboard', label: 'Dash', href: '/admin_dashboard.html', icon: 'layout-dashboard' },
-        { key: 'event', label: 'Event', href: '/admin_event.html', icon: 'calendar' },
-        { key: 'master_data', label: 'Master', href: '/admin_master_data.html', icon: 'database' },
-        { key: 'keuangan', label: 'Kas', href: '/admin_keuangan.html', icon: 'receipt' }
-      ];
-      bottomNav.innerHTML = bItems.map((it) => {
-        const activeClass = it.key === activeKey ? ' active' : '';
-        return `<a href="${it.href}" data-nav-key="${it.key}" class="admin-bottom-btn${activeClass}"><i data-lucide="${it.icon}" size="17"></i><span>${esc(it.label)}</span></a>`;
-      }).join('') + `<button type="button" class="admin-bottom-btn" onclick="toggleAdminDrawer()"><i data-lucide="grid" size="17"></i><span>Lainnya</span></button>`;
+    // Mobile: only Bottom Nav + Bottom Sheet Drawer (no cluttered top pill bar)
+    if (!document.getElementById('adminDrawerBackdrop')) {
+      const backdrop = document.createElement('div');
+      backdrop.id = 'adminDrawerBackdrop';
+      backdrop.className = 'admin-drawer-backdrop';
+      backdrop.onclick = closeMobileDrawer;
+      document.body.appendChild(backdrop);
     }
+
+    let drawer = document.getElementById('adminDrawer');
+    if (!drawer) {
+      drawer = document.createElement('div');
+      drawer.id = 'adminDrawer';
+      drawer.className = 'admin-drawer';
+      document.body.appendChild(drawer);
+    }
+
+    const drawerItemsHtml = NAV_ITEMS.map((item) => {
+      const activeClass = item.key === activeKey ? ' active' : '';
+      const rbacAttr = item.ownerOnly ? ' data-rbac="owner"' : '';
+      return `<a href="${item.href}" data-nav-key="${item.key}" class="admin-drawer-item${activeClass}"${rbacAttr}><i data-lucide="${item.icon}" size="16"></i><span>${esc(item.label)}</span></a>`;
+    }).join('');
+
+    drawer.innerHTML = `
+      <div class="admin-drawer-handle"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div style="font-weight:800;font-size:0.95rem">Menu Admin</div>
+        <button type="button" onclick="toggleAdminDrawer(false)" style="border:none;background:none;font-weight:700;color:var(--muted);cursor:pointer">Tutup</button>
+      </div>
+      <div class="admin-drawer-grid">
+        ${drawerItemsHtml}
+        <a href="/" class="admin-drawer-item"><i data-lucide="home" size="16"></i><span>Beranda</span></a>
+      </div>
+    `;
+
+    let bottomNav = document.getElementById('adminBottomNav');
+    if (!bottomNav) {
+      bottomNav = document.createElement('nav');
+      bottomNav.id = 'adminBottomNav';
+      bottomNav.className = 'admin-bottom-nav';
+      document.body.appendChild(bottomNav);
+    }
+    const bItems = [
+      { key: 'dashboard', label: 'Dash', href: '/admin_dashboard.html', icon: 'layout-dashboard' },
+      { key: 'event', label: 'Event', href: '/admin_event.html', icon: 'calendar' },
+      { key: 'kategori', label: 'Kategori', href: '/admin_kategori.html', icon: 'tags' },
+      { key: 'fee', label: 'Fee', href: '/admin_fee.html', icon: 'percent' }
+    ];
+    bottomNav.innerHTML = bItems.map((it) => {
+      const activeClass = it.key === activeKey ? ' active' : '';
+      return `<a href="${it.href}" data-nav-key="${it.key}" class="admin-bottom-btn${activeClass}"><i data-lucide="${it.icon}" size="18"></i><span>${esc(it.label)}</span></a>`;
+    }).join('') + `<button type="button" class="admin-bottom-btn" onclick="toggleAdminDrawer()"><i data-lucide="grid" size="18"></i><span>Lainnya</span></button>`;
 
     if (member && window.RBAC && typeof window.RBAC.applyRbacVisibility === 'function') {
       window.RBAC.applyRbacVisibility(member.role);

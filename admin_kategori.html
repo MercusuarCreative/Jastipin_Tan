@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4A322B">
+<link rel="icon" type="image/png" href="/logo-jastipin-tan.png?v=20261220">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/logo-jastipin-tan.png">
+<title>Kategori - Jastipin_Tan</title>
+<style>
+  .card {
+    background: var(--surface, #fff);
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 6px 24px rgba(74, 50, 43, 0.06);
+  }
+  .kat-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: none;
+    background: var(--text, #111827);
+    color: var(--bg, #fff);
+    font-weight: 700;
+    font-size: 0.86rem;
+    cursor: pointer;
+  }
+  .btn-ghost {
+    padding: 7px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border, #e5e7eb);
+    background: var(--surface, #fff);
+    color: var(--text, #111827);
+    font-weight: 600;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th, td { padding: 11px 12px; border-bottom: 1px solid var(--border, #e5e7eb); text-align: left; white-space: nowrap; }
+  th { color: var(--muted, #6b7280); background: var(--bg, #fafafa); }
+  .msg { padding: 10px 12px; border-radius: 12px; font-size: 0.84rem; margin-bottom: 12px; display: none; }
+  .msg.show { display: block; }
+  .msg-ok { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+  .msg-err { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+
+  .kat-modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(17, 24, 39, 0.48);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 1000;
+  }
+  .kat-modal-bg.open { display: flex; }
+  .kat-modal {
+    width: 100%;
+    max-width: 420px;
+    background: var(--surface, #fff);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .field label { font-size: 0.8rem; font-weight: 700; color: var(--muted, #6b7280); }
+  .input {
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border, #e5e7eb);
+    background: var(--bg, #fafafa);
+    color: var(--text, #111827);
+    box-sizing: border-box;
+    font-size: 0.92rem;
+  }
+  .id-preview {
+    font-size: 0.78rem;
+    color: var(--muted, #6b7280);
+    background: var(--bg, #fafafa);
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px dashed var(--border, #e5e7eb);
+  }
+</style>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/rbac.js"></script>
+<script src="/statusbar.js"></script>
+<script src="/admin_layout.js"></script>
+</head>
+<body>
+<script>
+  if (typeof renderStatusBar === 'function') {
+    renderStatusBar({ mode: 'admin', activeTab: 'admin' });
+  }
+</script>
+
+<div class="admin-shell">
+  <div id="adminSidebarMount"></div>
+  <main class="admin-main">
+    <div id="adminMobileMount"></div>
+
+    <div class="kat-head">
+      <div>
+        <h1 style="font-size:1.3rem;font-weight:800;margin:0">Kategori</h1>
+        <div style="font-size:0.82rem;color:var(--muted)">ID otomatis: <code>NAMATOKO_Kategori</code></div>
+      </div>
+      <button type="button" class="btn-primary" onclick="openKatModal()">
+        <i data-lucide="plus" size="16"></i><span>+ Kategori</span>
+      </button>
+    </div>
+
+    <div id="katMsg" class="msg"></div>
+
+    <div class="card table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID Kategori</th>
+            <th>Nama Kategori</th>
+            <th>Diupdate</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="katTableBody">
+          <tr><td colspan="4" style="color:var(--muted)">Memuat data...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="katModalBg" class="kat-modal-bg" onclick="if(event.target===this) closeKatModal()">
+      <div class="kat-modal">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <h2 id="katModalTitle" style="font-size:1.05rem;font-weight:800;margin:0">Tambah Kategori</h2>
+          <button type="button" class="btn-ghost" onclick="closeKatModal()">Tutup</button>
+        </div>
+        <form onsubmit="saveKategori(event)">
+          <input type="hidden" id="katEditOldId">
+          <div class="field">
+            <label for="katNama">Nama Kategori</label>
+            <input id="katNama" class="input" required placeholder="Contoh: Skincare" oninput="updateKatIdPreview()">
+          </div>
+          <div class="field">
+            <label>Preview ID</label>
+            <div class="id-preview" id="katIdPreview">JASTIPIN_TAN_...</div>
+          </div>
+          <div style="display:flex;gap:8px;justify-content:flex-end">
+            <button type="button" class="btn-ghost" onclick="closeKatModal()">Batal</button>
+            <button type="submit" class="btn-primary">Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  let kategoriList = [];
+
+  function getStorePrefix() {
+    const el = document.querySelector('[data-store-name]');
+    const raw = (el && el.textContent ? el.textContent : 'Jastipin_Tan').trim();
+    return raw.toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'TOKO';
+  }
+
+  function makeKatId(nama) {
+    const slug = String(nama || '').trim().replace(/\s+/g, '_').replace(/[^A-Za-z0-9_]/g, '');
+    return `${getStorePrefix()}_${slug || 'Kategori'}`;
+  }
+
+  function currentUserLabel() {
+    const m = typeof getMemberSession === 'function' ? getMemberSession() : null;
+    return (m && (m.nama || m.email || m.username || m.id_anggota)) || 'admin';
+  }
+
+  function showKatMsg(text, isErr = false) {
+    const el = document.getElementById('katMsg');
+    if (!el) return;
+    el.textContent = text;
+    el.className = 'msg show ' + (isErr ? 'msg-err' : 'msg-ok');
+  }
+
+  window.updateKatIdPreview = function () {
+    const oldId = document.getElementById('katEditOldId').value;
+    const nama = document.getElementById('katNama').value;
+    document.getElementById('katIdPreview').textContent = oldId || makeKatId(nama);
+  };
+
+  window.openKatModal = function (idx = null) {
+    const isEdit = idx !== null && kategoriList[idx];
+    document.getElementById('katModalTitle').textContent = isEdit ? 'Edit Kategori' : 'Tambah Kategori';
+    document.getElementById('katEditOldId').value = isEdit ? kategoriList[idx].id_kategori : '';
+    document.getElementById('katNama').value = isEdit ? kategoriList[idx].nama_kategori : '';
+    updateKatIdPreview();
+    document.getElementById('katModalBg').classList.add('open');
+  };
+
+  window.closeKatModal = function () {
+    document.getElementById('katModalBg').classList.remove('open');
+  };
+
+  function renderKategori() {
+    const tbody = document.getElementById('katTableBody');
+    if (!tbody) return;
+    if (!kategoriList.length) {
+      tbody.innerHTML = '<tr><td colspan="4" style="color:var(--muted)">Belum ada kategori. Klik + Kategori untuk menambah.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = kategoriList.map((k, idx) => `
+      <tr>
+        <td style="font-family:monospace;font-size:0.8rem">${String(k.id_kategori || '').replace(/</g, '&lt;')}</td>
+        <td style="font-weight:700">${String(k.nama_kategori || '').replace(/</g, '&lt;')}</td>
+        <td style="color:var(--muted);font-size:0.78rem">${k.updated_at ? new Date(k.updated_at).toLocaleDateString('id-ID') : '-'} ${k.updated_by ? '· ' + k.updated_by : ''}</td>
+        <td style="display:flex;gap:6px">
+          <button type="button" class="btn-ghost" onclick="openKatModal(${idx})">Edit</button>
+          <button type="button" class="btn-ghost" style="color:#991b1b" onclick="deleteKategori(${idx})">Hapus</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  window.saveKategori = async function (e) {
+    e.preventDefault();
+    const oldId = document.getElementById('katEditOldId').value.trim();
+    const nama = document.getElementById('katNama').value.trim();
+    if (!nama) return;
+    const id = oldId || makeKatId(nama);
+    const by = currentUserLabel();
+    const now = new Date().toISOString();
+
+    const payload = oldId
+      ? { nama_kategori: nama, updated_at: now, updated_by: by }
+      : { id_kategori: id, nama_kategori: nama, created_at: now, created_by: by, updated_at: now, updated_by: by };
+
+    if (window.sb) {
+      const q = oldId
+        ? window.sb.from('admin_kategori').update(payload).eq('id_kategori', oldId)
+        : window.sb.from('admin_kategori').insert(payload);
+      const { error } = await q;
+      if (error) {
+        showKatMsg('Gagal simpan: ' + error.message, true);
+        return;
+      }
+    } else {
+      if (oldId) {
+        kategoriList = kategoriList.map((x) => x.id_kategori === oldId ? { ...x, ...payload } : x);
+      } else {
+        kategoriList.unshift(payload);
+      }
+      sessionStorage.setItem('jt_admin_kategori_v1', JSON.stringify(kategoriList));
+    }
+    closeKatModal();
+    showKatMsg(oldId ? 'Kategori diperbarui.' : 'Kategori berhasil ditambahkan.');
+    await window.initAdminPage();
+  };
+
+  window.deleteKategori = async function (idx) {
+    const k = kategoriList[idx];
+    if (!k || !confirm(`Hapus kategori "${k.nama_kategori}"?`)) return;
+    if (window.sb) {
+      const { error } = await window.sb.from('admin_kategori').delete().eq('id_kategori', k.id_kategori);
+      if (error) {
+        showKatMsg('Gagal hapus: ' + error.message, true);
+        return;
+      }
+    } else {
+      kategoriList.splice(idx, 1);
+      sessionStorage.setItem('jt_admin_kategori_v1', JSON.stringify(kategoriList));
+    }
+    showKatMsg('Kategori dihapus.');
+    await window.initAdminPage();
+  };
+
+  window.initAdminPage = async function () {
+    if (window.sb) {
+      const { data, error } = await window.sb.from('admin_kategori').select('*').order('created_at', { ascending: false });
+      if (!error && Array.isArray(data)) {
+        kategoriList = data;
+        renderKategori();
+        return;
+      }
+    }
+    try {
+      kategoriList = JSON.parse(sessionStorage.getItem('jt_admin_kategori_v1') || '[]');
+    } catch (_) {
+      kategoriList = [];
+    }
+    renderKategori();
+  };
+
+  (async function () {
+    const member = typeof getMemberSession === 'function' ? getMemberSession() : null;
+    if (!member || !window.RBAC || !window.RBAC.isAdminRole(member.role)) {
+      location.href = '/';
+      return;
+    }
+    if (typeof renderAdminSidebar === 'function') {
+      renderAdminSidebar({ activeKey: 'kategori' });
+    }
+    await window.initAdminPage();
+  })();
+</script>
+</body>
+</html>
