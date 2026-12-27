@@ -9,13 +9,7 @@
 <link rel="apple-touch-icon" href="/logo-jastipin-tan.png">
 <title>Dashboard Admin - Jastipin_Tan</title>
 <style>
-  html, body {
-    width: 100%;
-    min-height: 100%;
-    margin: 0;
-    padding: 0;
-  }
-
+  html, body { width: 100%; min-height: 100%; margin: 0; padding: 0; }
   .card {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -23,77 +17,22 @@
     padding: 20px;
     box-shadow: 0 6px 24px rgba(74, 50, 43, 0.06);
   }
-
   .badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 3px 10px;
-    border-radius: 999px;
-    font-size: 0.73rem;
-    font-weight: 600;
-    background: rgba(232, 122, 144, 0.16);
-    color: var(--text);
-    width: fit-content;
+    display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
+    font-size: 0.73rem; font-weight: 600; background: rgba(232, 122, 144, 0.16); color: var(--text); width: fit-content;
   }
-
-  .admin-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 18px;
-  }
-
-  .kpi-val {
-    font-size: 1.35rem;
-    font-weight: 800;
-    margin-top: 6px;
-  }
-
-  .dash-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    margin-bottom: 18px;
-  }
-
-  @media (min-width: 900px) {
-    .dash-grid {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-  }
-
-  .dash-nav-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-
-  @media (min-width: 768px) {
-    .dash-nav-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-    }
-  }
-
+  .admin-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+  .kpi-val { font-size: 1.35rem; font-weight: 800; margin-top: 6px; }
+  .dash-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+  @media (min-width: 900px) { .dash-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .dash-nav-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (min-width: 768px) { .dash-nav-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
   .dash-card-link {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 16px;
-    border-radius: 18px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    color: var(--text);
-    text-decoration: none;
+    display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 18px;
+    background: var(--surface); border: 1px solid var(--border); color: var(--text); text-decoration: none;
     transition: transform 0.15s ease, border-color 0.15s ease;
   }
-
-  .dash-card-link:hover {
-    transform: translateY(-2px);
-    border-color: var(--brand);
-  }
+  .dash-card-link:hover { transform: translateY(-2px); border-color: var(--brand); }
 </style>
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -141,6 +80,11 @@
         <div style="font-weight:800;font-size:1rem">Kelola Katalog</div>
         <div style="font-size:0.82rem;color:var(--muted)">Atur barang titipan, foto, harga jual, dan stok.</div>
       </a>
+      <a href="/admin_master_data.html" class="dash-card-link">
+        <span class="badge">Referensi</span>
+        <div style="font-weight:800;font-size:1rem">Master Data</div>
+        <div style="font-size:0.82rem;color:var(--muted)">Kategori produk &amp; pengaturan fee default.</div>
+      </a>
       <a href="/admin_keuangan.html" class="dash-card-link">
         <span class="badge">Laporan</span>
         <div style="font-weight:800;font-size:1rem">Keuangan</div>
@@ -171,8 +115,6 @@
 </div>
 
 <script>
-  let me = null;
-
   async function waitForSupabase(maxMs = 4000) {
     const start = Date.now();
     while (!window.sb && (Date.now() - start) < maxMs) {
@@ -207,7 +149,6 @@
       return;
     }
 
-    me = member;
     if (typeof renderAdminSidebar === 'function') {
       renderAdminSidebar({ activeKey: 'dashboard' });
     }
