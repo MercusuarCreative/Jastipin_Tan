@@ -50,19 +50,36 @@
     font-size: 0.82rem;
     cursor: pointer;
   }
-  .fee-row {
+  .rule-card {
+    background: var(--surface, #fff);
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 18px rgba(74, 50, 43, 0.05);
+  }
+  .rule-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  @media (min-width: 768px) {
+    .rule-grid { grid-template-columns: 1fr 2fr; }
+  }
+  .range-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
-    padding: 12px;
-    border-radius: 14px;
+    padding: 10px 12px;
+    border-radius: 12px;
     border: 1px solid var(--border, #e5e7eb);
     background: var(--bg, #fafafa);
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
   @media (min-width: 768px) {
-    .fee-row {
-      grid-template-columns: 1fr 1fr 120px 110px auto;
+    .range-row {
+      grid-template-columns: 1fr 1fr 130px 100px auto;
       align-items: end;
     }
   }
@@ -104,29 +121,45 @@
     <div class="fee-head">
       <div>
         <h1 style="font-size:1.3rem;font-weight:800;margin:0">Pengaturan Fee</h1>
-        <div style="font-size:0.82rem;color:var(--muted)">Atur rentang harga bawah – harga atas beserta fee (% atau Rp).</div>
+        <div style="font-size:0.82rem;color:var(--muted)">Buat beberapa aturan fee (judul, deskripsi, dan range harga bertingkat).</div>
       </div>
-      <button type="button" class="btn-ghost" onclick="addFeeRow()">+ Tambah Aturan</button>
+      <button type="button" class="btn-primary" onclick="addRule()">
+        <i data-lucide="plus" size="16"></i><span>Aturan Fee</span>
+      </button>
     </div>
 
     <div id="feeMsg" class="msg"></div>
-
-    <form class="card" onsubmit="saveAllFees(event)">
-      <div id="feeRowsWrap"></div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:12px">
-        <button type="button" class="btn-ghost" onclick="addFeeRow()">+ Tambah Baris</button>
-        <button type="submit" class="btn-primary">Simpan Semua Aturan Fee</button>
-      </div>
-    </form>
+    <div id="rulesWrap"></div>
   </main>
 </div>
 
 <script>
-  let feeRows = [];
+  let rulesList = [];
 
-  function currentUserLabel() {
+  function escHtml(v) {
+    return String(v ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function formatIdr(val) {
+    if (val === '' || val === null || val === undefined) return '';
+    const digits = String(val).replace(/\D/g, '');
+    if (!digits) return '';
+    return Number(digits).toLocaleString('id-ID');
+  }
+
+  function parseIdr(val) {
+    const digits = String(val ?? '').replace(/\D/g, '');
+    return digits ? Number(digits) : 0;
+  }
+
+  function currentUserId() {
     const m = typeof getMemberSession === 'function' ? getMemberSession() : null;
-    return (m && (m.nama || m.email || m.username || m.id_anggota)) || 'admin';
+    return (m && (m.id_anggota || m.user_id || m.id || m.email || m.nama)) || 'admin';
   }
 
   function showFeeMsg(text, isErr = false) {
@@ -136,109 +169,202 @@
     el.className = 'msg show ' + (isErr ? 'msg-err' : 'msg-ok');
   }
 
-  function renderFeeRows() {
-    const wrap = document.getElementById('feeRowsWrap');
-    if (!wrap) return;
-    if (!feeRows.length) {
-      wrap.innerHTML = '<div style="color:var(--muted);font-size:0.86rem;padding:10px 0">Belum ada aturan fee. Klik <b>+ Tambah Aturan</b>.</div>';
-      return;
-    }
-    wrap.innerHTML = feeRows.map((r, idx) => `
-      <div class="fee-row">
-        <div class="field">
-          <label>Harga Bawah (Rp)</label>
-          <input type="number" min="0" class="input" value="${r.harga_bawah ?? 0}" onchange="feeRows[${idx}].harga_bawah=Number(this.value||0)">
-        </div>
-        <div class="field">
-          <label>Harga Atas (Rp)</label>
-          <input type="number" min="0" class="input" value="${r.harga_atas ?? 0}" onchange="feeRows[${idx}].harga_atas=Number(this.value||0)">
-        </div>
-        <div class="field">
-          <label>Nilai Fee</label>
-          <input type="number" step="0.1" min="0" class="input" value="${r.nilai_fee ?? 0}" onchange="feeRows[${idx}].nilai_fee=Number(this.value||0)">
-        </div>
-        <div class="field">
-          <label>Tipe</label>
-          <select onchange="feeRows[${idx}].tipe_fee=this.value">
-            <option value="persen" ${r.tipe_fee === 'persen' ? 'selected' : ''}>%</option>
-            <option value="rp" ${r.tipe_fee === 'rp' ? 'selected' : ''}>Rp</option>
-          </select>
-        </div>
-        <div class="field">
-          <button type="button" class="btn-ghost" style="color:#991b1b;justify-content:center" onclick="removeFeeRow(${idx})">Hapus</button>
-        </div>
-      </div>
-    `).join('');
+  function makeFeeId(judul) {
+    const slug = String(judul || 'FEE')
+      .toUpperCase()
+      .replace(/[^A-Z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'FEE';
+    return `FEE_${slug}_${Date.now().toString(36).toUpperCase()}`;
   }
 
-  window.addFeeRow = function () {
-    const last = feeRows[feeRows.length - 1];
-    feeRows.push({
-      harga_bawah: last ? Number(last.harga_atas || 0) + 1 : 0,
-      harga_atas: last ? Number(last.harga_atas || 0) + 100000 : 100000,
-      nilai_fee: 10,
-      tipe_fee: 'persen'
-    });
-    renderFeeRows();
-  };
+  function renderRules() {
+    const wrap = document.getElementById('rulesWrap');
+    if (!wrap) return;
+    if (!rulesList.length) {
+      wrap.innerHTML = '<div class="card" style="color:var(--muted)">Belum ada aturan fee. Klik <b>+ Aturan Fee</b> untuk membuat.</div>';
+      return;
+    }
 
-  window.removeFeeRow = function (idx) {
-    feeRows.splice(idx, 1);
-    renderFeeRows();
-  };
+    wrap.innerHTML = rulesList.map((rule, rIdx) => {
+      const ranges = Array.isArray(rule.ranges) ? rule.ranges : [];
+      const rangesHtml = ranges.map((rg, gIdx) => {
+        const isRp = rg.tipe_fee === 'rp';
+        const valDisplay = isRp ? formatIdr(rg.nilai_fee) : (rg.nilai_fee ?? '');
+        return `
+        <div class="range-row">
+          <div class="field">
+            <label>Harga Bawah (Rp)</label>
+            <input type="text" inputmode="numeric" class="input" value="${escHtml(formatIdr(rg.harga_bawah))}"
+              oninput="this.value = formatIdr(this.value)"
+              onchange="rulesList[${rIdx}].ranges[${gIdx}].harga_bawah = parseIdr(this.value)">
+          </div>
+          <div class="field">
+            <label>Harga Atas (Rp)</label>
+            <input type="text" inputmode="numeric" class="input" value="${escHtml(formatIdr(rg.harga_atas))}"
+              oninput="this.value = formatIdr(this.value)"
+              onchange="rulesList[${rIdx}].ranges[${gIdx}].harga_atas = parseIdr(this.value)">
+          </div>
+          <div class="field">
+            <label>Nilai Fee</label>
+            <input type="text" inputmode="decimal" class="input" value="${escHtml(valDisplay)}"
+              oninput="if(rulesList[${rIdx}].ranges[${gIdx}].tipe_fee==='rp'){this.value=formatIdr(this.value)}"
+              onchange="rulesList[${rIdx}].ranges[${gIdx}].nilai_fee = rulesList[${rIdx}].ranges[${gIdx}].tipe_fee==='rp' ? parseIdr(this.value) : Number(String(this.value||'0').replace(',','.'))">
+          </div>
+          <div class="field">
+            <label>Tipe</label>
+            <select onchange="rulesList[${rIdx}].ranges[${gIdx}].tipe_fee = this.value; renderRules();">
+              <option value="persen" ${!isRp ? 'selected' : ''}>%</option>
+              <option value="rp" ${isRp ? 'selected' : ''}>Rp</option>
+            </select>
+          </div>
+          <div class="field">
+            <button type="button" class="btn-ghost" style="color:#991b1b;justify-content:center" onclick="removeRange(${rIdx},${gIdx})">Hapus</button>
+          </div>
+        </div>
+      `;
+      }).join('');
 
-  window.saveAllFees = async function (e) {
-    e.preventDefault();
-    const by = currentUserLabel();
+      return `
+        <div class="rule-card">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">
+            <div style="font-size:0.78rem;color:var(--muted);font-family:monospace">${escHtml(rule.id_fee || '')}</div>
+            <div style="display:flex;gap:6px">
+              <button type="button" class="btn-ghost" onclick="addRange(${rIdx})">+ Range Harga</button>
+              <button type="button" class="btn-ghost" style="color:#991b1b" onclick="removeRule(${rIdx})">Hapus Aturan</button>
+            </div>
+          </div>
+          <div class="rule-grid">
+            <div class="field">
+              <label>Judul Aturan</label>
+              <input class="input" placeholder="Contoh: Fee Reguler" value="${escHtml(rule.judul || '')}" onchange="rulesList[${rIdx}].judul=this.value">
+            </div>
+            <div class="field">
+              <label>Deskripsi</label>
+              <input class="input" placeholder="Contoh: Berlaku untuk barang titipan normal" value="${escHtml(rule.deskripsi || '')}" onchange="rulesList[${rIdx}].deskripsi=this.value">
+            </div>
+          </div>
+          <div>${rangesHtml}</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:8px">
+            <div style="font-size:0.76rem;color:var(--muted)">
+              ${rule.updated_at ? 'Update: ' + new Date(rule.updated_at).toLocaleDateString('id-ID') + (rule.updated_by ? ' · ' + escHtml(rule.updated_by) : '') : ''}
+            </div>
+            <button type="button" class="btn-primary" onclick="saveRule(${rIdx})">Simpan Aturan</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  window.addRule = function () {
+    const uid = currentUserId();
     const now = new Date().toISOString();
-    const cleaned = feeRows.map((r, i) => ({
-      urutan: i + 1,
-      harga_bawah: Number(r.harga_bawah || 0),
-      harga_atas: Number(r.harga_atas || 0),
-      nilai_fee: Number(r.nilai_fee || 0),
-      tipe_fee: r.tipe_fee === 'rp' ? 'rp' : 'persen',
-      created_at: r.created_at || now,
-      created_by: r.created_by || by,
+    rulesList.unshift({
+      id_fee: makeFeeId('ATURAN'),
+      judul: '',
+      deskripsi: '',
+      ranges: [],
+      created_at: now,
+      created_by: uid,
       updated_at: now,
-      updated_by: by
-    }));
+      updated_by: uid
+    });
+    renderRules();
+  };
 
-    if (window.sb) {
-      const { error: delErr } = await window.sb.from('admin_fee').delete().neq('id', '00000000-0000-0000-0000-000000000000');
-      if (!delErr && cleaned.length) {
-        const { error: insErr } = await window.sb.from('admin_fee').insert(cleaned);
-        if (insErr) {
-          showFeeMsg('Gagal simpan: ' + insErr.message, true);
-          return;
-        }
+  window.removeRule = async function (rIdx) {
+    const rule = rulesList[rIdx];
+    if (!rule || !confirm(`Hapus aturan "${rule.judul || rule.id_fee}"?`)) return;
+    if (window.sb && rule.id_fee) {
+      const { error } = await window.sb.from('admin_fee').delete().eq('id_fee', rule.id_fee);
+      if (error) {
+        showFeeMsg('Gagal hapus: ' + error.message, true);
+        return;
       }
     }
-    sessionStorage.setItem('jt_admin_fee_v1', JSON.stringify(cleaned));
-    feeRows = cleaned;
-    showFeeMsg('Aturan fee berhasil disimpan.');
+    rulesList.splice(rIdx, 1);
+    sessionStorage.setItem('jt_admin_fee_rules_v1', JSON.stringify(rulesList));
+    renderRules();
+    showFeeMsg('Aturan fee dihapus.');
+  };
+
+  window.addRange = function (rIdx) {
+    const rule = rulesList[rIdx];
+    if (!rule) return;
+    rule.ranges = Array.isArray(rule.ranges) ? rule.ranges : [];
+    const last = rule.ranges[rule.ranges.length - 1];
+    rule.ranges.push({
+      harga_bawah: last ? Number(last.harga_atas || 0) + 1 : 0,
+      harga_atas: 0,
+      nilai_fee: 0,
+      tipe_fee: 'persen'
+    });
+    renderRules();
+  };
+
+  window.removeRange = function (rIdx, gIdx) {
+    const rule = rulesList[rIdx];
+    if (!rule || !Array.isArray(rule.ranges)) return;
+    rule.ranges.splice(gIdx, 1);
+    renderRules();
+  };
+
+  window.saveRule = async function (rIdx) {
+    const rule = rulesList[rIdx];
+    if (!rule) return;
+    const uid = currentUserId();
+    const now = new Date().toISOString();
+    const judul = String(rule.judul || '').trim() || 'Aturan Fee';
+    const idFee = rule.id_fee || makeFeeId(judul);
+    const ranges = Array.isArray(rule.ranges) ? rule.ranges : [];
+    const firstRange = ranges[0] || { harga_bawah: 0, harga_atas: 0, nilai_fee: 0, tipe_fee: 'persen' };
+
+    const payload = {
+      id_fee: idFee,
+      judul,
+      deskripsi: String(rule.deskripsi || '').trim(),
+      ranges,
+      harga_bawah: Number(firstRange.harga_bawah || 0),
+      harga_atas: Number(firstRange.harga_atas || 0),
+      nilai_fee: Number(firstRange.nilai_fee || 0),
+      tipe_fee: firstRange.tipe_fee === 'rp' ? 'rp' : 'persen',
+      created_at: rule.created_at || now,
+      created_by: rule.created_by || uid,
+      updated_at: now,
+      updated_by: uid
+    };
+
+    if (window.sb) {
+      const { error } = await window.sb.from('admin_fee').upsert(payload, { onConflict: 'id_fee' });
+      if (error) {
+        showFeeMsg('Gagal simpan: ' + error.message, true);
+        return;
+      }
+    }
+    rulesList[rIdx] = payload;
+    sessionStorage.setItem('jt_admin_fee_rules_v1', JSON.stringify(rulesList));
+    renderRules();
+    showFeeMsg(`Aturan "${judul}" berhasil disimpan.`);
   };
 
   window.initAdminPage = async function () {
     if (window.sb) {
-      const { data, error } = await window.sb.from('admin_fee').select('*').order('harga_bawah', { ascending: true });
-      if (!error && Array.isArray(data) && data.length) {
-        feeRows = data;
-        renderFeeRows();
+      const { data, error } = await window.sb.from('admin_fee').select('*').order('created_at', { ascending: false });
+      if (!error && Array.isArray(data)) {
+        rulesList = data.map((d) => ({
+          ...d,
+          ranges: Array.isArray(d.ranges) ? d.ranges : []
+        }));
+        renderRules();
         return;
       }
     }
     try {
-      const saved = JSON.parse(sessionStorage.getItem('jt_admin_fee_v1') || '[]');
-      feeRows = Array.isArray(saved) && saved.length ? saved : [
-        { harga_bawah: 0, harga_atas: 100000, nilai_fee: 10000, tipe_fee: 'rp' },
-        { harga_bawah: 100001, harga_atas: 500000, nilai_fee: 10, tipe_fee: 'persen' }
-      ];
+      const saved = JSON.parse(sessionStorage.getItem('jt_admin_fee_rules_v1') || '[]');
+      rulesList = Array.isArray(saved) ? saved : [];
     } catch (_) {
-      feeRows = [
-        { harga_bawah: 0, harga_atas: 100000, nilai_fee: 10000, tipe_fee: 'rp' }
-      ];
+      rulesList = [];
     }
-    renderFeeRows();
+    renderRules();
   };
 
   (async function () {

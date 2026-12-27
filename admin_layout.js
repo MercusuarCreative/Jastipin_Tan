@@ -92,7 +92,6 @@
       color: var(--bg, #fff);
     }
 
-    /* Hide desktop-only / old top mobile pill bar */
     #adminMobileMount {
       display: none !important;
     }
@@ -205,7 +204,6 @@
       min-width: 0;
     }
 
-    /* Loading Skeleton */
     @keyframes adminShimmer {
       0% { background-position: 200% 0; }
       100% { background-position: -200% 0; }
@@ -481,7 +479,6 @@
       `;
     }
 
-    // Mobile: only Bottom Nav + Bottom Sheet Drawer (no cluttered top pill bar)
     if (!document.getElementById('adminDrawerBackdrop')) {
       const backdrop = document.createElement('div');
       backdrop.id = 'adminDrawerBackdrop';
