@@ -60,7 +60,7 @@
   .thumb-916 .del-photo { position: absolute; top: 5px; right: 5px; width: 24px; height: 24px; border-radius: 999px; border: none; background: rgba(0,0,0,0.72); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
   .thumb-badge { position: absolute; left: 5px; bottom: 5px; padding: 2px 6px; border-radius: 999px; background: rgba(0,0,0,0.72); color: #fff; font-size: 0.62rem; font-weight: 700; }
   .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
-  .prod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 270px)); gap: 16px; justify-content: start; align-items: start; }
+  .prod-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px !important; align-items: start; }
   .prod-card { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 6px 18px rgba(74, 50, 43, 0.06); cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease; }
   .prod-card:hover { transform: translateY(-2px); border-color: var(--brand, #4A322B); }
   .prod-media { position: relative; width: 100%; aspect-ratio: 1 / 1; background: color-mix(in srgb, var(--surface) 75%, var(--brand) 25%); overflow: hidden; }
@@ -708,7 +708,7 @@
       const imgHtml = img
         ? `<img src="${esc(img)}" alt="${esc(p.nama_produk)}" class="prod-thumb" loading="lazy" onerror="if(this.dataset.fb){this.style.display='none';this.nextElementSibling.style.display='flex';return;}this.dataset.fb='1';this.src=this.src.replace('/object/public/','/object/sign/');"><div class="prod-thumb-ph" style="display:none">Tanpa Foto</div>`
         : `<div class="prod-thumb-ph">Tanpa Foto</div>`;
-      return `<article class="prod-card" data-id="${esc(p.id_produk)}" role="button" tabindex="0" onclick="openDetail('${esc(p.id_produk)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDetail('${esc(p.id_produk)}');}"><div class="prod-media">${imgHtml}${img ? `<div class="prod-watermark"><img src="${esc(storeLogoUrl)}" alt="" onerror="if(this.dataset.wmfb){this.style.display='none';return;}this.dataset.wmfb='1';this.src='/logo-jastipin-tan.png';"></div>` : ''}</div><div class="prod-body"><div class="prod-meta"><span class="pill">${esc(p.status || 'aktif')}</span><span class="pill">${photoCount} foto</span>${p.berat_gram ? `<span class="pill">${esc(p.berat_gram)}g</span>` : ''}</div><h3 class="prod-title">${esc(p.nama_produk)}</h3><p class="prod-desc">${esc(p.deskripsi_default || 'Belum ada deskripsi.')}</p><div class="prod-foot"><span>${esc(p.sku_default || p.id_produk)}</span><span>${esc(p.brand || '-')}</span></div></div></article>`;
+      return `<article class="prod-card" data-id="${esc(p.id_produk)}" role="button" tabindex="0" onclick="openDetail('${esc(p.id_produk)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDetail('${esc(p.id_produk)}');}"><div class="prod-media">${imgHtml}${img ? `<div class="prod-watermark"><img src="${esc(storeLogoUrl)}" alt="" onerror="if(this.dataset.wmfb){this.style.display='none';return;}this.dataset.wmfb='1';this.src='/logo-jastipin-tan.png';"></div>` : ''}</div><div class="prod-body"><div class="prod-meta"><span class="pill">${esc(p.status || 'aktif')}</span><span class="pill">${photoCount} foto</span></div><h3 class="prod-title">${esc(p.nama_produk)}</h3><p class="prod-desc">${esc(p.deskripsi_default || 'Belum ada deskripsi.')}</p><div class="prod-foot"><span>${esc(p.sku_default || p.id_produk)}</span><span>${esc(p.brand || '-')}</span></div></div></article>`;
     }).join('');
     if (window.lucide) window.lucide.createIcons();
   }
@@ -775,7 +775,7 @@
         </div>
         <div style="display:flex;gap:6px">
           <button type="button" class="icon-btn danger" title="Hapus" aria-label="Hapus" onclick="closeDetail();deleteById('${esc(p.id_produk)}','${esc(p.nama_produk)}')"><i data-lucide="trash-2" size="15"></i></button>
-          <button type="button" class="btn-soft" onclick="closeDetail();editById('${esc(p.id_produk)}')"><i data-lucide="pencil" size="14"></i><span>Edit</span></button>
+          <button type="button" class="icon-btn" title="Edit" aria-label="Edit" onclick="closeDetail();editById('${esc(p.id_produk)}')"><i data-lucide="pencil" size="15"></i></button>
           <button type="button" class="icon-btn" title="Tutup" aria-label="Tutup" onclick="closeDetail()"><i data-lucide="x" size="16"></i></button>
         </div>
       </div>
@@ -788,8 +788,8 @@
             <div class="kv-box"><div class="kv-label">Status</div><div class="kv-val">${esc(p.status || 'aktif')}</div></div>
             <div class="kv-box"><div class="kv-label">Kategori</div><div class="kv-val">${esc(p.kategori || '-')}</div></div>
             <div class="kv-box"><div class="kv-label">Brand</div><div class="kv-val">${esc(p.brand || '-')}</div></div>
-            <div class="kv-box"><div class="kv-label">Berat &amp; Satuan</div><div class="kv-val">${esc(p.berat_gram ? `${p.berat_gram} gram` : '-')} (${esc(p.satuan || 'pcs')})</div></div>
-            <div class="kv-box" style="grid-column:1/-1"><div class="kv-label">Varian Produk</div><div class="kv-val">${esc(normalizeVarianPackages(p.varian_default, p.berat_gram).map((x) => `${x.varian || '-'} (qty: ${x.jumlah}, ${x.berat_gram ?? '-'}g)`).join(' • ') || '-')}</div></div>
+            
+            <div class="kv-box" style="grid-column:1/-1"><div class="kv-label">Varian Produk</div><div class="kv-val">${esc(normalizeVarianPackages(p.varian_default, p.berat_gram).map((x) => `${x.varian || '-'} (qty: ${x.jumlah})`).join(' • ') || '-')}</div></div>
             <div class="kv-box hidden"><div class="kv-label">Dibuat</div><div class="kv-val">${esc(fmtDate(p.created_at))}</div></div>
             <div class="kv-box hidden"><div class="kv-label">Diupdate</div><div class="kv-val">${esc(fmtDate(p.updated_at))}</div></div>
           </div>
