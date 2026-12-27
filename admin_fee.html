@@ -50,12 +50,74 @@
     font-size: 0.82rem;
     cursor: pointer;
   }
-  .rule-card {
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    border: 1px solid var(--border, #e5e7eb);
+    background: var(--surface, #fff);
+    color: var(--text, #111827);
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .icon-btn:hover { background: var(--bg, #f9fafb); }
+  .icon-btn.danger { color: #991b1b; }
+  .icon-btn.danger:hover { background: #fef2f2; border-color: #fecaca; }
+
+  .fee-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  @media (min-width: 768px) {
+    .fee-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .fee-card {
     background: var(--surface, #fff);
     border: 1px solid var(--border, #e5e7eb);
     border-radius: 18px;
     padding: 16px;
-    margin-bottom: 14px;
+    box-shadow: 0 4px 18px rgba(74, 50, 43, 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .fee-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .fee-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .range-pills {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .range-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: var(--bg, #fafafa);
+    border: 1px solid var(--border, #e5e7eb);
+    font-size: 0.82rem;
+  }
+  .rule-card {
+    background: var(--surface, #fff);
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: 18px;
+    padding: 18px;
     box-shadow: 0 4px 18px rgba(74, 50, 43, 0.05);
   }
   .rule-grid {
@@ -121,11 +183,15 @@
     <div class="fee-head">
       <div>
         <h1 style="font-size:1.3rem;font-weight:800;margin:0">Pengaturan Fee</h1>
-        <div style="font-size:0.82rem;color:var(--muted)">Buat beberapa aturan fee (judul, deskripsi, dan range harga bertingkat).</div>
+        <div style="font-size:0.82rem;color:var(--muted)">ID otomatis: <code>FEE-JUDULATURAN</code> (mis. <code>FEE-NORMAL</code>, <code>FEE-FLASHSALE</code>, <code>FEE-LIQUID</code>).</div>
       </div>
-      <button type="button" class="btn-primary" onclick="addRule()">
-        <i data-lucide="plus" size="16"></i><span>Aturan Fee</span>
-      </button>
+      <div id="feeHeaderActions" style="display:flex;flex-wrap:wrap;gap:8px">
+        <button type="button" class="btn-ghost" onclick="addPresetRule('Flashsale', 'Khusus barang flashsale / promo kilat')">+ Flashsale</button>
+        <button type="button" class="btn-ghost" onclick="addPresetRule('Liquid', 'Khusus cairan / liquid / parfum')">+ Liquid</button>
+        <button type="button" class="btn-primary" onclick="startNewRule()">
+          <i data-lucide="plus" size="16"></i><span>Aturan Fee</span>
+        </button>
+      </div>
     </div>
 
     <div id="feeMsg" class="msg"></div>
@@ -135,6 +201,13 @@
 
 <script>
   let rulesList = [];
+  let editingIndex = null; // null = tampilan cardview daftar aturan fee
+
+  function refreshIcons() {
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      window.lucide.createIcons();
+    }
+  }
 
   function escHtml(v) {
     return String(v ?? '')
@@ -157,10 +230,22 @@
     return digits ? Number(digits) : 0;
   }
 
-  function currentMemberId() {
+  async function resolveMemberIdAnggota() {
     const m = typeof getMemberSession === 'function' ? getMemberSession() : null;
-    if (!m) return null;
-    return m.id_anggota || m.member_id || m.anggota_id || m.user_id || m.id || null;
+    if (m && typeof m.id_anggota === 'string' && /^JASTIPIN_TAN-\d+$/i.test(m.id_anggota.trim())) {
+      return m.id_anggota.trim();
+    }
+    if (window.sb && m && m.email) {
+      try {
+        const { data } = await window.sb.from('anggota').select('id_anggota').eq('email', m.email).maybeSingle();
+        if (data && data.id_anggota) return data.id_anggota;
+      } catch (_) {}
+    }
+    if (m) {
+      const cand = m.id_anggota || m.member_id || m.anggota_id || m.user_id || m.id;
+      if (cand) return String(cand);
+    }
+    return null;
   }
 
   function showFeeMsg(text, isErr = false) {
@@ -171,27 +256,82 @@
   }
 
   function makeFeeId(judul) {
-    const slug = String(judul || 'FEE')
+    const slug = String(judul || 'ATURAN')
       .toUpperCase()
-      .replace(/[^A-Z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '') || 'FEE';
-    return `FEE_${slug}_${Date.now().toString(36).toUpperCase()}`;
+      .replace(/[^A-Z0-9]+/g, '') || 'ATURAN';
+    return `FEE-${slug}`;
   }
 
-  function renderRules() {
-    const wrap = document.getElementById('rulesWrap');
-    if (!wrap) return;
+  window.onRuleJudulChange = function (rIdx, val) {
+    const rule = rulesList[rIdx];
+    if (!rule) return;
+    rule.judul = val;
+    if (!rule._savedInDb || /^FEE_ATURAN_/i.test(String(rule.id_fee || ''))) {
+      rule.id_fee = makeFeeId(val);
+      renderRules();
+    }
+  };
+
+  function renderCardView(wrap) {
     if (!rulesList.length) {
       wrap.innerHTML = '<div class="card" style="color:var(--muted)">Belum ada aturan fee. Klik <b>+ Aturan Fee</b> untuk membuat.</div>';
       return;
     }
 
-    wrap.innerHTML = rulesList.map((rule, rIdx) => {
+    wrap.innerHTML = `<div class="fee-grid">${rulesList.map((rule, rIdx) => {
       const ranges = Array.isArray(rule.ranges) ? rule.ranges : [];
-      const rangesHtml = ranges.map((rg, gIdx) => {
-        const isRp = rg.tipe_fee === 'rp';
-        const valDisplay = isRp ? formatIdr(rg.nilai_fee) : (rg.nilai_fee ?? '');
-        return `
+      const rangesHtml = ranges.length
+        ? `<div class="range-pills">${ranges.map((rg) => {
+            const isRp = rg.tipe_fee === 'rp';
+            const feeText = isRp ? `Rp ${formatIdr(rg.nilai_fee || 0)}` : `${escHtml(rg.nilai_fee ?? 0)}%`;
+            return `
+              <div class="range-pill">
+                <span>Rp ${formatIdr(rg.harga_bawah || 0)} – Rp ${formatIdr(rg.harga_atas || 0)}</span>
+                <strong>${feeText}</strong>
+              </div>
+            `;
+          }).join('')}</div>`
+        : '<div style="font-size:0.8rem;color:var(--muted)">Belum ada range harga.</div>';
+
+      return `
+        <div class="fee-card">
+          <div class="fee-card-top">
+            <div>
+              <div style="font-size:0.75rem;color:var(--muted);font-family:monospace">${escHtml(rule.id_fee || '')}</div>
+              <div style="font-size:1.05rem;font-weight:800;margin-top:2px">${escHtml(rule.judul || 'Aturan Fee')}</div>
+              ${rule.deskripsi ? `<div style="font-size:0.82rem;color:var(--muted);margin-top:2px">${escHtml(rule.deskripsi)}</div>` : ''}
+            </div>
+            <div class="fee-actions">
+              <button type="button" class="icon-btn" title="Edit" aria-label="Edit" onclick="editRule(${rIdx})">
+                <i data-lucide="pencil" size="15"></i>
+              </button>
+              <button type="button" class="icon-btn danger" title="Hapus" aria-label="Hapus" onclick="removeRule(${rIdx})">
+                <i data-lucide="trash-2" size="15"></i>
+              </button>
+            </div>
+          </div>
+          ${rangesHtml}
+          <div style="font-size:0.75rem;color:var(--muted);margin-top:auto">
+            ${rule.updated_at ? 'Update: ' + new Date(rule.updated_at).toLocaleDateString('id-ID') : ''}${rule.updated_by ? ' · ' + escHtml(rule.updated_by) : ''}
+          </div>
+        </div>
+      `;
+    }).join('')}</div>`;
+  }
+
+  function renderEditorView(wrap) {
+    const rIdx = editingIndex;
+    const rule = rulesList[rIdx];
+    if (!rule) {
+      editingIndex = null;
+      renderCardView(wrap);
+      return;
+    }
+    const ranges = Array.isArray(rule.ranges) ? rule.ranges : [];
+    const rangesHtml = ranges.map((rg, gIdx) => {
+      const isRp = rg.tipe_fee === 'rp';
+      const valDisplay = isRp ? formatIdr(rg.nilai_fee) : (rg.nilai_fee ?? '');
+      return `
         <div class="range-row">
           <div class="field">
             <label>Harga Bawah (Rp)</label>
@@ -219,44 +359,96 @@
             </select>
           </div>
           <div class="field">
-            <button type="button" class="btn-ghost" style="color:#991b1b;justify-content:center" onclick="removeRange(${rIdx},${gIdx})">Hapus</button>
-          </div>
-        </div>
-      `;
-      }).join('');
-
-      return `
-        <div class="rule-card">
-          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">
-            <div style="font-size:0.78rem;color:var(--muted);font-family:monospace">${escHtml(rule.id_fee || '')}</div>
-            <div style="display:flex;gap:6px">
-              <button type="button" class="btn-ghost" onclick="addRange(${rIdx})">+ Range Harga</button>
-              <button type="button" class="btn-ghost" style="color:#991b1b" onclick="removeRule(${rIdx})">Hapus Aturan</button>
-            </div>
-          </div>
-          <div class="rule-grid">
-            <div class="field">
-              <label>Judul Aturan</label>
-              <input class="input" placeholder="Contoh: Fee Reguler" value="${escHtml(rule.judul || '')}" onchange="rulesList[${rIdx}].judul=this.value">
-            </div>
-            <div class="field">
-              <label>Deskripsi</label>
-              <input class="input" placeholder="Contoh: Berlaku untuk barang titipan normal" value="${escHtml(rule.deskripsi || '')}" onchange="rulesList[${rIdx}].deskripsi=this.value">
-            </div>
-          </div>
-          <div>${rangesHtml}</div>
-          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:8px">
-            <div style="font-size:0.76rem;color:var(--muted)">
-              ${rule.updated_at ? 'Update: ' + new Date(rule.updated_at).toLocaleDateString('id-ID') + (rule.updated_by ? ' · ' + escHtml(rule.updated_by) : '') : ''}
-            </div>
-            <button type="button" class="btn-primary" onclick="saveRule(${rIdx})">Simpan Aturan</button>
+            <button type="button" class="icon-btn danger" title="Hapus Range" aria-label="Hapus Range" onclick="removeRange(${rIdx},${gIdx})">
+              <i data-lucide="trash-2" size="15"></i>
+            </button>
           </div>
         </div>
       `;
     }).join('');
+
+    wrap.innerHTML = `
+      <div class="rule-card">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">
+          <div>
+            <div style="font-size:0.75rem;color:var(--muted);font-family:monospace">${escHtml(rule.id_fee || '')}</div>
+            <div style="font-weight:800;font-size:1rem">${rule._savedInDb ? 'Edit Aturan Fee' : 'Tambah Aturan Fee'}</div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button type="button" class="btn-ghost" onclick="addRange(${rIdx})">+ Range Harga</button>
+            <button type="button" class="btn-ghost" onclick="cancelEditRule()">Kembali</button>
+          </div>
+        </div>
+        <div class="rule-grid">
+          <div class="field">
+            <label>Judul Aturan</label>
+            <input class="input" placeholder="Contoh: Normal, Flashsale, Liquid" value="${escHtml(rule.judul || '')}" onchange="onRuleJudulChange(${rIdx}, this.value)">
+          </div>
+          <div class="field">
+            <label>Deskripsi</label>
+            <input class="input" placeholder="Contoh: Berlaku untuk barang titipan normal" value="${escHtml(rule.deskripsi || '')}" onchange="rulesList[${rIdx}].deskripsi=this.value">
+          </div>
+        </div>
+        <div>${rangesHtml}</div>
+        <div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:12px">
+          <button type="button" class="btn-ghost" onclick="cancelEditRule()">Batal</button>
+          <button type="button" class="btn-primary" onclick="saveRule(${rIdx})">Simpan Aturan</button>
+        </div>
+      </div>
+    `;
   }
 
-  window.addRule = async function () {
+  function renderRules() {
+    const wrap = document.getElementById('rulesWrap');
+    const headActions = document.getElementById('feeHeaderActions');
+    if (!wrap) return;
+    if (headActions) {
+      headActions.style.display = editingIndex === null ? 'flex' : 'none';
+    }
+    if (editingIndex !== null) {
+      renderEditorView(wrap);
+    } else {
+      renderCardView(wrap);
+    }
+    refreshIcons();
+  }
+
+  window.editRule = function (rIdx) {
+    if (!rulesList[rIdx]) return;
+    editingIndex = rIdx;
+    renderRules();
+  };
+
+  window.cancelEditRule = async function () {
+    editingIndex = null;
+    await window.initAdminPage();
+  };
+
+  window.addPresetRule = async function (judul, deskripsi) {
+    const uid = await resolveMemberIdAnggota();
+    if (!uid) { showFeeMsg('Sesi id_anggota tidak ditemukan. Silakan login ulang.', true); return; }
+    const now = new Date().toISOString();
+    const idFee = makeFeeId(judul);
+    if (rulesList.some((r) => String(r.id_fee || '').toUpperCase() === idFee)) {
+      showFeeMsg(`Aturan ${idFee} sudah ada.`, true);
+      return;
+    }
+    rulesList.unshift({
+      id_fee: idFee,
+      judul,
+      deskripsi,
+      ranges: [{ harga_bawah: 0, harga_atas: 0, nilai_fee: 0, tipe_fee: 'persen' }],
+      created_at: now,
+      created_by: uid,
+      updated_at: now,
+      updated_by: uid,
+      _savedInDb: false
+    });
+    editingIndex = 0;
+    renderRules();
+  };
+
+  window.startNewRule = async function () {
     const uid = await resolveMemberIdAnggota();
     if (!uid) { showFeeMsg('Sesi id_anggota tidak ditemukan. Silakan login ulang.', true); return; }
     const now = new Date().toISOString();
@@ -264,12 +456,14 @@
       id_fee: makeFeeId('ATURAN'),
       judul: '',
       deskripsi: '',
-      ranges: [],
+      ranges: [{ harga_bawah: 0, harga_atas: 0, nilai_fee: 0, tipe_fee: 'persen' }],
       created_at: now,
       created_by: uid,
       updated_at: now,
-      updated_by: uid
+      updated_by: uid,
+      _savedInDb: false
     });
+    editingIndex = 0;
     renderRules();
   };
 
@@ -285,6 +479,7 @@
     }
     rulesList.splice(rIdx, 1);
     sessionStorage.setItem('jt_admin_fee_rules_v1', JSON.stringify(rulesList));
+    editingIndex = null;
     renderRules();
     showFeeMsg('Aturan fee dihapus.');
   };
@@ -317,7 +512,7 @@
     if (!uid) { showFeeMsg('Sesi id_anggota tidak ditemukan. Silakan login ulang.', true); return; }
     const now = new Date().toISOString();
     const judul = String(rule.judul || '').trim() || 'Aturan Fee';
-    const idFee = rule.id_fee || makeFeeId(judul);
+    const idFee = makeFeeId(judul);
     const ranges = Array.isArray(rule.ranges) ? rule.ranges : [];
     const firstRange = ranges[0] || { harga_bawah: 0, harga_atas: 0, nilai_fee: 0, tipe_fee: 'persen' };
 
@@ -337,15 +532,22 @@
     };
 
     if (window.sb) {
+      if (rule._savedInDb && rule.id_fee && rule.id_fee !== idFee) {
+        const { error: delErr } = await window.sb.from('admin_fee').delete().eq('id_fee', rule.id_fee);
+        if (delErr) {
+          showFeeMsg('Gagal perbarui ID aturan: ' + delErr.message, true);
+          return;
+        }
+      }
       const { error } = await window.sb.from('admin_fee').upsert(payload, { onConflict: 'id_fee' });
       if (error) {
         showFeeMsg('Gagal simpan: ' + error.message, true);
         return;
       }
     }
-    rulesList[rIdx] = payload;
-    sessionStorage.setItem('jt_admin_fee_rules_v1', JSON.stringify(rulesList));
-    renderRules();
+
+    editingIndex = null;
+    await window.initAdminPage();
     showFeeMsg(`Aturan "${judul}" berhasil disimpan.`);
   };
 
@@ -355,7 +557,8 @@
       if (!error && Array.isArray(data)) {
         rulesList = data.map((d) => ({
           ...d,
-          ranges: Array.isArray(d.ranges) ? d.ranges : []
+          ranges: Array.isArray(d.ranges) ? d.ranges : [],
+          _savedInDb: true
         }));
         renderRules();
         return;
@@ -363,7 +566,7 @@
     }
     try {
       const saved = JSON.parse(sessionStorage.getItem('jt_admin_fee_rules_v1') || '[]');
-      rulesList = Array.isArray(saved) ? saved : [];
+      rulesList = Array.isArray(saved) ? saved.map((d) => ({ ...d, _savedInDb: true })) : [];
     } catch (_) {
       rulesList = [];
     }
