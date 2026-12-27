@@ -707,24 +707,42 @@
           return;
         }
       }
-      let { error } = await window.sb.from('fee').upsert(payload, { onConflict: 'id_fee' });
-      if (error && /column.*addons|schema cache/i.test(error.message || '')) {
-        const fallbackPayload = { ...payload };
-        delete fallbackPayload.addons;
-        const retry = await window.sb.from('fee').upsert(fallbackPayload, { onConflict: 'id_fee' });
+      const optionalCols = ['addons', 'deskripsi', 'ranges', 'created_by', 'updated_by'];
+      let currentPayload = { ...payload };
+      let strippedCols = [];
+      let { error } = await window.sb.from('fee').upsert(currentPayload, { onConflict: 'id_fee' });
+      while (error && /schema cache|column/i.test(error.message || '')) {
+        const msg = String(error.message || '');
+        const matchCol = optionalCols.find((col) =>
+          new RegExp(`['"]?${col}['"]?`, 'i').test(msg) && Object.prototype.hasOwnProperty.call(currentPayload, col)
+        );
+        if (!matchCol) break;
+        strippedCols.push(matchCol);
+        delete currentPayload[matchCol];
+        const retry = await window.sb.from('fee').upsert(currentPayload, { onConflict: 'id_fee' });
         error = retry.error;
-        if (!error) {
-          try {
+      }
+      if (!error && strippedCols.length) {
+        try {
+          const cachedMeta = JSON.parse(sessionStorage.getItem('jt_fee_meta_fallback_v1') || '{}');
+          cachedMeta[idFee] = {
+            ...(cachedMeta[idFee] || {}),
+            addons: payload.addons,
+            deskripsi: payload.deskripsi,
+            ranges: payload.ranges
+          };
+          sessionStorage.setItem('jt_fee_meta_fallback_v1', JSON.stringify(cachedMeta));
+          if (strippedCols.includes('addons')) {
             const cachedAddons = JSON.parse(sessionStorage.getItem('jt_fee_addons_fallback_v1') || '{}');
             cachedAddons[idFee] = payload.addons;
             sessionStorage.setItem('jt_fee_addons_fallback_v1', JSON.stringify(cachedAddons));
-          } catch (_) {}
-          editingIndex = null;
-          await window.initAdminPage();
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-          showFeeMsg(`Aturan "${judul}" tersimpan (fallback add-on aktif; jalankan SQL ALTER TABLE fee ADD COLUMN IF NOT EXISTS addons jsonb DEFAULT '[]'::jsonb;).`);
-          return;
-        }
+          }
+        } catch (_) {}
+        editingIndex = null;
+        await window.initAdminPage();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showFeeMsg(`Aturan "${judul}" tersimpan (fallback kolom DB: ${strippedCols.join(', ')}; jalankan SQL ALTER TABLE fee agar tersimpan penuh).`);
+        return;
       }
       if (error) {
         showFeeMsg('Gagal simpan: ' + error.message, true);
@@ -743,14 +761,30 @@
       const { data, error } = await window.sb.from('fee').select('*').order('created_at', { ascending: false });
       if (!error && Array.isArray(data)) {
         let cachedAddons = {};
+        let cachedMeta = {};
         try { cachedAddons = JSON.parse(sessionStorage.getItem('jt_fee_addons_fallback_v1') || '{}'); } catch (_) {}
-        rulesList = data.map((d) => ({
-          ...d,
-          ranges: Array.isArray(d.ranges) ? d.ranges : [],
-          addons: Array.isArray(d.addons) ? d.addons : (Array.isArray(cachedAddons[d.id_fee]) ? cachedAddons[d.id_fee] : []),
-          _savedInDb: true,
-          _needsFormatFix: !/^FEE-[A-Z0-9]+$/.test(String(d.id_fee || '').trim().toUpperCase())
-        }));
+        try { cachedMeta = JSON.parse(sessionStorage.getItem('jt_fee_meta_fallback_v1') || '{}'); } catch (_) {}
+        rulesList = data.map((d) => {
+          const meta = cachedMeta[d.id_fee] || {};
+          const mergedRanges = Array.isArray(d.ranges) && d.ranges.length
+            ? d.ranges
+            : (Array.isArray(meta.ranges) && meta.ranges.length
+              ? meta.ranges
+              : [{
+                  harga_bawah: Number(d.harga_bawah || 0),
+                  harga_atas: Number(d.harga_atas || 0),
+                  nilai_fee: Number(d.nilai_fee || 0),
+                  tipe_fee: d.tipe_fee === 'rp' ? 'rp' : 'persen'
+                }]);
+          return {
+            ...d,
+            deskripsi: d.deskripsi ?? meta.deskripsi ?? '',
+            ranges: mergedRanges,
+            addons: Array.isArray(d.addons) ? d.addons : (Array.isArray(cachedAddons[d.id_fee]) ? cachedAddons[d.id_fee] : (Array.isArray(meta.addons) ? meta.addons : [])),
+            _savedInDb: true,
+            _needsFormatFix: !/^FEE-[A-Z0-9]+$/.test(String(d.id_fee || '').trim().toUpperCase())
+          };
+        });
         for (const r of rulesList) {
           if (r._needsFormatFix && r.id_fee) {
             const fixedId = normalizeFeeId('', r.judul || r.id_fee);
