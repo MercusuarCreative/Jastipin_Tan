@@ -297,8 +297,9 @@
     if (!url || typeof url !== 'string') return '';
     const clean = url.trim();
     if (!clean || clean.startsWith('blob:') || clean.startsWith('data:') || clean.startsWith('/')) return clean;
+    const sb = ensureSupabaseClient();
     const ref = parseProdukStorageRef(clean);
-    if (!ref || !window.sb?.storage) return clean;
+    if (!ref || !sb?.storage) return clean;
 
     const cacheKey = `${ref.bucket}/${ref.path}`;
     const now = Date.now();
@@ -309,7 +310,7 @@
     const bucketOrder = [ref.bucket, 'PRODUK', 'produk', ...fallbackBuckets].filter((v, i, a) => v && a.indexOf(v) === i);
     for (const b of bucketOrder) {
       try {
-        const { data, error } = await window.sb.storage.from(b).createSignedUrl(ref.path, 3600);
+        const { data, error } = await sb.storage.from(b).createSignedUrl(ref.path, 3600);
         if (!error && data?.signedUrl) {
           produkSignedUrlCache.set(cacheKey, { url: data.signedUrl, expiresAt: now + 50 * 60 * 1000 });
           return data.signedUrl;
@@ -318,7 +319,7 @@
     }
 
     if (clean.startsWith('http')) return clean;
-    const baseUrl = window.sb?.supabaseUrl || 'https://lsvxjmndfvnnwnkwbvxh.supabase.co';
+    const baseUrl = sb?.supabaseUrl || 'https://lsvxjmndfvnnwnkwbvxh.supabase.co';
     return `${baseUrl}/storage/v1/object/public/${encodeURIComponent(ref.bucket)}/${ref.path.split('/').map(encodeURIComponent).join('/')}`;
   }
 
@@ -515,11 +516,13 @@
       if (!item.file) continue;
       seq += 1;
       const path = buildPhotoPath(namaProduk, seq, item.file);
+      const sb = ensureSupabaseClient();
+      if (!sb?.storage) throw new Error('Koneksi storage Supabase belum siap.');
       let bucket = 'PRODUK';
-      let { error } = await window.sb.storage.from(bucket).upload(path, item.file, { upsert: true, cacheControl: '0', contentType: item.file.type || 'image/jpeg' });
+      let { error } = await sb.storage.from(bucket).upload(path, item.file, { upsert: true, cacheControl: '0', contentType: item.file.type || 'image/jpeg' });
       if (error && /bucket not found/i.test(error.message || '')) {
         bucket = 'produk';
-        ({ error } = await window.sb.storage.from(bucket).upload(path, item.file, { upsert: true, cacheControl: '0', contentType: item.file.type || 'image/jpeg' }));
+        ({ error } = await sb.storage.from(bucket).upload(path, item.file, { upsert: true, cacheControl: '0', contentType: item.file.type || 'image/jpeg' }));
       }
       if (error) throw new Error(`Upload ${path} gagal: ${error.message}`);
       const canonicalRef = `${bucket}/${path}`;
@@ -576,9 +579,28 @@
       status: document.getElementById('statusProduk').value || 'aktif',
       updated_at: new Date().toISOString()
     };
-    let { error } = await window.sb.from('produk').upsert(payload, { onConflict: 'id_produk' });
-    if (error && /schema cache|column|kategori|sku_default|berat_gram|varian_default|tags|catatan_jastip|brand|satuan/i.test(error.message || '')) {
-      const retry = await window.sb.from('produk').upsert({ id_produk: payload.id_produk, nama_produk: payload.nama_produk, kategori: payload.kategori, deskripsi_default: payload.deskripsi_default, foto_gallery: payload.foto_gallery, status: payload.status, updated_at: payload.updated_at }, { onConflict: 'id_produk' });
+    const sb = ensureSupabaseClient();
+    if (!sb) { btnSubmit.disabled = false; return showMsg('err', 'Koneksi Supabase belum siap.'); }
+    if (!editId) payload.created_at = payload.updated_at;
+    let { error } = await sb.from('produk').upsert(payload, { onConflict: 'id_produk' });
+    if (error && /schema cache|column|kategori|sku_default|berat_gram|varian_default|tags|catatan_jastip|brand|satuan|created_at/i.test(error.message || '')) {
+      const fallbackPayload = {
+        id_produk: payload.id_produk,
+        nama_produk: payload.nama_produk,
+        deskripsi_default: payload.deskripsi_default,
+        foto_gallery: payload.foto_gallery,
+        status: payload.status,
+        sku_default: payload.sku_default,
+        berat_gram: payload.berat_gram,
+        satuan: payload.satuan,
+        catatan_jastip: payload.catatan_jastip,
+        tags: payload.tags,
+        varian_default: payload.varian_default,
+        brand: payload.brand,
+        kategori: payload.kategori,
+        updated_at: payload.updated_at
+      };
+      const retry = await sb.from('produk').upsert(fallbackPayload, { onConflict: 'id_produk' });
       error = retry.error;
     }
     if (error) return showMsg('err', 'Gagal simpan: ' + error.message);
@@ -662,7 +684,7 @@
       return [p.nama_produk, p.sku_default, p.kategori, p.brand, p.negara_asal, p.id_produk, p.deskripsi_default, p.catatan_jastip, ...parseList(p.tags), ...parseList(p.varian_default)].some((x) => String(x || '').toLowerCase().includes(q));
     });
     const el = document.getElementById('daftarProduk');
-    if (!rows.length) { el.innerHTML = '<div class="empty-card">Belum ada produk yang cocok.</div>'; return; }
+    if (!rows.length) { el.innerHTML = '<div class="empty-card">Belum ada produk yang cocok. <button type="button" class="btn-soft" style="margin-left:8px" onclick="resetFilters()">Reset Filter</button></div>'; return; }
     const storeLogoUrl = getStoreLogoUrl();
     el.innerHTML = rows.map((p) => {
       const rawPhotos = Array.isArray(p.foto_gallery) ? p.foto_gallery : [];
@@ -715,7 +737,7 @@
       : `<div class="detail-media">
           <div class="detail-slider" id="detailSlider" onscroll="syncDetailSliderState()">
             ${photos.map((u, idx) => `
-              <div class="detail-slide" data-idx="${idx}" onclick="openLightbox('${esc(u)}', ${JSON.stringify(photos).replace(/"/g, '&quot;')})">
+              <div class="detail-slide" data-idx="${idx}" onclick="openLightbox('${esc(u)}', window._detailPhotos || [])">
                 <img class="detail-photo" src="${esc(u)}" alt="${esc(p.nama_produk)} (${idx + 1})" onerror="if(this.dataset.fb){this.style.display='none';this.nextElementSibling.style.display='flex';return;}this.dataset.fb='1';this.src=this.src.replace('/object/public/','/object/sign/');">
                 <div class="prod-thumb-ph" style="display:none;color:#fff">Tanpa Foto</div>
                 <div class="detail-watermark"><img src="${esc(storeLogoUrl)}" alt="Watermark" onerror="if(this.dataset.wmfb){this.style.display='none';return;}this.dataset.wmfb='1';this.src='/logo-jastipin-tan.png';"></div>
@@ -727,6 +749,7 @@
           <div class="slider-counter" id="detailSliderCounter">1 / ${photos.length}</div>` : ''}
           ${multi ? `<div class="detail-thumbs" id="detailThumbs">${photos.map((u, idx) => `<button type="button" class="detail-thumb-btn ${idx === 0 ? 'active' : ''}" data-thumb-idx="${idx}" onclick="goDetailSlide(${idx})"><img src="${esc(u)}" alt="Thumb ${idx + 1}"></button>`).join('')}</div>` : ''}
         </div>`;
+    window._detailPhotos = photos;
     window._detailSlideCount = photos.length;
     window._detailSlideIndex = 0;
     const hasMediaClass = photos.length ? 'has-media' : '';
@@ -763,11 +786,20 @@
     document.getElementById('detailModal').classList.remove('hidden');
     if (window.lucide) window.lucide.createIcons();
   }
+  function resetFilters() {
+    document.getElementById('qSearch').value = '';
+    document.getElementById('fKategori').value = '';
+    document.getElementById('fStatus').value = '';
+    renderProduk();
+  }
+
   function closeDetail() { document.getElementById('detailModal').classList.add('hidden'); }
   function editById(id) { const p = allProducts.find((x) => x.id_produk === id); if (p) openFormModal(p); }
   async function deleteById(id, nama) {
     if (!confirm(`Hapus produk "${nama}"?`)) return;
-    const { error } = await window.sb.from('produk').delete().eq('id_produk', id);
+    const sb = ensureSupabaseClient();
+    if (!sb) return showMsg('err', 'Koneksi Supabase belum siap.');
+    const { error } = await sb.from('produk').delete().eq('id_produk', id);
     if (error) return showMsg('err', 'Gagal hapus: ' + error.message);
     showMsg('ok', `Produk "${nama}" dihapus.`);
     loadProduk();
