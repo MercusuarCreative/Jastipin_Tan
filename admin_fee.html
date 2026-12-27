@@ -157,9 +157,10 @@
     return digits ? Number(digits) : 0;
   }
 
-  function currentUserId() {
+  function currentMemberId() {
     const m = typeof getMemberSession === 'function' ? getMemberSession() : null;
-    return (m && (m.id_anggota || m.user_id || m.id || m.email || m.nama)) || 'admin';
+    if (!m) return null;
+    return m.id_anggota || m.member_id || m.anggota_id || m.user_id || m.id || null;
   }
 
   function showFeeMsg(text, isErr = false) {
@@ -255,8 +256,9 @@
     }).join('');
   }
 
-  window.addRule = function () {
-    const uid = currentUserId();
+  window.addRule = async function () {
+    const uid = await resolveMemberIdAnggota();
+    if (!uid) { showFeeMsg('Sesi id_anggota tidak ditemukan. Silakan login ulang.', true); return; }
     const now = new Date().toISOString();
     rulesList.unshift({
       id_fee: makeFeeId('ATURAN'),
@@ -311,7 +313,8 @@
   window.saveRule = async function (rIdx) {
     const rule = rulesList[rIdx];
     if (!rule) return;
-    const uid = currentUserId();
+    const uid = await resolveMemberIdAnggota();
+    if (!uid) { showFeeMsg('Sesi id_anggota tidak ditemukan. Silakan login ulang.', true); return; }
     const now = new Date().toISOString();
     const judul = String(rule.judul || '').trim() || 'Aturan Fee';
     const idFee = rule.id_fee || makeFeeId(judul);

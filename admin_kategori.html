@@ -188,9 +188,27 @@
     return `${getStorePrefix()}_${slug || 'KATEGORI'}`;
   }
 
-  function currentUserId() {
+async function resolveMemberIdAnggota() {
     const m = typeof getMemberSession === 'function' ? getMemberSession() : null;
-    return (m && (m.id_anggota || m.user_id || m.id || m.email || m.nama)) || 'admin';
+    // 1. Jika di sesi sudah ada id_anggota format JASTIPIN_TAN-...
+    if (m && typeof m.id_anggota === 'string' && /^JASTIPIN_TAN-\d+$/i.test(m.id_anggota.trim())) {
+      return m.id_anggota.trim();
+    }
+    // 2. Coba cocokkan ke tabel `anggota` lewat email/user_id/hp/nama jika ada window.sb
+    if (window.sb && m) {
+      try {
+        if (m.email) {
+          const { data } = await window.sb.from('anggota').select('id_anggota').eq('email', m.email).maybeSingle();
+          if (data && data.id_anggota) return data.id_anggota;
+        }
+      } catch (_) {}
+    }
+    // 3. Fallback ke id_anggota / member_id / user_id / id bila ada
+    if (m) {
+      const cand = m.id_anggota || m.member_id || m.anggota_id || m.user_id || m.id;
+      if (cand) return String(cand);
+    }
+    return null;
   }
 
   function showKatMsg(text, isErr = false) {
@@ -238,7 +256,11 @@
     const nama = document.getElementById('katNama').value.trim();
     if (!nama) return;
     const id = oldId || makeKatId(nama);
-    const by = currentUserId();
+    const by = await resolveMemberIdAnggota();
+    if (!by) {
+      showKatMsg('Sesi id_anggota tidak ditemukan. Silakan login ulang.', true);
+      return;
+    }
     const now = new Date().toISOString();
 
     const payload = oldId
