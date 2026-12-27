@@ -109,7 +109,7 @@
     <div class="kat-head">
       <div>
         <h1 style="font-size:1.3rem;font-weight:800;margin:0">Kategori</h1>
-        <div style="font-size:0.82rem;color:var(--muted)">ID otomatis: <code>NAMATOKO_KATEGORI</code></div>
+        <div style="font-size:0.82rem;color:var(--muted)">ID otomatis: <code>NAMATOKO-KATEGORI</code></div>
       </div>
       <button type="button" class="btn-primary" onclick="openKatModal()">
         <i data-lucide="plus" size="16"></i><span>Kategori</span>
@@ -181,11 +181,8 @@
     const slug = String(nama || '')
       .toUpperCase()
       .replace(/\s*&\s*/g, '&')
-      .replace(/\s+/g, '-')
-      .replace(/[^A-Z0-9&-]/g, '')
-      .replace(/-+/g, '-')
-      .replace(/^-+|-+$/g, '');
-    return `${getStorePrefix()}_${slug || 'KATEGORI'}`;
+      .replace(/[^A-Z0-9&]+/g, '') || 'KATEGORI';
+    return `${getStorePrefix()}-${slug}`;
   }
 
 async function resolveMemberIdAnggota() {
