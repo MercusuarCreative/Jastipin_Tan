@@ -707,7 +707,7 @@
           return;
         }
       }
-      const optionalCols = ['addons', 'deskripsi', 'ranges', 'created_by', 'updated_by'];
+      const optionalCols = ['judul', 'addons', 'deskripsi', 'ranges', 'created_by', 'updated_by'];
       let currentPayload = { ...payload };
       let strippedCols = [];
       let { error } = await window.sb.from('fee').upsert(currentPayload, { onConflict: 'id_fee' });
@@ -727,6 +727,7 @@
           const cachedMeta = JSON.parse(sessionStorage.getItem('jt_fee_meta_fallback_v1') || '{}');
           cachedMeta[idFee] = {
             ...(cachedMeta[idFee] || {}),
+            judul: payload.judul,
             addons: payload.addons,
             deskripsi: payload.deskripsi,
             ranges: payload.ranges
@@ -778,6 +779,7 @@
                 }]);
           return {
             ...d,
+            judul: d.judul ?? meta.judul ?? String(d.id_fee || '').replace(/^FEE-/i, ''),
             deskripsi: d.deskripsi ?? meta.deskripsi ?? '',
             ranges: mergedRanges,
             addons: Array.isArray(d.addons) ? d.addons : (Array.isArray(cachedAddons[d.id_fee]) ? cachedAddons[d.id_fee] : (Array.isArray(meta.addons) ? meta.addons : [])),
