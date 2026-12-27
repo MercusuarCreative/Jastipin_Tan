@@ -461,7 +461,8 @@
               <div style="font-size:0.84rem;font-weight:800">Add-On Tambahan (Opsional)</div>
               <div style="font-size:0.74rem;color:var(--muted)">Tambahan di atas fee utama sesuai kebutuhan toko (mis. Liquid, Flashsale, Packing). Boleh dikosongkan.</div>
             </div>
-            </div>
+            <button type="button" class="btn-ghost" onclick="addAddon(${rIdx})">+ Add-On</button>
+          </div>
           ${(Array.isArray(rule.addons) ? rule.addons : []).map((ad, aIdx) => {
             const isRp = ad.tipe === 'rp';
             const valDisp = isRp ? formatIdr(ad.nilai) : (ad.nilai ?? '');

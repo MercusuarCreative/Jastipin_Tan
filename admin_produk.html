@@ -587,10 +587,51 @@
     loadProduk();
   }
 
+  function ensureSupabaseClient() {
+    if (window.sb && typeof window.sb.from === 'function') return window.sb;
+    if (typeof window.getSupabase === 'function') {
+      window.sb = window.getSupabase();
+      if (window.sb) return window.sb;
+    }
+    const url = window.SUPABASE_URL || window.__SUPABASE_URL__ || localStorage.getItem('sb_url') || '';
+    const key = window.SUPABASE_ANON_KEY || window.__SUPABASE_ANON_KEY__ || localStorage.getItem('sb_anon_key') || '';
+    if (url && key && window.supabase && typeof window.supabase.createClient === 'function') {
+      window.sb = window.supabase.createClient(url, key);
+    }
+    return window.sb || null;
+  }
+
   async function loadProduk() {
-    const { data, error } = await window.sb.from('produk').select('*').order('created_at', { ascending: false });
-    if (error) return showMsg('err', 'Gagal memuat: ' + error.message);
-    allProducts = (data || []).map((row) => ({ ...row, foto_gallery: extractRawGallery(row) }));
+    const sb = ensureSupabaseClient();
+    let rows = null;
+    let loadErr = null;
+    if (sb) {
+      let res = await sb.from('produk').select('*').order('created_at', { ascending: false });
+      if (res.error && /column.*created_at|does not exist/i.test(res.error.message || '')) {
+        res = await sb.from('produk').select('*');
+      }
+      rows = res.data;
+      loadErr = res.error;
+    }
+    if (loadErr) {
+      showMsg('err', 'Gagal memuat dari Supabase: ' + loadErr.message);
+      try {
+        const cached = JSON.parse(sessionStorage.getItem('jt_admin_produk_v1') || '[]');
+        if (Array.isArray(cached) && cached.length) {
+          allProducts = cached.map((row) => ({ ...row, foto_gallery: extractRawGallery(row) }));
+          await hydrateProductPhotos(allProducts);
+          updateKpiAndFilters();
+          renderProduk();
+          return;
+        }
+      } catch (_) {}
+      allProducts = [];
+      updateKpiAndFilters();
+      renderProduk();
+      return;
+    }
+    allProducts = (rows || []).map((row) => ({ ...row, foto_gallery: extractRawGallery(row) }));
+    try { sessionStorage.setItem('jt_admin_produk_v1', JSON.stringify(allProducts)); } catch (_) {}
     await hydrateProductPhotos(allProducts);
     updateKpiAndFilters();
     renderProduk();
@@ -734,13 +775,16 @@
 
   (async function () {
     if (window.lucide) window.lucide.createIcons();
-    await loadStoreProfile();
-    const member = getMemberSession();
+    if (typeof loadStoreProfile === 'function') {
+      try { await loadStoreProfile(); } catch (_) {}
+    }
+    const member = typeof getMemberSession === 'function' ? getMemberSession() : null;
     if (!member || !window.RBAC || !window.RBAC.isAdminRole(member.role)) { location.href = '/'; return; }
     me = member;
-    document.getElementById('admAvatar').textContent = getInitials(member);
+    const av = document.getElementById('admAvatar');
+    if (av && typeof getInitials === 'function') av.textContent = getInitials(member);
     if (window.RBAC.applyRbacVisibility) window.RBAC.applyRbacVisibility(member.role);
-    loadProduk();
+    await loadProduk();
   })();
 </script>
 </body>
