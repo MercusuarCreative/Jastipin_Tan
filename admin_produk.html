@@ -124,6 +124,19 @@
   .kat-kv-lbl { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--muted, #6b7280); }
   .kat-kv-val { font-size: 0.88rem; font-weight: 700; margin-top: 2px; word-break: break-word; }
 
+
+  .prod-card, .prod-card * { touch-action: manipulation; }
+  .admin-mobile-grid, .admin-mobile-grid a, .admin-mobile-grid button, .top-subnav, .top-subnav a, .top-subnav button {
+    pointer-events: auto;
+    touch-action: manipulation;
+  }
+  @media (max-width: 767px) {
+    .prod-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+    .prod-card { border-radius: 14px; }
+    .prod-body { padding: 9px 10px 10px; }
+    .prod-title { font-size: 0.84rem; }
+  }
+
 </style>
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -388,6 +401,29 @@ async function resolveMemberIdAnggota() {
 <script>
   document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.top-subnav a, .top-subnav button, .subnav a, .subnav button, .admin-mobile-grid a, .admin-mobile-grid button').forEach(function (el) {
+      el.style.pointerEvents = 'auto';
+      el.style.touchAction = 'manipulation';
+    });
+  });
+</script>
+
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const grid = document.getElementById('daftarProduk');
+    if (grid && !grid.dataset.tapBound) {
+      grid.dataset.tapBound = '1';
+      grid.addEventListener('click', function (e) {
+        const card = e.target.closest('.prod-card');
+        if (!card) return;
+        const onClickAttr = card.getAttribute('onclick') || '';
+        const m = onClickAttr.match(/openDetail\('([^']+)'\)/);
+        if (m && typeof openDetail === 'function') {
+          openDetail(m[1]);
+        }
+      });
+    }
+    document.querySelectorAll('.admin-mobile-grid a, .admin-mobile-grid button, .top-subnav a, .top-subnav button').forEach(function (el) {
       el.style.pointerEvents = 'auto';
       el.style.touchAction = 'manipulation';
     });
