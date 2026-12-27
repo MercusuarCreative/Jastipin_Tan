@@ -113,6 +113,19 @@
   .msg-ok { color: #166534; background: #dcfce7; padding: 10px 14px; border-radius: 12px; font-weight: 700; margin-bottom: 12px; }
   .msg-err { color: #991b1b; background: #fee2e2; padding: 10px 14px; border-radius: 12px; font-weight: 700; margin-bottom: 12px; }
   .empty-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px; color: var(--muted); grid-column: 1 / -1; }
+
+  .combo-box { position: relative; }
+  .combo-input-wrap { position: relative; display: flex; align-items: center; }
+  .combo-input-wrap .input { padding-right: 34px; }
+  .combo-clear { position: absolute; right: 8px; width: 22px; height: 22px; border-radius: 999px; border: none; background: transparent; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+  .combo-clear:hover { background: var(--surface); color: var(--text); }
+  .combo-menu { position: absolute; left: 0; right: 0; top: calc(100% + 4px); max-height: 210px; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 12px 28px rgba(0,0,0,0.14); z-index: 40; padding: 4px; }
+  .combo-item { width: 100%; text-align: left; border: none; background: transparent; color: var(--text); padding: 8px 10px; border-radius: 8px; font-size: 0.85rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+  .combo-item:hover, .combo-item.active { background: var(--bg); font-weight: 700; }
+  .combo-empty { padding: 8px 10px; font-size: 0.82rem; color: var(--muted); }
+  .varian-list { display: flex; flex-direction: column; gap: 8px; }
+  .varian-row { display: flex; gap: 8px; align-items: center; }
+  .varian-row .input { flex: 1; }
 </style>
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -215,28 +228,38 @@
       </div>
       <div class="form-section">
         <div class="form-section-title">Identitas Produk</div>
+        <div class="field"><label>Deskripsi Produk</label><textarea id="deskripsiProduk" class="input" rows="3" placeholder="Deskripsi singkat produk"></textarea></div>
         <div class="grid-2">
           <div class="field"><label>Nama Produk *</label><input type="text" id="namaProduk" class="input" required placeholder="Contoh: Botol Pero"></div>
           <div class="field"><label>SKU Default</label><input type="text" id="skuDefault" class="input" placeholder="Otomatis jika dikosongkan"></div>
         </div>
         <div class="grid-3">
-          <div class="field"><label>Kategori</label><input type="text" id="kategoriProduk" class="input" placeholder="Contoh: Kebutuhan Harian"></div>
+          <div class="field combo-box" id="kategoriComboBox">
+            <label>Kategori</label>
+            <input type="hidden" id="kategoriProduk">
+            <div class="combo-input-wrap">
+              <input type="text" id="kategoriSearch" class="input" autocomplete="off" placeholder="Cari &amp; pilih kategori..." onfocus="openKategoriMenu()" oninput="filterKategoriMenu()">
+              <button type="button" class="combo-clear" title="Hapus kategori" aria-label="Hapus kategori" onclick="clearKategoriSelection()">×</button>
+            </div>
+            <div id="kategoriMenu" class="combo-menu hidden"></div>
+          </div>
           <div class="field"><label>Brand / Merk</label><input type="text" id="brandProduk" class="input" placeholder="Contoh: Pero"></div>
           <div class="field"><label>Status</label><select id="statusProduk" class="input"><option value="aktif">Aktif</option><option value="draft">Draft</option><option value="non aktif">Non Aktif</option></select></div>
         </div>
       </div>
       <div class="form-section">
-        <div class="form-section-title">Spesifikasi &amp; Jastip</div>
-        <div class="grid-3">
+        <div class="form-section-title">Spesifikasi &amp; Varian</div>
+        <div class="grid-2">
           <div class="field"><label>Berat (gram)</label><input type="number" id="beratGram" class="input" min="0" placeholder="Contoh: 350"></div>
           <div class="field"><label>Satuan</label><input type="text" id="satuanProduk" class="input" value="pcs" placeholder="pcs / set / box"></div>
         </div>
-        <div class="grid-2">
-          <div class="field"><label>Varian Bawaan (pisah koma)</label><input type="text" id="varianDefault" class="input" placeholder="Hitam, Putih, 500ml"></div>
-          <div class="field"><label>Tags (pisah koma)</label><input type="text" id="tagsProduk" class="input" placeholder="terlaris, limited, fragile"></div>
+        <div class="field">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+            <label style="margin:0">Varian Bawaan</label>
+            <button type="button" class="btn-soft" onclick="addVarianRow()"><i data-lucide="plus" size="14"></i>Tambah Varian</button>
+          </div>
+          <div id="varianList" class="varian-list"></div>
         </div>
-        <div class="field"><label>Catatan Jastip</label><input type="text" id="catatanJastip" class="input" placeholder="Contoh: Wajib bubble wrap tebal"></div>
-        <div class="field"><label>Deskripsi Produk</label><textarea id="deskripsiProduk" class="input" rows="3" placeholder="Deskripsi singkat produk"></textarea></div>
       </div>
       <div style="display:flex;gap:10px;justify-content:flex-end">
         <button type="button" class="btn-soft" onclick="closeFormModal()">Batal</button>
@@ -265,7 +288,7 @@
 <script>
   const WATERMARK_LOGO_SRC = '/logo-jastipin-tan.png';
   const produkSignedUrlCache = new Map();
-  let me = null, allProducts = [], fotoItems = [], uploadCounter = 0;
+  let me = null, allProducts = [], allCategories = [], fotoItems = [], uploadCounter = 0;
   let lightboxPhotos = [], lightboxIndex = 0;
 
   const esc = (v) => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -442,9 +465,8 @@
       document.getElementById('statusProduk').value = prod.status || 'aktif';
       document.getElementById('beratGram').value = prod.berat_gram ?? '';
       document.getElementById('satuanProduk').value = prod.satuan || 'pcs';
-      document.getElementById('varianDefault').value = parseList(prod.varian_default).join(', ');
-      document.getElementById('tagsProduk').value = parseList(prod.tags).join(', ');
-      document.getElementById('catatanJastip').value = prod.catatan_jastip || '';
+      setKategoriSelection(prod.kategori || '');
+      renderVarianRows(parseList(prod.varian_default));
       document.getElementById('deskripsiProduk').value = prod.deskripsi_default || '';
       const existing = Array.isArray(prod.foto_gallery) ? prod.foto_gallery : [];
       const resolvedExisting = Array.isArray(prod._resolvedPhotos) && prod._resolvedPhotos.length ? prod._resolvedPhotos : existing;
@@ -452,7 +474,9 @@
     } else {
       document.getElementById('formTitle').textContent = 'Tambah Produk';
       document.getElementById('editIdProduk').value = '';
-      ['namaProduk','skuDefault','kategoriProduk','brandProduk','beratGram','varianDefault','tagsProduk','catatanJastip','deskripsiProduk'].forEach((id) => { document.getElementById(id).value = ''; });
+      ['namaProduk','skuDefault','brandProduk','beratGram','deskripsiProduk'].forEach((id) => { document.getElementById(id).value = ''; });
+      setKategoriSelection('');
+      renderVarianRows([]);
       document.getElementById('satuanProduk').value = 'pcs';
       document.getElementById('statusProduk').value = 'aktif';
       fotoItems = [];
@@ -571,9 +595,7 @@
       brand: document.getElementById('brandProduk').value.trim() || null,
       berat_gram: beratVal === '' ? null : Number(beratVal),
       satuan: document.getElementById('satuanProduk').value.trim() || 'pcs',
-      varian_default: parseList(document.getElementById('varianDefault').value),
-      tags: parseList(document.getElementById('tagsProduk').value),
-      catatan_jastip: document.getElementById('catatanJastip').value.trim() || null,
+      varian_default: getVarianValues(),
       deskripsi_default: document.getElementById('deskripsiProduk').value.trim() || null,
       foto_gallery: fotoUrls,
       status: document.getElementById('statusProduk').value || 'aktif',
@@ -593,8 +615,6 @@
         sku_default: payload.sku_default,
         berat_gram: payload.berat_gram,
         satuan: payload.satuan,
-        catatan_jastip: payload.catatan_jastip,
-        tags: payload.tags,
         varian_default: payload.varian_default,
         brand: payload.brand,
         kategori: payload.kategori,
@@ -668,7 +688,7 @@
     document.getElementById('kpiFoto').textContent = allProducts.reduce((acc, p) => acc + Math.max(Array.isArray(p.foto_gallery) ? p.foto_gallery.length : 0, Array.isArray(p._resolvedPhotos) ? p._resolvedPhotos.length : 0), 0);
     const katSelect = document.getElementById('fKategori');
     const currentKat = katSelect.value;
-    const kats = [...new Set(allProducts.map((p) => p.kategori).filter(Boolean))].sort();
+    const kats = [...new Set([...allCategories.map((c) => c.nama_kategori || c.nama || c.kategori), ...allProducts.map((p) => p.kategori)].filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'));
     katSelect.innerHTML = '<option value="">Semua Kategori</option>' + kats.map((k) => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
     katSelect.value = kats.includes(currentKat) ? currentKat : '';
   }
@@ -769,7 +789,6 @@
         <div class="detail-media-col">${galleryHtml}</div>
         <div class="detail-info-col">
           <p style="margin:0 0 10px;color:var(--muted);line-height:1.5">${esc(p.deskripsi_default || 'Tidak ada deskripsi.')}</p>
-          ${p.catatan_jastip ? `<div class="msg-ok" style="margin-bottom:12px">Catatan Jastip: ${esc(p.catatan_jastip)}</div>` : ''}
           <div class="kv-grid">
             <div class="kv-box"><div class="kv-label">SKU Default</div><div class="kv-val">${esc(p.sku_default || '-')}</div></div>
             <div class="kv-box"><div class="kv-label">Status</div><div class="kv-val">${esc(p.status || 'aktif')}</div></div>
@@ -777,7 +796,6 @@
             <div class="kv-box"><div class="kv-label">Brand</div><div class="kv-val">${esc(p.brand || '-')}</div></div>
             <div class="kv-box"><div class="kv-label">Berat &amp; Satuan</div><div class="kv-val">${esc(p.berat_gram ? `${p.berat_gram} gram` : '-')} (${esc(p.satuan || 'pcs')})</div></div>
             <div class="kv-box"><div class="kv-label">Varian Bawaan</div><div class="kv-val">${esc(variants.join(', ') || '-')}</div></div>
-            <div class="kv-box"><div class="kv-label">Tags</div><div class="kv-val">${esc(tags.join(', ') || '-')}</div></div>
             <div class="kv-box hidden"><div class="kv-label">Dibuat</div><div class="kv-val">${esc(fmtDate(p.created_at))}</div></div>
             <div class="kv-box hidden"><div class="kv-label">Diupdate</div><div class="kv-val">${esc(fmtDate(p.updated_at))}</div></div>
           </div>
@@ -791,6 +809,97 @@
     document.getElementById('fKategori').value = '';
     document.getElementById('fStatus').value = '';
     renderProduk();
+  }
+
+
+  function renderVarianRows(values = []) {
+    const list = document.getElementById('varianList');
+    if (!list) return;
+    const items = Array.isArray(values) && values.length ? values : [''];
+    list.innerHTML = items.map((v, idx) => `
+      <div class="varian-row" data-v-idx="${idx}">
+        <input type="text" class="input varian-input" value="${esc(v)}" placeholder="Contoh: Hitam / 500ml">
+        <button type="button" class="icon-btn danger" title="Hapus varian" aria-label="Hapus varian" onclick="removeVarianRow(this)"><i data-lucide="trash-2" size="14"></i></button>
+      </div>
+    `).join('');
+    if (window.lucide) window.lucide.createIcons();
+  }
+  function addVarianRow(val = '') {
+    const list = document.getElementById('varianList');
+    if (!list) return;
+    const row = document.createElement('div');
+    row.className = 'varian-row';
+    row.innerHTML = `<input type="text" class="input varian-input" value="${esc(val)}" placeholder="Contoh: Putih / 1L"><button type="button" class="icon-btn danger" title="Hapus varian" aria-label="Hapus varian" onclick="removeVarianRow(this)"><i data-lucide="trash-2" size="14"></i></button>`;
+    list.appendChild(row);
+    row.querySelector('input')?.focus();
+    if (window.lucide) window.lucide.createIcons();
+  }
+  function removeVarianRow(btn) {
+    const list = document.getElementById('varianList');
+    const row = btn?.closest('.varian-row');
+    if (!list || !row) return;
+    if (list.children.length <= 1) {
+      const inp = row.querySelector('input');
+      if (inp) inp.value = '';
+      return;
+    }
+    row.remove();
+  }
+  function getVarianValues() {
+    return Array.from(document.querySelectorAll('#varianList .varian-input'))
+      .map((el) => el.value.trim())
+      .filter(Boolean);
+  }
+
+  function setKategoriSelection(val) {
+    const clean = String(val || '').trim();
+    document.getElementById('kategoriProduk').value = clean;
+    document.getElementById('kategoriSearch').value = clean;
+  }
+  function clearKategoriSelection() {
+    setKategoriSelection('');
+    filterKategoriMenu();
+  }
+  function openKategoriMenu() {
+    filterKategoriMenu();
+    document.getElementById('kategoriMenu')?.classList.remove('hidden');
+  }
+  function filterKategoriMenu() {
+    const menu = document.getElementById('kategoriMenu');
+    const q = (document.getElementById('kategoriSearch')?.value || '').toLowerCase().trim();
+    if (!menu) return;
+    const names = allCategories.map((c) => c.nama_kategori || c.nama || c.kategori || '').filter(Boolean);
+    const uniqueNames = [...new Set(names)].sort((a, b) => a.localeCompare(b, 'id'));
+    const filtered = q ? uniqueNames.filter((n) => n.toLowerCase().includes(q)) : uniqueNames;
+    if (!filtered.length) {
+      menu.innerHTML = '<div class="combo-empty">Kategori tidak ditemukan di DB.</div>';
+    } else {
+      menu.innerHTML = filtered.map((n) => `<button type="button" class="combo-item" onclick="selectKategoriItem('${esc(n)}')"><span>${esc(n)}</span></button>`).join('');
+    }
+    menu.classList.remove('hidden');
+  }
+  function selectKategoriItem(name) {
+    setKategoriSelection(name);
+    document.getElementById('kategoriMenu')?.classList.add('hidden');
+  }
+  document.addEventListener('click', (e) => {
+    const box = document.getElementById('kategoriComboBox');
+    if (box && !box.contains(e.target)) {
+      document.getElementById('kategoriMenu')?.classList.add('hidden');
+    }
+  });
+
+  async function loadKategoriMaster() {
+    const sb = ensureSupabaseClient();
+    if (!sb) return;
+    try {
+      let res = await sb.from('kategori').select('*').order('nama_kategori', { ascending: true });
+      if (res.error) res = await sb.from('kategori').select('*');
+      if (!res.error && Array.isArray(res.data)) {
+        allCategories = res.data.filter((c) => (c.status || 'aktif').toLowerCase() !== 'non aktif');
+      }
+    } catch (_) {}
+    updateKpiAndFilters();
   }
 
   function closeDetail() { document.getElementById('detailModal').classList.add('hidden'); }
@@ -816,6 +925,7 @@
     const av = document.getElementById('admAvatar');
     if (av && typeof getInitials === 'function') av.textContent = getInitials(member);
     if (window.RBAC.applyRbacVisibility) window.RBAC.applyRbacVisibility(member.role);
+    await loadKategoriMaster();
     await loadProduk();
   })();
 </script>
