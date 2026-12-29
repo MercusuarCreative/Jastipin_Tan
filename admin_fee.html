@@ -188,9 +188,10 @@
     padding-top: 12px;
     border-top: 1px dashed var(--border, #e5e7eb);
   }
+  .input.upper-title { text-transform: uppercase; }
   .addon-row {
     display: grid;
-    grid-template-columns: 1fr 120px 100px auto auto;
+    grid-template-columns: 1fr 120px 100px auto 34px;
     gap: 8px;
     align-items: end;
     padding: 9px 12px;
@@ -199,8 +200,39 @@
     border: 1px solid var(--border, #e5e7eb);
     margin-bottom: 8px;
   }
+  .addon-aktif-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+  .addon-aktif-wrap input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: #2563eb;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
   @media (max-width: 767px) {
-    .addon-row { grid-template-columns: 1fr 1fr; }
+    .addon-row {
+      grid-template-columns: 1fr 1fr;
+      align-items: end;
+    }
+    .addon-row .addon-name-field { grid-column: 1 / -1; }
+    .addon-row .addon-actions-mobile {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 2px;
+    }
   }
   .addon-chip {
     display: inline-flex;
@@ -355,10 +387,27 @@
   window.onRuleJudulChange = function (rIdx, val) {
     const rule = rulesList[rIdx];
     if (!rule) return;
-    rule.judul = val;
+    const upper = String(val || '').toUpperCase();
+    rule.judul = upper;
     if (!rule._savedInDb || /^FEE_ATURAN_/i.test(String(rule.id_fee || ''))) {
-      rule.id_fee = makeFeeId(val);
-      renderRules();
+      rule.id_fee = makeFeeId(upper || 'ATURAN');
+      const idEl = document.querySelector('.rule-card div[style*="monospace"]');
+      if (idEl) idEl.textContent = rule.id_fee;
+    }
+  };
+
+  window.onRangeAtasChange = function (rIdx, gIdx, val) {
+    const rule = rulesList[rIdx];
+    if (!rule || !Array.isArray(rule.ranges)) return;
+    const num = Number(val || 0);
+    rule.ranges[gIdx].harga_atas = num;
+    // Auto-sync next range's harga_bawah in real time when user fills previous range after clicking + Range Harga
+    const nextIdx = gIdx + 1;
+    if (nextIdx < rule.ranges.length && num > 0) {
+      const nextBawah = num + 1;
+      rule.ranges[nextIdx].harga_bawah = nextBawah;
+      const nextEl = document.querySelector(`.range-bawah-input[data-ridx="${rIdx}"][data-gidx="${nextIdx}"]`);
+      if (nextEl) nextEl.value = formatIdr(nextBawah);
     }
   };
 
@@ -441,15 +490,13 @@
         <div class="range-row">
           <div class="field">
             <label>Harga Bawah (Rp)</label>
-            <input type="text" inputmode="numeric" class="input" value="${escHtml(formatIdr(rg.harga_bawah))}"
-              oninput="this.value = formatIdr(this.value)"
-              onchange="rulesList[${rIdx}].ranges[${gIdx}].harga_bawah = parseIdr(this.value)">
+            <input type="text" inputmode="numeric" class="input range-bawah-input" data-ridx="${rIdx}" data-gidx="${gIdx}" value="${escHtml(formatIdr(rg.harga_bawah))}"
+              oninput="this.value = formatIdr(this.value); rulesList[${rIdx}].ranges[${gIdx}].harga_bawah = parseIdr(this.value);">
           </div>
           <div class="field">
             <label>Harga Atas (Rp)</label>
-            <input type="text" inputmode="numeric" class="input" value="${escHtml(formatIdr(rg.harga_atas))}"
-              oninput="this.value = formatIdr(this.value)"
-              onchange="rulesList[${rIdx}].ranges[${gIdx}].harga_atas = parseIdr(this.value)">
+            <input type="text" inputmode="numeric" class="input range-atas-input" data-ridx="${rIdx}" data-gidx="${gIdx}" value="${escHtml(formatIdr(rg.harga_atas))}"
+              oninput="this.value = formatIdr(this.value); onRangeAtasChange(${rIdx}, ${gIdx}, parseIdr(this.value));">
           </div>
           <div class="field">
             <label>Nilai Fee</label>
@@ -486,12 +533,13 @@
         </div>
         <div class="rule-grid">
           <div class="field">
-            <label>Judul Aturan</label>
-            <input class="input" placeholder="Contoh: Normal, Flashsale, Liquid" value="${escHtml(rule.judul || '')}" onchange="onRuleJudulChange(${rIdx}, this.value)">
+            <label>Judul Aturan *</label>
+            <input class="input upper-title" value="${escHtml(String(rule.judul || '').toUpperCase())}"
+              oninput="this.value = this.value.toUpperCase(); onRuleJudulChange(${rIdx}, this.value)">
           </div>
           <div class="field">
             <label>Deskripsi</label>
-            <input class="input" placeholder="Contoh: Berlaku untuk barang titipan normal" value="${escHtml(rule.deskripsi || '')}" onchange="rulesList[${rIdx}].deskripsi=this.value">
+            <input class="input" value="${escHtml(rule.deskripsi || '')}" oninput="rulesList[${rIdx}].deskripsi=this.value">
           </div>
         </div>
         <div>${rangesHtml}</div>
@@ -499,7 +547,6 @@
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
             <div>
               <div style="font-size:0.84rem;font-weight:800">Add-On Tambahan (Opsional)</div>
-              <div style="font-size:0.74rem;color:var(--muted)">Tambahan di atas fee utama sesuai kebutuhan toko (mis. Liquid, Flashsale, Packing). Boleh dikosongkan.</div>
             </div>
             <button type="button" class="btn-ghost" onclick="addAddon(${rIdx})">+ Add-On</button>
           </div>
@@ -508,9 +555,9 @@
             const valDisp = isRp ? formatIdr(ad.nilai) : (ad.nilai ?? '');
             return `
               <div class="addon-row">
-                <div class="field">
+                <div class="field addon-name-field">
                   <label>Nama Add-On</label>
-                  <input class="input" placeholder="Contoh: Liquid, Flashsale, Fragile" value="${escHtml(ad.nama || '')}" onchange="rulesList[${rIdx}].addons[${aIdx}].nama=this.value">
+                  <input class="input" value="${escHtml(ad.nama || '')}" oninput="rulesList[${rIdx}].addons[${aIdx}].nama=this.value">
                 </div>
                 <div class="field">
                   <label>Nilai</label>
@@ -525,10 +572,11 @@
                     <option value="persen" ${!isRp ? 'selected' : ''}>%</option>
                   </select>
                 </div>
-                <label style="display:inline-flex;align-items:center;gap:5px;font-size:0.78rem;padding-bottom:8px;cursor:pointer">
-                  <input type="checkbox" ${ad.aktif !== false ? 'checked' : ''} onchange="rulesList[${rIdx}].addons[${aIdx}].aktif=this.checked"> Aktif
+                <label class="addon-aktif-wrap">
+                  <input type="checkbox" ${ad.aktif !== false ? 'checked' : ''} onchange="rulesList[${rIdx}].addons[${aIdx}].aktif=this.checked">
+                  <span>Aktif</span>
                 </label>
-                <div class="field">
+                <div class="field" style="align-items:flex-end">
                   <button type="button" class="icon-btn danger" title="Hapus Add-On" onclick="removeAddon(${rIdx},${aIdx})">
                     <i data-lucide="trash-2" size="15"></i>
                   </button>
@@ -674,23 +722,40 @@
     const uid = await resolveMemberIdAnggota();
     if (!uid) { showFeeMsg('Sesi id_anggota tidak ditemukan. Silakan login ulang.', true); return; }
     const now = new Date().toISOString();
-    const judul = String(rule.judul || '').trim() || 'Aturan Fee';
+    const judul = String(rule.judul || '').trim().toUpperCase();
+    if (!judul) {
+      showFeeMsg('Judul aturan wajib diisi.', true);
+      return;
+    }
     const idFee = normalizeFeeId(rule._needsFormatFix ? '' : rule.id_fee, judul);
     const ranges = (Array.isArray(rule.ranges) ? rule.ranges : []).map((rg) => {
       const val = Number(rg.nilai_fee || 0);
       const tipe = (rg.tipe_fee === 'rp' || val > 100) ? 'rp' : 'persen';
-      return { ...rg, nilai_fee: val, tipe_fee: tipe };
+      return {
+        harga_bawah: Number(rg.harga_bawah || 0),
+        harga_atas: Number(rg.harga_atas || 0),
+        nilai_fee: val,
+        tipe_fee: tipe
+      };
     });
-    const firstRange = ranges[0] || { harga_bawah: 0, harga_atas: 0, nilai_fee: 0, tipe_fee: 'persen' };
+    const hasValidRange = ranges.some((rg) =>
+      rg.harga_atas > 0 && rg.harga_atas > rg.harga_bawah && rg.nilai_fee > 0 && (rg.tipe_fee === 'rp' || rg.tipe_fee === 'persen')
+    );
+    if (!hasValidRange) {
+      showFeeMsg('Minimal harus ada 1 range harga lengkap (Harga Bawah, Harga Atas, Nilai Fee, dan Tipe).', true);
+      return;
+    }
 
     const payload = {
       id_fee: idFee,
       judul,
       deskripsi: String(rule.deskripsi || '').trim(),
-      addons: Array.isArray(rule.addons) ? rule.addons.map(a => ({ nama: String(a.nama||'').trim(), nilai: Number(a.nilai||0), tipe: a.tipe==='persen'?'persen':'rp', aktif: a.aktif!==false })) : [],
+      addons: Array.isArray(rule.addons)
+        ? rule.addons
+            .filter(a => a && String(a.nama || '').trim())
+            .map(a => ({ nama: String(a.nama || '').trim(), nilai: Number(a.nilai || 0), tipe: a.tipe === 'persen' ? 'persen' : 'rp', aktif: a.aktif !== false }))
+        : [],
       ranges,
-      nilai_fee: Number(firstRange.nilai_fee || 0),
-      tipe_fee: firstRange.tipe_fee === 'rp' ? 'rp' : 'persen',
       created_at: rule.created_at || now,
       created_by: rule.created_by || uid,
       updated_at: now,
