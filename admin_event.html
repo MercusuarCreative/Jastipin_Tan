@@ -18,6 +18,7 @@
   .search-box { position: relative; min-width: 220px; flex: 0 1 300px; }
   .input { width: 100%; padding: 9px 13px; border: 1px solid var(--border); border-radius: 11px; background: var(--bg); color: var(--text); font-size: 0.86rem; box-sizing: border-box; }
   .input.cap-title { text-transform: capitalize; }
+  .input.upper-title { text-transform: uppercase; }
   .input:focus { outline: none; border-color: var(--brand); }
   .event-cards-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 22px; }
   @media (min-width: 760px) { .event-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -177,7 +178,7 @@
       <input type="hidden" id="editMode" value="0">
       <input type="hidden" id="fIdEvent">
       <div class="form-row-2">
-        <div class="field"><label>Nama Event *</label><input type="text" id="fNamaEvent" class="input cap-title" oninput="capField(this)" required></div>
+        <div class="field"><label>Nama Event *</label><input type="text" id="fNamaEvent" class="input upper-title" oninput="upperField(this)" required></div>
         <div class="field"><label>Lokasi *</label><input type="text" id="fLokasi" class="input cap-title" oninput="capField(this)" required></div>
       </div>
       <div class="field">
@@ -378,9 +379,20 @@
   function capText(s) {
     return String(s || '').replace(/\S+/g, (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
   }
+  function upperText(s) {
+    return String(s || '').toUpperCase();
+  }
   function capField(el) {
     const pos = el.selectionStart;
     const next = capText(el.value);
+    if (el.value !== next) {
+      el.value = next;
+      if (typeof pos === 'number') el.setSelectionRange(pos, pos);
+    }
+  }
+  function upperField(el) {
+    const pos = el.selectionStart;
+    const next = upperText(el.value);
     if (el.value !== next) {
       el.value = next;
       if (typeof pos === 'number') el.setSelectionRange(pos, pos);
@@ -894,7 +906,7 @@
         <article class="ev-card ${phase.cardCls || ''}" onclick="goToEventDetail('${esc(id)}')">
           <div class="ev-card-head">
             <div style="min-width:0">
-              <h3 style="font-size:1.05rem;font-weight:800;margin:0">${esc(capText(ev.nama_event || '-'))}</h3>
+              <h3 style="font-size:1.05rem;font-weight:800;margin:0;text-transform:uppercase">${esc(upperText(ev.nama_event || '-'))}</h3>
               <div style="font-size:0.58rem;font-weight:600;color:var(--muted);margin-top:3px;letter-spacing:0.02em;line-height:1.25;word-break:break-all">${esc(id)}</div>
             </div>
           </div>
@@ -924,7 +936,7 @@
       return `
         <tr onclick="goToEventDetail('${esc(id)}')" style="cursor:pointer">
           <td style="font-weight:700;font-size:0.72rem">${esc(id)}</td>
-          <td style="font-weight:800">${esc(capText(ev.nama_event || '-'))}</td>
+          <td style="font-weight:800;text-transform:uppercase">${esc(upperText(ev.nama_event || '-'))}</td>
           <td>${esc(capText(lokasi))}</td>
           <td>${esc(feeTxt)}</td>
           <td>${esc(fmtDateId(ev.tanggal_mulai))}</td>
@@ -979,7 +991,7 @@
     editMode.value = '1';
     modalTitle.textContent = 'Edit Event';
     fIdEvent.value = ev.id_event || ev.id;
-    fNamaEvent.value = capText(ev.nama_event || '');
+    fNamaEvent.value = upperText(ev.nama_event || '');
     fLokasi.value = capText(ev.lokasi || [ev.kota, ev.negara].filter(Boolean).join(' / '));
     const currentFee = ev.id_fee ?? ev.fee_id ?? '';
     if (!feeList.length) await loadFeeOptions(currentFee);
@@ -1008,7 +1020,7 @@
     const lokasi = ev.lokasi || [ev.kota, ev.negara].filter(Boolean).join(' / ') || '-';
     const feeTxt = getFeeDisplay(ev);
     const countBrg = catalogCounts[String(id)] || 0;
-    detailTitle.textContent = capText(ev.nama_event || '-');
+    detailTitle.textContent = upperText(ev.nama_event || '-');
     detailSub.textContent = `${id} • ${phase.label}`;
     detailPageLink.href = `/admin_event_detail.html?event=${encodeURIComponent(id)}`;
     detailKatalogLink.href = `/admin_katalog.html?event=${encodeURIComponent(id)}`;
@@ -1059,7 +1071,7 @@
 
       const payload = {
         id_event: id,
-        nama_event: capText(fNamaEvent.value),
+        nama_event: upperText(fNamaEvent.value),
         lokasi: fLokasi.value.trim() ? capText(fLokasi.value) : null,
         id_fee: selectedFee,
         tanggal_mulai: fMulai.value || null,

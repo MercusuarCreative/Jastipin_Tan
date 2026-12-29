@@ -39,6 +39,7 @@
   .field { margin-bottom: 12px; }
   .field label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 5px; }
   .input, textarea.input, select.input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); color: var(--text); font-size: 0.88rem; box-sizing: border-box; }
+  .input.cap-title { text-transform: capitalize; }
   .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
   @media (min-width: 640px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
   .grid-3 { display: grid; grid-template-columns: 1fr; gap: 10px; }
@@ -68,7 +69,7 @@
   .prod-thumb-ph { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 0.72rem; font-weight: 700; }
   .prod-watermark { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; display: flex; align-items: center; justify-content: center; z-index: 6; }
   .prod-watermark img { width: 42px; height: 42px; object-fit: contain; border-radius: 999px; opacity: 0.45; background: rgba(255, 255, 255, 0.72); padding: 3px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16); }
-.detail-layout { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+  .detail-layout { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
   @media (min-width: 820px) {
     .detail-layout.has-media { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 20px; }
   }
@@ -132,6 +133,11 @@
   .varian-pkg-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) 105px 120px auto; gap: 8px; align-items: end; }
   @media (max-width: 680px) { .varian-pkg-grid { grid-template-columns: 1fr 1fr; } .varian-pkg-varian { grid-column: 1 / -1; } }
   .varian-mini-lbl { display: block; font-size: 0.72rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+
+  .toast-banner { position: fixed; top: 82px; right: 20px; z-index: 1300; max-width: 360px; padding: 11px 15px; border-radius: 13px; border: 1px solid var(--border); background: var(--surface); color: var(--text); box-shadow: 0 14px 36px rgba(0,0,0,0.2); font-size: 0.83rem; font-weight: 700; display: none; }
+  .toast-banner.show { display: block; }
+  .toast-banner.ok { border-color: #bbf7d0; background: #f0fdf4; color: #166534; }
+  .toast-banner.err { border-color: #fecaca; background: #fef2f2; color: #991b1b; }
 </style>
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -195,7 +201,7 @@
     <div id="msg"></div>
 
     <section class="toolbar">
-      <input type="text" id="qSearch" class="input" style="flex:1 1 220px" placeholder="Cari nama, SKU, kategori, brand, tag..." oninput="renderProduk()">
+      <input type="text" id="qSearch" class="input" style="flex:1 1 220px" placeholder="Cari nama, SKU, kategori, brand, tag..." oninput="debouncedRenderProduk()">
       <select id="fKategori" class="input" style="width:auto;min-width:150px" onchange="renderProduk()">
         <option value="">Semua Kategori</option>
       </select>
@@ -235,7 +241,7 @@
       <div class="form-section">
         <div class="form-section-title">Identitas Produk</div>
         <div class="grid-2">
-          <div class="field"><label>Nama Produk *</label><input type="text" id="namaProduk" class="input" required placeholder="Contoh: Botol Pero"></div>
+          <div class="field"><label>Nama Produk *</label><input type="text" id="namaProduk" class="input cap-title" oninput="capField(this)" required placeholder="Contoh: Laptop Asus"></div>
           <div class="field"><label>SKU Default</label><input type="text" id="skuDefault" class="input" placeholder="Otomatis jika dikosongkan"></div>
         </div>
         <div class="grid-3">
@@ -284,11 +290,20 @@
   </div>
 </div>
 
+<div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
+
 <script>
   const WATERMARK_LOGO_SRC = '/logo-jastipin-tan.png';
+  const PRODUK_CACHE_KEY = 'jt_admin_produk_v2';
+  const KATEGORI_CACHE_KEY = 'jt_admin_kategori_v1';
+  const CACHE_TTL_MS = 5 * 60 * 1000;
   const produkSignedUrlCache = new Map();
+
   let me = null, allProducts = [], allCategories = [], fotoItems = [], uploadCounter = 0;
   let lightboxPhotos = [], lightboxIndex = 0;
+  let lastDataHash = '';
+  let loadSeq = 0;
+  let searchDebounceTimer = null;
 
   const esc = (v) => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   const normalizePhotoUrl = (url) => (!url || typeof url !== 'string') ? '' : url.trim();
@@ -297,8 +312,98 @@
   const fmtDate = (d) => d ? new Date(d).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : '-';
   const showMsg = (type, text) => { document.getElementById('msg').innerHTML = `<div class="${type === 'ok' ? 'msg-ok' : 'msg-err'}">${esc(text)}</div>`; };
 
+  function capText(s) {
+    return String(s || '').replace(/\S+/g, (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
+  }
+  function capField(el) {
+    const pos = el.selectionStart;
+    const next = capText(el.value);
+    if (el.value !== next) {
+      el.value = next;
+      if (typeof pos === 'number') el.setSelectionRange(pos, pos);
+    }
+  }
+
+  function showToast(msg, type = 'ok') {
+    const el = document.getElementById('toastBanner');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'toast-banner show ' + type;
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+  }
+
+  function readSessionCache(key, ttlMs = CACHE_TTL_MS) {
+    try {
+      const raw = sessionStorage.getItem(key);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed.ts !== 'number') return null;
+      if (Date.now() - parsed.ts > ttlMs) return null;
+      return parsed.data;
+    } catch (_) { return null; }
+  }
+  function writeSessionCache(key, data) {
+    try { sessionStorage.setItem(key, JSON.stringify({ data, ts: Date.now() })); } catch (_) {}
+  }
+  function computeProdukHash(list) {
+    return (list || [])
+      .map((p) => `${p.id_produk}|${p.nama_produk}|${p.sku_default}|${p.kategori}|${p.brand}|${p.status}|${(p.foto_gallery || []).length}|${p.updated_at || ''}`)
+      .join('~');
+  }
+  function debouncedRenderProduk() {
+    clearTimeout(searchDebounceTimer);
+    searchDebounceTimer = setTimeout(renderProduk, 110);
+  }
+
   function getStoreLogoUrl() {
     return window.storeProfile?.logo_url || '/logo-jastipin-tan.png?v=20261220';
+  }
+
+  function buildProductShareUrl(id) {
+    const url = new URL(location.href);
+    url.searchParams.set('produk', id);
+    return url.toString();
+  }
+
+  async function shareProduk(id) {
+    const p = allProducts.find((x) => String(x.id_produk) === String(id));
+    if (!p) return;
+    const title = capText(p.nama_produk || 'Produk');
+    const url = buildProductShareUrl(p.id_produk);
+    const desc = (p.deskripsi_default || '').trim();
+    const parts = [title];
+    if (p.brand) parts.push(`Brand: ${p.brand}`);
+    if (desc) parts.push(desc.slice(0, 140));
+    const text = parts.join(' • ');
+
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, text, url });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+
+    const sharePayload = `${text}\n${url}`;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(sharePayload);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = sharePayload;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      showToast(`Link "${title}" disalin ke clipboard.`, 'ok');
+    } catch (_) {
+      showToast('Gagal menyalin link produk.', 'err');
+    }
   }
 
   function parseProdukStorageRef(url) {
@@ -455,9 +560,9 @@
   function openFormModal(prod = null) {
     clearLocalPreviews();
     if (prod) {
-      document.getElementById('formTitle').textContent = `Edit Produk: ${prod.nama_produk}`;
+      document.getElementById('formTitle').textContent = `Edit Produk: ${capText(prod.nama_produk)}`;
       document.getElementById('editIdProduk').value = prod.id_produk;
-      document.getElementById('namaProduk').value = prod.nama_produk || '';
+      document.getElementById('namaProduk').value = capText(prod.nama_produk || '');
       document.getElementById('skuDefault').value = prod.sku_default || '';
       document.getElementById('kategoriProduk').value = prod.kategori || '';
       document.getElementById('brandProduk').value = prod.brand || '';
@@ -573,7 +678,8 @@
   async function submitProduk(e) {
     e.preventDefault();
     if (fotoItems.some((x) => x.uploading)) return showMsg('err', 'Tunggu upload foto selesai.');
-    const nama = document.getElementById('namaProduk').value.trim();
+    const rawNama = document.getElementById('namaProduk').value.trim();
+    const nama = capText(rawNama);
     if (!nama) return showMsg('err', 'Nama produk wajib diisi.');
     const editId = document.getElementById('editIdProduk').value.trim();
     const skuInput = document.getElementById('skuDefault').value.trim();
@@ -620,7 +726,7 @@
     if (error) { btnSubmit.disabled = false; return showMsg('err', 'Gagal simpan: ' + error.message); }
     closeFormModal();
     showMsg('ok', editId ? `Produk "${nama}" diperbarui.` : `Produk "${nama}" berhasil disimpan.`);
-    loadProduk();
+    loadProduk(true);
   }
 
   function ensureSupabaseClient() {
@@ -637,40 +743,64 @@
     return window.sb || null;
   }
 
-  async function loadProduk() {
+  async function loadProduk(forceRefresh = false) {
+    const reqId = ++loadSeq;
+    let hadCached = false;
+    if (!forceRefresh) {
+      const cached = readSessionCache(PRODUK_CACHE_KEY);
+      if (Array.isArray(cached) && cached.length) {
+        allProducts = cached.map((row) => ({ ...row, foto_gallery: extractRawGallery(row) }));
+        lastDataHash = computeProdukHash(allProducts);
+        hadCached = true;
+        updateKpiAndFilters();
+        renderProduk();
+        hydrateProductPhotos(allProducts).then(() => { if (reqId === loadSeq) renderProduk(); });
+      }
+    }
+
     const sb = ensureSupabaseClient();
     let rows = null;
     let loadErr = null;
+    const selectCols = 'id_produk,sku_default,nama_produk,kategori,brand,negara_asal,berat_gram,varian_default,deskripsi_default,catatan_jastip,tags,foto_gallery,status,created_at,updated_at';
     if (sb) {
-      let res = await sb.from('produk').select('*').order('created_at', { ascending: false });
-      if (res.error && /column.*created_at|does not exist/i.test(res.error.message || '')) {
-        res = await sb.from('produk').select('*');
+      let res = await sb.from('produk').select(selectCols).order('created_at', { ascending: false }).limit(500);
+      if (res.error && /column .* does not exist/i.test(res.error.message || '')) {
+        res = await sb.from('produk').select('id_produk,sku_default,nama_produk,kategori,brand,berat_gram,varian_default,deskripsi_default,foto_gallery,status,updated_at').limit(500);
       }
       rows = res.data;
       loadErr = res.error;
     }
+
+    if (reqId !== loadSeq) return;
+
     if (loadErr) {
-      showMsg('err', 'Gagal memuat dari Supabase: ' + loadErr.message);
-      try {
-        const cached = JSON.parse(sessionStorage.getItem('jt_admin_produk_v1') || '[]');
-        if (Array.isArray(cached) && cached.length) {
-          allProducts = cached.map((row) => ({ ...row, foto_gallery: extractRawGallery(row) }));
-          await hydrateProductPhotos(allProducts);
-          updateKpiAndFilters();
-          renderProduk();
-          return;
-        }
-      } catch (_) {}
-      allProducts = [];
-      updateKpiAndFilters();
-      renderProduk();
+      if (!hadCached) {
+        showMsg('err', 'Gagal memuat dari Supabase: ' + loadErr.message);
+        allProducts = [];
+        updateKpiAndFilters();
+        renderProduk();
+      }
       return;
     }
-    allProducts = (rows || []).map((row) => ({ ...row, foto_gallery: extractRawGallery(row) }));
-    try { sessionStorage.setItem('jt_admin_produk_v1', JSON.stringify(allProducts)); } catch (_) {}
-    await hydrateProductPhotos(allProducts);
-    updateKpiAndFilters();
-    renderProduk();
+
+    const nextProducts = (rows || []).map((row) => ({ ...row, foto_gallery: extractRawGallery(row) }));
+    const nextHash = computeProdukHash(nextProducts);
+    allProducts = nextProducts;
+    writeSessionCache(PRODUK_CACHE_KEY, allProducts);
+
+    if (nextHash !== lastDataHash || !hadCached) {
+      lastDataHash = nextHash;
+      await hydrateProductPhotos(allProducts);
+      if (reqId !== loadSeq) return;
+      updateKpiAndFilters();
+      renderProduk();
+    }
+
+    const urlProd = new URLSearchParams(location.search).get('produk');
+    if (urlProd && !window._openedFromUrl) {
+      window._openedFromUrl = true;
+      openDetail(urlProd);
+    }
   }
 
   function updateKpiAndFilters() {
@@ -705,10 +835,11 @@
       const photos = (Array.isArray(p._resolvedPhotos) && p._resolvedPhotos.length ? p._resolvedPhotos : rawPhotos).filter(Boolean);
       const photoCount = Math.max(rawPhotos.length, photos.length);
       const img = photos[0] || '';
+      const displayName = capText(p.nama_produk);
       const imgHtml = img
-        ? `<img src="${esc(img)}" alt="${esc(p.nama_produk)}" class="prod-thumb" loading="lazy" onerror="if(this.dataset.fb){this.style.display='none';this.nextElementSibling.style.display='flex';return;}this.dataset.fb='1';this.src=this.src.replace('/object/public/','/object/sign/');"><div class="prod-thumb-ph" style="display:none">Tanpa Foto</div>`
+        ? `<img src="${esc(img)}" alt="${esc(displayName)}" class="prod-thumb" loading="lazy" onerror="if(this.dataset.fb){this.style.display='none';this.nextElementSibling.style.display='flex';return;}this.dataset.fb='1';this.src=this.src.replace('/object/public/','/object/sign/');"><div class="prod-thumb-ph" style="display:none">Tanpa Foto</div>`
         : `<div class="prod-thumb-ph">Tanpa Foto</div>`;
-      return `<article class="prod-card" data-id="${esc(p.id_produk)}" role="button" tabindex="0" onclick="openDetail('${esc(p.id_produk)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDetail('${esc(p.id_produk)}');}"><div class="prod-media">${imgHtml}${img ? `<div class="prod-watermark"><img src="${esc(storeLogoUrl)}" alt="" onerror="if(this.dataset.wmfb){this.style.display='none';return;}this.dataset.wmfb='1';this.src='/logo-jastipin-tan.png';"></div>` : ''}</div><div class="prod-body"><div class="prod-meta"><span class="pill">${esc(p.status || 'aktif')}</span><span class="pill">${photoCount} foto</span></div><h3 class="prod-title">${esc(p.nama_produk)}</h3><p class="prod-desc">${esc(p.deskripsi_default || 'Belum ada deskripsi.')}</p><div class="prod-foot"><span>${esc(p.sku_default || p.id_produk)}</span><span>${esc(p.brand || '-')}</span></div></div></article>`;
+      return `<article class="prod-card" data-id="${esc(p.id_produk)}" role="button" tabindex="0" onclick="openDetail('${esc(p.id_produk)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDetail('${esc(p.id_produk)}');}"><div class="prod-media">${imgHtml}${img ? `<div class="prod-watermark"><img src="${esc(storeLogoUrl)}" alt="" onerror="if(this.dataset.wmfb){this.style.display='none';return;}this.dataset.wmfb='1';this.src='/logo-jastipin-tan.png';"></div>` : ''}</div><div class="prod-body"><div class="prod-meta"><span class="pill">${esc(p.status || 'aktif')}</span><span class="pill">${photoCount} foto</span></div><h3 class="prod-title">${esc(displayName)}</h3><p class="prod-desc">${esc(p.deskripsi_default || 'Belum ada deskripsi.')}</p><div class="prod-foot"><span>${esc(p.sku_default || p.id_produk)}</span><span>${esc(p.brand || '-')}</span></div></div></article>`;
     }).join('');
     if (window.lucide) window.lucide.createIcons();
   }
@@ -738,12 +869,11 @@
   }
 
   function openDetail(id) {
-    const p = allProducts.find((x) => x.id_produk === id);
+    const p = allProducts.find((x) => String(x.id_produk) === String(id));
     if (!p) return;
+    const displayName = capText(p.nama_produk);
     const rawPhotos = Array.isArray(p.foto_gallery) ? p.foto_gallery : [];
     const photos = (Array.isArray(p._resolvedPhotos) && p._resolvedPhotos.length ? p._resolvedPhotos : rawPhotos).filter(Boolean);
-    const variants = parseList(p.varian_default);
-    const tags = parseList(p.tags);
     const storeLogoUrl = getStoreLogoUrl();
     const multi = photos.length > 1;
     const galleryHtml = !photos.length
@@ -752,7 +882,7 @@
           <div class="detail-slider" id="detailSlider" onscroll="syncDetailSliderState()">
             ${photos.map((u, idx) => `
               <div class="detail-slide" data-idx="${idx}" onclick="openLightbox('${esc(u)}', window._detailPhotos || [])">
-                <img class="detail-photo" src="${esc(u)}" alt="${esc(p.nama_produk)} (${idx + 1})" onerror="if(this.dataset.fb){this.style.display='none';this.nextElementSibling.style.display='flex';return;}this.dataset.fb='1';this.src=this.src.replace('/object/public/','/object/sign/');">
+                <img class="detail-photo" src="${esc(u)}" alt="${esc(displayName)} (${idx + 1})" onerror="if(this.dataset.fb){this.style.display='none';this.nextElementSibling.style.display='flex';return;}this.dataset.fb='1';this.src=this.src.replace('/object/public/','/object/sign/');">
                 <div class="prod-thumb-ph" style="display:none;color:#fff">Tanpa Foto</div>
                 <div class="detail-watermark"><img src="${esc(storeLogoUrl)}" alt="Watermark" onerror="if(this.dataset.wmfb){this.style.display='none';return;}this.dataset.wmfb='1';this.src='/logo-jastipin-tan.png';"></div>
               </div>
@@ -770,11 +900,12 @@
     document.getElementById('detailContent').innerHTML = `
       <div class="modal-top">
         <div>
-          <h2 style="margin:0;font-size:1.15rem;font-weight:800">${esc(p.nama_produk)}</h2>
+          <h2 style="margin:0;font-size:1.15rem;font-weight:800">${esc(displayName)}</h2>
           <div style="font-size:0.74rem;color:var(--muted);margin-top:2px">${esc(p.sku_default || p.id_produk)}</div>
         </div>
         <div style="display:flex;gap:6px">
-          <button type="button" class="icon-btn danger" title="Hapus" aria-label="Hapus" onclick="closeDetail();deleteById('${esc(p.id_produk)}','${esc(p.nama_produk)}')"><i data-lucide="trash-2" size="15"></i></button>
+          <button type="button" class="icon-btn" title="Bagikan Produk" aria-label="Bagikan Produk" onclick="shareProduk('${esc(p.id_produk)}')"><i data-lucide="share-2" size="15"></i></button>
+          <button type="button" class="icon-btn danger" title="Hapus" aria-label="Hapus" onclick="closeDetail();deleteById('${esc(p.id_produk)}','${esc(displayName)}')"><i data-lucide="trash-2" size="15"></i></button>
           <button type="button" class="icon-btn" title="Edit" aria-label="Edit" onclick="closeDetail();editById('${esc(p.id_produk)}')"><i data-lucide="pencil" size="15"></i></button>
           <button type="button" class="icon-btn" title="Tutup" aria-label="Tutup" onclick="closeDetail()"><i data-lucide="x" size="16"></i></button>
         </div>
@@ -788,7 +919,6 @@
             <div class="kv-box"><div class="kv-label">Status</div><div class="kv-val">${esc(p.status || 'aktif')}</div></div>
             <div class="kv-box"><div class="kv-label">Kategori</div><div class="kv-val">${esc(p.kategori || '-')}</div></div>
             <div class="kv-box"><div class="kv-label">Brand</div><div class="kv-val">${esc(p.brand || '-')}</div></div>
-            
             <div class="kv-box" style="grid-column:1/-1"><div class="kv-label">Varian Produk</div><div class="kv-val">${esc(normalizeVarianPackages(p.varian_default, p.berat_gram).map((x) => `${x.varian || '-'} (qty: ${x.jumlah})`).join(' • ') || '-')}</div></div>
             <div class="kv-box hidden"><div class="kv-label">Dibuat</div><div class="kv-val">${esc(fmtDate(p.created_at))}</div></div>
             <div class="kv-box hidden"><div class="kv-label">Diupdate</div><div class="kv-val">${esc(fmtDate(p.updated_at))}</div></div>
@@ -804,7 +934,6 @@
     document.getElementById('fStatus').value = '';
     renderProduk();
   }
-
 
   function normalizeVarianPackages(raw, fallbackBerat = null) {
     let arr = raw;
@@ -924,13 +1053,20 @@
   });
 
   async function loadKategoriMaster() {
+    const cached = readSessionCache(KATEGORI_CACHE_KEY);
+    if (Array.isArray(cached) && cached.length) {
+      allCategories = cached;
+      updateKpiAndFilters();
+      return;
+    }
     const sb = ensureSupabaseClient();
     if (!sb) return;
     try {
-      let res = await sb.from('kategori').select('*').order('nama_kategori', { ascending: true });
-      if (res.error) res = await sb.from('kategori').select('*');
+      let res = await sb.from('kategori').select('nama_kategori,status').order('nama_kategori', { ascending: true }).limit(300);
+      if (res.error) res = await sb.from('kategori').select('nama_kategori,status').limit(300);
       if (!res.error && Array.isArray(res.data)) {
         allCategories = res.data.filter((c) => (c.status || 'aktif').toLowerCase() !== 'non aktif');
+        writeSessionCache(KATEGORI_CACHE_KEY, allCategories);
       }
     } catch (_) {}
     updateKpiAndFilters();
@@ -945,7 +1081,7 @@
     const { error } = await sb.from('produk').delete().eq('id_produk', id);
     if (error) return showMsg('err', 'Gagal hapus: ' + error.message);
     showMsg('ok', `Produk "${nama}" dihapus.`);
-    loadProduk();
+    loadProduk(true);
   }
 
   (async function () {
@@ -959,8 +1095,7 @@
     const av = document.getElementById('admAvatar');
     if (av && typeof getInitials === 'function') av.textContent = getInitials(member);
     if (window.RBAC.applyRbacVisibility) window.RBAC.applyRbacVisibility(member.role);
-    await loadKategoriMaster();
-    await loadProduk();
+    await Promise.all([loadKategoriMaster(), loadProduk()]);
   })();
 </script>
 </body>
