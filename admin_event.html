@@ -23,7 +23,6 @@
   .input:focus, select.input:focus { outline: none; border-color: var(--brand); }
   .event-cards-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 22px; }
   @media (min-width: 760px) { .event-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } }
-  @media (min-width: 1280px) { .event-cards-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   .ev-card { background: linear-gradient(180deg, var(--surface) 0%, color-mix(in srgb, var(--surface) 92%, var(--brand) 8%) 100%); border: 1px solid var(--border); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 11px; cursor: pointer; box-shadow: 0 8px 24px rgba(74, 50, 43, 0.06); transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease; }
   .ev-card:hover { transform: translateY(-2px); border-color: var(--brand); box-shadow: 0 12px 28px rgba(74, 50, 43, 0.12); }
   .ev-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
@@ -166,7 +165,7 @@
               <th>Mulai</th>
               <th>Selesai</th>
               <th>Close PO</th>
-              <th style="color:#16a34a">Tgl Ready</th>
+              <th style="color:#16a34a">Ready</th>
               <th>Barang</th>
               <th>Status</th>
               <th>Aksi</th>
@@ -188,7 +187,6 @@
     <div class="modal-head">
       <div>
         <h2 id="modalTitle" style="font-size:1.22rem;font-weight:800;margin:0">Buat Event Baru</h2>
-        <div style="font-size:0.82rem;color:var(--muted);margin-top:2px">Isi jadwal, fee &amp; lokasi event</div>
       </div>
       <button type="button" class="icon-btn" onclick="closeEventModal()" aria-label="Tutup"><i data-lucide="x" size="16"></i></button>
     </div>
@@ -207,7 +205,6 @@
         <select id="fIdFee" class="input" required onchange="onFeeChange()">
           <option value="">-- Memuat daftar fee... --</option>
         </select>
-        <div id="feePreview" class="field-hint">Pilih master fee dari tabel fee.</div>
       </div>
 
       <div class="form-row-2">
@@ -240,8 +237,8 @@
       </div>
 
       <div class="field">
-        <label for="fDeskripsi">Deskripsi *</label>
-        <input type="text" id="fDeskripsi" class="input cap-title" oninput="capField(this)" required placeholder="Keterangan singkat event">
+        <label for="fDeskripsi">Deskripsi</label>
+        <input type="text" id="fDeskripsi" class="input cap-title" oninput="capField(this)" placeholder="Keterangan singkat event (opsional)">
       </div>
 
       <div class="modal-foot">
@@ -548,7 +545,7 @@
     const opts = ['<option value="">-- Pilih Fee Event --</option>'];
     feeList.forEach((f) => {
       const sel = String(f.id) === String(selectedId) ? ' selected' : '';
-      opts.push(`<option value="${esc(f.id)}"${sel}>${esc(f.label)}</option>`);
+      opts.push(`<option value="${esc(f.id)}"${sel}>${esc(f.nama)}</option>`);
     });
     if (selectedId && !feeMap.has(String(selectedId))) {
       opts.push(`<option value="${esc(selectedId)}" selected>${esc(selectedId)} (tersimpan)</option>`);
@@ -562,24 +559,7 @@
   }
 
   function onFeeChange() {
-    if (!feePreview || !fIdFee) return;
-    const id = fIdFee.value;
-    if (!id) {
-      feePreview.textContent = feeList.length
-        ? 'Pilih master fee dari tabel fee.'
-        : 'Belum ada data fee di tabel fee.';
-      return;
-    }
-    const f = feeMap.get(String(id));
-    if (!f) {
-      feePreview.textContent = `ID Fee: ${id}`;
-      return;
-    }
-    const parts = [`ID: ${f.id}`];
-    if (f.nilaiTxt) parts.push(`Nilai: ${f.nilaiTxt}`);
-    if (f.tipe) parts.push(`Tipe: ${f.tipe}`);
-    if (f.rangeTxt) parts.push(`Range: ${f.rangeTxt}`);
-    feePreview.textContent = parts.join(' • ');
+    // Preview ID/Nilai/Tipe/Range dihapus sesuai permintaan
   }
 
   function getFeeDisplay(ev) {
@@ -932,12 +912,12 @@
             <span class="status-pill ${phase.cls}">${esc(String(phase.label || '').toUpperCase())}</span>
           </div>
           <div class="ev-kv">
-            <span class="k">Fee</span><span class="v">${esc(feeTxt)}</span>
-            <span class="k">Lokasi</span><span class="v">${esc(jenis)}${tujuan !== '-' ? ` . ${esc(capText(tujuan))}` : ''}</span>
             <span class="k">Mulai</span><span class="v">${esc(fmtDateId(ev.tanggal_mulai))}</span>
             <span class="k">Selesai</span><span class="v">${esc(fmtDateId(ev.tanggal_selesai))}</span>
             <span class="k">Close PO</span><span class="v" style="color:#dc2626">${esc(fmtDateTimeId(ev.close_po))}</span>
-            <span class="k">Tgl Ready</span><span class="v" style="color:#16a34a;font-weight:800">${esc(fmtDateId(ev.tanggal_ready))}</span>
+            <span class="k">Ready</span><span class="v" style="color:#16a34a;font-weight:800">${esc(fmtDateId(ev.tanggal_ready))}</span>
+            <span class="k">Fee</span><span class="v">${esc(feeTxt)}</span>
+            <span class="k">Lokasi</span><span class="v">${esc(jenis)}${tujuan !== '-' ? ` • ${esc(capText(tujuan))}` : ''}</span>
           </div>
           <div class="ev-card-foot">
             <span style="font-size:0.82rem;font-weight:800">${countBrg} barang</span>
@@ -1099,7 +1079,7 @@
     const tglReady = fTglReady.value;
     const deskripsi = fDeskripsi.value.trim();
 
-    if (!nama || !idFee || !jenisLokasi || !tujuan || !mulai || !selesai || !closePo || !tglReady || !deskripsi) {
+    if (!nama || !idFee || !jenisLokasi || !tujuan || !mulai || !selesai || !closePo || !tglReady) {
       showToast('Semua kolom wajib diisi.', 'err');
       return;
     }
@@ -1127,7 +1107,7 @@
         tanggal_selesai: selesai,
         close_po: new Date(closePo).toISOString(),
         tanggal_ready: tglReady,
-        deskripsi: capText(deskripsi),
+        deskripsi: deskripsi ? capText(deskripsi) : '-',
         status: isEdit ? (existing?.status || 'aktif') : 'aktif',
         updated_by: actor,
         updated_at: nowIso
