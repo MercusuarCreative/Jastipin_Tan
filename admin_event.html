@@ -38,7 +38,7 @@
   .ev-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--border); padding-top: 10px; margin-top: auto; }
   .table-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 16px; box-shadow: 0 8px 24px rgba(74, 50, 43, 0.05); }
   .table-wrap { width: 100%; overflow-x: auto; }
-  table.ev-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; min-width: 780px; }
+  table.ev-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; min-width: 860px; }
   table.ev-table th, table.ev-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
   table.ev-table th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: var(--bg); white-space: nowrap; }
   table.ev-table tbody tr:hover { background: color-mix(in srgb, var(--bg) 70%, var(--brand) 30%); }
@@ -50,7 +50,9 @@
   .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
   .form-row-2 { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 12px; }
   @media (min-width: 640px) { .form-row-2 { grid-template-columns: 1fr 1fr; } }
+  .field { margin-bottom: 12px; }
   .field label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--text); margin-bottom: 5px; }
+  .field-hint { font-size: 0.75rem; color: var(--muted); margin-top: 5px; }
   .po-box { border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; background: var(--bg); margin-bottom: 12px; }
   .po-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
   @media (min-width: 640px) { .po-grid { grid-template-columns: 1fr 1fr; } }
@@ -76,7 +78,6 @@
   .chain-step-bar { display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 800; color: var(--muted); margin-bottom: 12px; }
   .chain-step-bar .step-active { color: var(--text); background: color-mix(in srgb, var(--brand) 22%, var(--bg)); padding: 3px 9px; border-radius: 999px; }
 
-
   @keyframes skShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
   .sk-line, .sk-box {
     background: linear-gradient(90deg, color-mix(in srgb, var(--border) 55%, var(--bg)) 25%, color-mix(in srgb, var(--surface) 75%, var(--brand) 25%) 50%, color-mix(in srgb, var(--border) 55%, var(--bg)) 75%);
@@ -86,10 +87,6 @@
   }
   .sk-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
   .sk-kv { display: grid; grid-template-columns: 108px 1fr; gap: 8px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
-  .sk-prod-card { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
-  .sk-prod-media { width: 100%; aspect-ratio: 1 / 1; }
-  .sk-prod-body { padding: 10px 11px; display: flex; flex-direction: column; gap: 7px; }
-
 </style>
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -124,7 +121,7 @@
           <button type="button" class="view-toggle-btn" data-view="table" title="Tabel" onclick="setViewMode('table')"><i data-lucide="table" size="16"></i></button>
         </div>
       </div>
-      <div class="search-box"><input type="text" id="qSearch" class="input" placeholder="Cari event, lokasi..." oninput="renderEvents()"></div>
+      <div class="search-box"><input type="text" id="qSearch" class="input" placeholder="Cari event, lokasi, fee..." oninput="debouncedRenderEvents()"></div>
     </div>
 
     <div id="eventGrid" class="event-cards-grid">
@@ -145,6 +142,7 @@
               <th>ID</th>
               <th>Nama Event</th>
               <th>Lokasi</th>
+              <th>Fee</th>
               <th>Mulai</th>
               <th>Selesai</th>
               <th>Close PO</th>
@@ -155,10 +153,10 @@
             </tr>
           </thead>
           <tbody id="eventTableBody">
-      <tr><td colspan="10"><div class="sk-line" style="height:18px;width:100%;margin:4px 0"></div></td></tr>
-      <tr><td colspan="10"><div class="sk-line" style="height:18px;width:92%;margin:4px 0"></div></td></tr>
-      <tr><td colspan="10"><div class="sk-line" style="height:18px;width:96%;margin:4px 0"></div></td></tr>
-    </tbody>
+            <tr><td colspan="11"><div class="sk-line" style="height:18px;width:100%;margin:4px 0"></div></td></tr>
+            <tr><td colspan="11"><div class="sk-line" style="height:18px;width:92%;margin:4px 0"></div></td></tr>
+            <tr><td colspan="11"><div class="sk-line" style="height:18px;width:96%;margin:4px 0"></div></td></tr>
+          </tbody>
         </table>
       </div>
     </div>
@@ -170,7 +168,7 @@
     <div class="modal-head">
       <div>
         <h2 id="modalTitle" style="font-size:1.22rem;font-weight:800;margin:0">Buat Event Baru</h2>
-        <div style="font-size:0.82rem;color:var(--muted);margin-top:2px">Isi jadwal &amp; kesiapan barang event</div>
+        <div style="font-size:0.82rem;color:var(--muted);margin-top:2px">Isi jadwal, fee &amp; kesiapan barang event</div>
       </div>
       <button type="button" class="icon-btn" onclick="closeEventModal()" aria-label="Tutup"><i data-lucide="x" size="16"></i></button>
     </div>
@@ -181,6 +179,13 @@
       <div class="form-row-2">
         <div class="field"><label>Nama Event *</label><input type="text" id="fNamaEvent" class="input cap-title" oninput="capField(this)" required></div>
         <div class="field"><label>Lokasi *</label><input type="text" id="fLokasi" class="input cap-title" oninput="capField(this)" required></div>
+      </div>
+      <div class="field">
+        <label for="fIdFee">Fee Event (dari tabel fee)</label>
+        <select id="fIdFee" class="input" onchange="onFeeChange()">
+          <option value="">-- Memuat daftar fee... --</option>
+        </select>
+        <div id="feePreview" class="field-hint">Pilih master fee untuk event ini (opsional).</div>
       </div>
       <div class="form-row-2">
         <div class="field"><label>Tanggal Mulai *</label><input type="date" id="fMulai" class="input" required onchange="syncDateConstraints()"></div>
@@ -264,16 +269,25 @@
     </div>
   </div>
 </div>
-</div>
 
 <script>
+  const EVENT_LIST_CACHE_KEY = 'jt_ev_list_v2';
+  const FEE_CACHE_KEY = 'jt_fee_options_v1';
+  const PRODUK_MASTER_CACHE_KEY = 'jt_produk_master_v1';
+  const CACHE_TTL_MS = 5 * 60 * 1000;
+
   let me = null;
   let allEvents = [];
   let catalogCounts = {};
+  let lastDataHash = '';
+  let feeList = [];
+  let feeMap = new Map();
   let activeTab = 'semua';
   let activeView = 'card';
   let activeDetailId = null;
   let masterProdukCache = [];
+  let loadSeq = 0;
+  let searchDebounceTimer = null;
 
   const eventModal = document.getElementById('eventModal');
   const detailModal = document.getElementById('detailModal');
@@ -286,6 +300,8 @@
   const fIdEvent = document.getElementById('fIdEvent');
   const fNamaEvent = document.getElementById('fNamaEvent');
   const fLokasi = document.getElementById('fLokasi');
+  const fIdFee = document.getElementById('fIdFee');
+  const feePreview = document.getElementById('feePreview');
   const fMulai = document.getElementById('fMulai');
   const fSelesai = document.getElementById('fSelesai');
   const fClosePo = document.getElementById('fClosePo');
@@ -300,6 +316,40 @@
   const eventTableBody = document.getElementById('eventTableBody');
   const tableCount = document.getElementById('tableCount');
 
+  function readSessionCache(key, ttlMs = CACHE_TTL_MS) {
+    try {
+      const raw = sessionStorage.getItem(key);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed.ts !== 'number') return null;
+      if (Date.now() - parsed.ts > ttlMs) return null;
+      return parsed.data;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function writeSessionCache(key, data) {
+    try {
+      sessionStorage.setItem(key, JSON.stringify({ data, ts: Date.now() }));
+    } catch (_) {}
+  }
+
+  function computeEventsHash(events, counts) {
+    const evPart = (events || [])
+      .map((e) => `${e.id_event || e.id}|${e.nama_event}|${e.lokasi}|${e.id_fee}|${e.tanggal_mulai}|${e.tanggal_selesai}|${e.close_po}|${e.tanggal_ready}|${e.status}`)
+      .join('~');
+    const ctPart = Object.keys(counts || {})
+      .sort()
+      .map((k) => `${k}:${counts[k]}`)
+      .join(',');
+    return `${evPart}##${ctPart}`;
+  }
+
+  function debouncedRenderEvents() {
+    clearTimeout(searchDebounceTimer);
+    searchDebounceTimer = setTimeout(renderEvents, 110);
+  }
 
   function formatThousandsId(val) {
     const digits = String(val ?? '').replace(/[^0-9]/g, '');
@@ -310,11 +360,6 @@
     const digits = String(val ?? '').replace(/[^0-9]/g, '');
     return digits === '' ? null : Number(digits);
   }
-  function setMoneyInput(el, num) {
-    if (!el) return;
-    if (num === null || num === undefined || num === '') { el.value = ''; return; }
-    el.value = formatThousandsId(num);
-  }
   function bindMoneyInputs(ids) {
     ids.forEach((id) => {
       const el = document.getElementById(id);
@@ -322,8 +367,7 @@
       el.type = 'text';
       el.inputMode = 'numeric';
       el.addEventListener('input', () => {
-        const formatted = formatThousandsId(el.value);
-        el.value = formatted;
+        el.value = formatThousandsId(el.value);
       });
     });
   }
@@ -362,6 +406,103 @@
     const pad = (n) => String(n).padStart(2, '0');
     return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}T${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
   }
+
+  function normalizeFeeRow(row) {
+    const id = String(row.id_fee ?? row.id ?? '').trim();
+    const nama = String(row.nama_fee ?? row.nama ?? row.label ?? row.judul ?? id).trim();
+    const tipe = String(row.tipe_fee ?? row.jenis_fee ?? row.tipe ?? '').toLowerCase().trim();
+    const persenRaw = row.persen ?? row.persentase ?? row.fee_persen ?? null;
+    const nominalRaw = row.nominal ?? row.nilai ?? row.biaya ?? row.fee_idr ?? null;
+
+    let nilaiTxt = '';
+    if (persenRaw !== null && persenRaw !== undefined && persenRaw !== '' && Number(persenRaw) > 0) {
+      nilaiTxt = `${Number(persenRaw)}%`;
+    } else if (nominalRaw !== null && nominalRaw !== undefined && nominalRaw !== '') {
+      nilaiTxt = 'Rp ' + Number(nominalRaw).toLocaleString('id-ID');
+    }
+
+    const label = [nama, nilaiTxt].filter(Boolean).join(' • ') || id;
+    return { id, nama, tipe, nilaiTxt, label };
+  }
+
+  function applyFeeRows(rows, selectedId = '') {
+    feeList = (rows || [])
+      .filter((r) => r.aktif === undefined || r.aktif === null || r.aktif === true || String(r.aktif).toLowerCase() === 'true')
+      .map(normalizeFeeRow)
+      .filter((f) => f.id)
+      .sort((a, b) => a.nama.localeCompare(b.nama, 'id'));
+    feeMap = new Map(feeList.map((f) => [String(f.id), f]));
+    renderFeeSelect(selectedId);
+  }
+
+  async function loadFeeOptions(selectedId = '', forceRefresh = false) {
+    if (!window.sb) return;
+    if (!forceRefresh) {
+      const cached = readSessionCache(FEE_CACHE_KEY);
+      if (Array.isArray(cached) && cached.length) {
+        applyFeeRows(cached, selectedId);
+        return;
+      }
+    }
+    try {
+      const { data, error } = await window.sb
+        .from('fee')
+        .select('id_fee,nama_fee,tipe_fee,persen,nominal,aktif')
+        .limit(200);
+      if (error) {
+        renderFeeSelect(selectedId, 'Gagal memuat tabel fee');
+        return;
+      }
+      writeSessionCache(FEE_CACHE_KEY, data || []);
+      applyFeeRows(data || [], selectedId);
+    } catch (_) {
+      renderFeeSelect(selectedId, 'Gagal memuat tabel fee');
+    }
+  }
+
+  function renderFeeSelect(selectedId = '', errText = '') {
+    if (!fIdFee) return;
+    const opts = ['<option value="">-- Tanpa Fee / Pilih Fee --</option>'];
+    feeList.forEach((f) => {
+      const sel = String(f.id) === String(selectedId) ? ' selected' : '';
+      opts.push(`<option value="${esc(f.id)}"${sel}>${esc(f.label)}</option>`);
+    });
+    if (selectedId && !feeMap.has(String(selectedId))) {
+      opts.push(`<option value="${esc(selectedId)}" selected>${esc(selectedId)} (tersimpan)</option>`);
+    }
+    fIdFee.innerHTML = opts.join('');
+    if (errText && feePreview) {
+      feePreview.textContent = errText;
+    } else {
+      onFeeChange();
+    }
+  }
+
+  function onFeeChange() {
+    if (!feePreview || !fIdFee) return;
+    const id = fIdFee.value;
+    if (!id) {
+      feePreview.textContent = 'Pilih master fee untuk event ini (opsional).';
+      return;
+    }
+    const f = feeMap.get(String(id));
+    if (!f) {
+      feePreview.textContent = `ID Fee: ${id}`;
+      return;
+    }
+    const parts = [`ID: ${f.id}`];
+    if (f.nilaiTxt) parts.push(`Nilai: ${f.nilaiTxt}`);
+    if (f.tipe) parts.push(`Tipe: ${f.tipe}`);
+    feePreview.textContent = parts.join(' • ');
+  }
+
+  function getFeeDisplay(ev) {
+    const idFee = ev.id_fee ?? ev.fee_id ?? '';
+    if (!idFee) return '-';
+    const f = feeMap.get(String(idFee));
+    return f ? f.label : String(idFee);
+  }
+
   function computePhase(ev) {
     const st = String(ev.status || '').toLowerCase().trim();
     if (/non\s*aktif|nonaktif|tutup|batal|selesai|berakhir|expired/i.test(st)) {
@@ -387,6 +528,7 @@
     }
     return { key: 'berlangsung', rank: 0, label: 'BERLANGSUNG', cls: 'pill-berlangsung', cardCls: 'ev-berlangsung' };
   }
+
   function setViewMode(view) {
     activeView = view === 'table' ? 'table' : 'card';
     document.querySelectorAll('#viewTabs .view-toggle-btn').forEach((b) => b.classList.toggle('active', b.dataset.view === activeView));
@@ -394,13 +536,12 @@
     document.getElementById('tableSection')?.classList.toggle('hidden', activeView !== 'table');
     if (window.lucide) window.lucide.createIcons();
   }
+
   function setStatusTab(tab) {
     activeTab = tab;
     document.querySelectorAll('#statusTabs .seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
-    try { sessionStorage.setItem(cacheKey, JSON.stringify({ events: allEvents, counts: catalogCounts, ts: Date.now() })); } catch (_) {}
     renderEvents();
   }
-
 
   function setButtonLock(btn, locked, loadingText = 'Menyimpan...') {
     if (!btn) return;
@@ -452,23 +593,30 @@
     setDetailModalStep('add');
     document.getElementById('fAddItem').reset();
     document.getElementById('qMasterProduk').value = '';
+
     if (!masterProdukCache.length) {
-      const { data, error } = await window.sb.from('produk').select('*').order('nama_produk', { ascending: true });
-      if (error) {
-        addItemError.textContent = 'Gagal memuat master produk: ' + error.message;
-        addItemError.classList.add('show');
-        return;
+      const cached = readSessionCache(PRODUK_MASTER_CACHE_KEY);
+      if (Array.isArray(cached) && cached.length) {
+        masterProdukCache = cached;
+      } else {
+        const { data, error } = await window.sb
+          .from('produk')
+          .select('id_produk,sku_default,nama_produk,kategori,brand,berat_gram,satuan,foto_gallery')
+          .order('nama_produk', { ascending: true })
+          .limit(500);
+        if (error) {
+          addItemError.textContent = 'Gagal memuat master produk: ' + error.message;
+          addItemError.classList.add('show');
+          return;
+        }
+        masterProdukCache = data || [];
+        writeSessionCache(PRODUK_MASTER_CACHE_KEY, masterProdukCache);
       }
-      masterProdukCache = data || [];
     }
     filterMasterProdukSelect();
     onMasterProdukChange();
     detailModal.classList.remove('hidden');
     if (window.lucide) window.lucide.createIcons();
-  }
-
-  function closeAddItemModal() {
-    backToDetailStep();
   }
 
   function filterMasterProdukSelect() {
@@ -529,52 +677,39 @@
       const catatan = document.getElementById('fCatatanEvent').value.trim() || null;
       const nowIso = new Date().toISOString();
 
-      const hargaPayload = {
-        id_produk: prodId,
-        id_event: eventId,
-        harga_jual: hargaJual,
-        harga_modal: hargaModal,
-        stok_event: stokEvent,
-        catatan,
-        aktif: true,
-        updated_at: nowIso
-      };
-
-      const { error: phErr } = await window.sb
-        .from('produk_harga')
-        .upsert(hargaPayload, { onConflict: 'id_produk,id_event' });
-
-      const epPayload = {
-        id_event: eventId,
-        id_produk: prodId,
-        harga_idr: hargaJual,
-        nama_snapshot: p?.nama_produk || null,
-        foto_snapshot: Array.isArray(p?.foto_gallery) ? (p.foto_gallery[0] || null) : null,
-        aktif_di_event: true,
-        updated_at: nowIso
-      };
-      const { error: epErr } = await window.sb
-        .from('event_produk')
-        .upsert(epPayload, { onConflict: 'id_event,id_produk' });
+      const [{ error: phErr }, { error: epErr }] = await Promise.all([
+        window.sb.from('produk_harga').upsert({
+          id_produk: prodId,
+          id_event: eventId,
+          harga_jual: hargaJual,
+          harga_modal: hargaModal,
+          stok_event: stokEvent,
+          catatan,
+          aktif: true,
+          updated_at: nowIso
+        }, { onConflict: 'id_produk,id_event' }),
+        window.sb.from('event_produk').upsert({
+          id_event: eventId,
+          id_produk: prodId,
+          harga_idr: hargaJual,
+          nama_snapshot: p?.nama_produk || null,
+          foto_snapshot: Array.isArray(p?.foto_gallery) ? (p.foto_gallery[0] || null) : null,
+          aktif_di_event: true,
+          updated_at: nowIso
+        }, { onConflict: 'id_event,id_produk' })
+      ]);
 
       if (phErr && epErr) {
         const msg = phErr.message || epErr.message || 'Gagal menyimpan';
-        const isRls = /row-level security/i.test(msg);
-        addItemError.textContent = isRls
-          ? 'Ditolak RLS Supabase pada tabel produk_harga & event_produk (cek policy INSERT/UPDATE atau pakai RPC).'
+        addItemError.textContent = /row-level security/i.test(msg)
+          ? 'Ditolak RLS Supabase pada tabel produk_harga & event_produk.'
           : 'Gagal menyimpan barang ke event: ' + msg;
         addItemError.classList.add('show');
         return;
       }
 
-      if (phErr) {
-        showToast('Tersimpan di event_produk, tapi produk_harga ditolak RLS: ' + phErr.message, 'err');
-      } else {
-        showToast('Barang berhasil disimpan ke event.', 'ok');
-      }
-
-      await loadData();
-      await loadEventItems(eventId);
+      showToast(phErr ? `Tersimpan di event_produk, tapi produk_harga ditolak RLS: ${phErr.message}` : 'Barang berhasil disimpan ke event.', phErr ? 'err' : 'ok');
+      await Promise.all([loadData(true), loadEventItems(eventId)]);
       setDetailModalStep('detail');
     } finally {
       if (btn) btn.dataset.saving = '0';
@@ -608,39 +743,66 @@
     if (window.RBAC.applyRbacVisibility) window.RBAC.applyRbacVisibility(member.role);
     const admAvatar = document.getElementById('admAvatar');
     if (admAvatar && typeof getInitials === 'function') admAvatar.textContent = getInitials(member);
-    await loadData();
+    await Promise.all([loadFeeOptions(), loadData()]);
   })();
 
-  async function loadData() {
-    const cacheKey = 'jt_ev_list_v1';
-    try {
-      const raw = sessionStorage.getItem(cacheKey);
-      if (raw && !allEvents.length) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed?.events)) {
-          allEvents = parsed.events;
-          catalogCounts = parsed.counts || {};
-          renderEvents();
-        }
+  async function loadData(forceRefresh = false) {
+    const reqId = ++loadSeq;
+    let hadCached = false;
+
+    if (!forceRefresh) {
+      const cached = readSessionCache(EVENT_LIST_CACHE_KEY);
+      if (cached && Array.isArray(cached.events)) {
+        allEvents = cached.events;
+        catalogCounts = cached.counts || {};
+        lastDataHash = computeEventsHash(allEvents, catalogCounts);
+        hadCached = true;
+        renderEvents();
       }
-    } catch (_) {}
-    const [{ data: evData, error }, { data: epData }] = await Promise.all([
-      window.sb.from('event').select('id_event,nama_event,lokasi,kota,negara,tanggal_mulai,tanggal_selesai,close_po,tanggal_ready,deskripsi,status,created_at').order('created_at', { ascending: false }).limit(200),
-      window.sb.from('event_produk').select('id_event').eq('aktif_di_event', true).limit(2000)
-    ]);
-    if (error) {
-      eventGrid.innerHTML = `<div class="ev-card" style="color:var(--danger)">Gagal memuat event: ${esc(error.message)}</div>`;
+    }
+
+    const selectColsWithFee = 'id_event,nama_event,lokasi,kota,negara,id_fee,tanggal_mulai,tanggal_selesai,close_po,tanggal_ready,deskripsi,status,created_at';
+    const selectColsFallback = 'id_event,nama_event,lokasi,kota,negara,tanggal_mulai,tanggal_selesai,close_po,tanggal_ready,deskripsi,status,created_at';
+
+    const evPromise = (async () => {
+      let res = await window.sb.from('event').select(selectColsWithFee).order('created_at', { ascending: false }).limit(200);
+      if (res.error && /column .*id_fee/i.test(String(res.error.message || ''))) {
+        res = await window.sb.from('event').select(selectColsFallback).order('created_at', { ascending: false }).limit(200);
+      }
+      return res;
+    })();
+
+    const epPromise = window.sb.from('event_produk').select('id_event').eq('aktif_di_event', true).limit(2000);
+    const [evRes, epRes] = await Promise.all([evPromise, epPromise]);
+
+    if (reqId !== loadSeq) return;
+
+    if (evRes.error) {
+      if (!hadCached) {
+        eventGrid.innerHTML = `<div class="ev-card" style="color:var(--danger)">Gagal memuat event: ${esc(evRes.error.message)}</div>`;
+      }
       return;
     }
+
     let deletedIds = [];
     try { deletedIds = JSON.parse(sessionStorage.getItem('jt_deleted_events_v1') || '[]'); } catch (_) {}
-    allEvents = (evData || []).filter((ev) => !deletedIds.includes(String(ev.id_event || ev.id || '')));
-    catalogCounts = {};
-    (epData || []).forEach((row) => {
+
+    const nextEvents = (evRes.data || []).filter((ev) => !deletedIds.includes(String(ev.id_event || ev.id || '')));
+    const nextCounts = {};
+    (epRes.data || []).forEach((row) => {
       const k = String(row.id_event || '');
-      if (k) catalogCounts[k] = (catalogCounts[k] || 0) + 1;
+      if (k) nextCounts[k] = (nextCounts[k] || 0) + 1;
     });
-    renderEvents();
+
+    const nextHash = computeEventsHash(nextEvents, nextCounts);
+    allEvents = nextEvents;
+    catalogCounts = nextCounts;
+    writeSessionCache(EVENT_LIST_CACHE_KEY, { events: allEvents, counts: catalogCounts });
+
+    if (nextHash !== lastDataHash || !hadCached) {
+      lastDataHash = nextHash;
+      renderEvents();
+    }
   }
 
   async function loadEventItems(eventId) {
@@ -649,28 +811,25 @@
     box.innerHTML = 'Memuat barang...';
 
     let items = [];
-    const viewRes = await window.sb.from('v_event_katalog').select('*').eq('id_event', eventId);
+    const viewRes = await window.sb
+      .from('v_event_katalog')
+      .select('id_produk,nama_barang,kategori,harga_idr')
+      .eq('id_event', eventId)
+      .limit(200);
+
     if (!viewRes.error) {
       items = viewRes.data || [];
     } else {
-      const [phRes, epRes, prRes] = await Promise.all([
-        window.sb.from('produk_harga').select('*').eq('id_event', eventId),
-        window.sb.from('event_produk').select('*').eq('id_event', eventId),
-        window.sb.from('produk').select('id_produk, nama_produk, kategori')
+      const [phRes, epRes] = await Promise.all([
+        window.sb.from('produk_harga').select('id_produk,harga_jual,nama_snapshot').eq('id_event', eventId).limit(200),
+        window.sb.from('event_produk').select('id_produk,harga_idr,nama_snapshot').eq('id_event', eventId).limit(200)
       ]);
-      const prMap = new Map((prRes.data || []).map((r) => [String(r.id_produk), r]));
       const phList = phRes.error ? [] : (phRes.data || []);
       const epList = epRes.error ? [] : (epRes.data || []);
       if (phList.length) {
-        items = phList.map((row) => {
-          const pr = prMap.get(String(row.id_produk)) || {};
-          return { id_produk: row.id_produk, nama_barang: pr.nama_produk || row.nama_snapshot || row.id_produk, kategori: pr.kategori || '', harga_idr: row.harga_jual };
-        });
+        items = phList.map((row) => ({ id_produk: row.id_produk, nama_barang: row.nama_snapshot || row.id_produk, kategori: '', harga_idr: row.harga_jual }));
       } else if (epList.length) {
-        items = epList.map((row) => {
-          const pr = prMap.get(String(row.id_produk)) || {};
-          return { id_produk: row.id_produk, nama_barang: pr.nama_produk || row.nama_snapshot || row.id_produk, kategori: pr.kategori || '', harga_idr: row.harga_idr };
-        });
+        items = epList.map((row) => ({ id_produk: row.id_produk, nama_barang: row.nama_snapshot || row.id_produk, kategori: '', harga_idr: row.harga_idr }));
       } else if (phRes.error && epRes.error) {
         box.innerHTML = `<div style="color:var(--danger)">Gagal memuat barang: ${esc(viewRes.error.message)}</div>`;
         return;
@@ -705,7 +864,8 @@
         const phase = computePhase(ev);
         if (activeTab !== 'semua' && phase.key !== activeTab) return false;
         if (!q) return true;
-        return [ev.id_event, ev.nama_event, ev.kota, ev.negara, ev.lokasi, ev.deskripsi].some((x) => String(x || '').toLowerCase().includes(q));
+        return [ev.id_event, ev.nama_event, ev.kota, ev.negara, ev.lokasi, ev.id_fee, getFeeDisplay(ev), ev.deskripsi]
+          .some((x) => String(x || '').toLowerCase().includes(q));
       })
       .sort((a, b) => {
         const pa = computePhase(a);
@@ -719,7 +879,7 @@
 
     if (!filtered.length) {
       eventGrid.innerHTML = '<div class="ev-card" style="color:var(--muted)">Belum ada event pada filter ini.</div>';
-      eventTableBody.innerHTML = '<tr><td colspan="10" style="color:var(--muted)">Belum ada data event.</td></tr>';
+      eventTableBody.innerHTML = '<tr><td colspan="11" style="color:var(--muted)">Belum ada data event.</td></tr>';
       tableCount.textContent = '0 data';
       return;
     }
@@ -728,6 +888,7 @@
       const id = ev.id_event || ev.id;
       const phase = computePhase(ev);
       const lokasi = ev.lokasi || [ev.kota, ev.negara].filter(Boolean).join(' / ') || '-';
+      const feeTxt = getFeeDisplay(ev);
       const countBrg = catalogCounts[String(id)] || 0;
       return `
         <article class="ev-card ${phase.cardCls || ''}" onclick="goToEventDetail('${esc(id)}')">
@@ -738,6 +899,7 @@
             </div>
           </div>
           <div class="ev-kv">
+            <span class="k">Fee</span><span class="v">${esc(feeTxt)}</span>
             <span class="k">Mulai</span><span class="v">${esc(fmtDateId(ev.tanggal_mulai))}</span>
             <span class="k">Selesai</span><span class="v">${esc(fmtDateId(ev.tanggal_selesai))}</span>
             <span class="k">Close PO</span><span class="v" style="color:#dc2626">${esc(fmtDateTimeId(ev.close_po))}</span>
@@ -757,18 +919,20 @@
       const id = ev.id_event || ev.id;
       const phase = computePhase(ev);
       const lokasi = ev.lokasi || [ev.kota, ev.negara].filter(Boolean).join(' / ') || '-';
+      const feeTxt = getFeeDisplay(ev);
       const countBrg = catalogCounts[String(id)] || 0;
       return `
         <tr onclick="goToEventDetail('${esc(id)}')" style="cursor:pointer">
           <td style="font-weight:700;font-size:0.72rem">${esc(id)}</td>
           <td style="font-weight:800">${esc(capText(ev.nama_event || '-'))}</td>
           <td>${esc(capText(lokasi))}</td>
+          <td>${esc(feeTxt)}</td>
           <td>${esc(fmtDateId(ev.tanggal_mulai))}</td>
           <td>${esc(fmtDateId(ev.tanggal_selesai))}</td>
           <td style="color:#dc2626;font-weight:700">${esc(fmtDateTimeId(ev.close_po))}</td>
           <td>${esc(fmtDateId(ev.tanggal_ready))}</td>
           <td style="font-weight:700">${countBrg}</td>
-          <td><span class="status-pill ${phase.cls}">${esc(String(phase.label || "").toUpperCase())}</span></td>
+          <td><span class="status-pill ${phase.cls}">${esc(String(phase.label || '').toUpperCase())}</span></td>
           <td onclick="event.stopPropagation()" style="white-space:nowrap">
             <button type="button" class="icon-btn" title="Edit" onclick="editEvent('${esc(id)}')"><i data-lucide="pencil" size="14"></i></button>
             <button type="button" class="icon-btn danger" title="Hapus" onclick="deleteEvent('${esc(id)}')"><i data-lucide="trash-2" size="14"></i></button>
@@ -795,17 +959,21 @@
     });
     return prefix + String(maxN + 1).padStart(3, '0');
   }
-  function openEventModal() {
+
+  async function openEventModal() {
     editMode.value = '0';
     modalTitle.textContent = 'Buat Event Baru';
     fEvent.reset();
     fIdEvent.value = nextEventId();
+    if (!feeList.length) await loadFeeOptions('');
+    else renderFeeSelect('');
     syncDateConstraints();
     eventModal.classList.remove('hidden');
     if (window.lucide) window.lucide.createIcons();
     fNamaEvent.focus();
   }
-  function editEvent(id) {
+
+  async function editEvent(id) {
     const ev = allEvents.find((x) => String(x.id_event || x.id) === String(id));
     if (!ev) return;
     editMode.value = '1';
@@ -813,6 +981,9 @@
     fIdEvent.value = ev.id_event || ev.id;
     fNamaEvent.value = capText(ev.nama_event || '');
     fLokasi.value = capText(ev.lokasi || [ev.kota, ev.negara].filter(Boolean).join(' / '));
+    const currentFee = ev.id_fee ?? ev.fee_id ?? '';
+    if (!feeList.length) await loadFeeOptions(currentFee);
+    else renderFeeSelect(currentFee);
     fMulai.value = (ev.tanggal_mulai || '').slice(0, 10);
     fSelesai.value = (ev.tanggal_selesai || '').slice(0, 10);
     fClosePo.value = toLocalDatetimeInput(ev.close_po);
@@ -822,17 +993,20 @@
     eventModal.classList.remove('hidden');
     if (window.lucide) window.lucide.createIcons();
   }
+
   function closeEventModal() { eventModal.classList.add('hidden'); }
   function goToEventDetail(id) {
     if (!id) return;
     location.href = `/admin_event_detail.html?event=${encodeURIComponent(id)}`;
   }
+
   function openDetailModal(id) {
     const ev = allEvents.find((x) => String(x.id_event || x.id) === String(id));
     if (!ev) return;
     activeDetailId = id;
     const phase = computePhase(ev);
     const lokasi = ev.lokasi || [ev.kota, ev.negara].filter(Boolean).join(' / ') || '-';
+    const feeTxt = getFeeDisplay(ev);
     const countBrg = catalogCounts[String(id)] || 0;
     detailTitle.textContent = capText(ev.nama_event || '-');
     detailSub.textContent = `${id} • ${phase.label}`;
@@ -840,11 +1014,12 @@
     detailKatalogLink.href = `/admin_katalog.html?event=${encodeURIComponent(id)}`;
     detailBody.innerHTML = `
       <div class="detail-box"><div class="lbl">Lokasi</div><div class="val">${esc(capText(lokasi))}</div></div>
+      <div class="detail-box"><div class="lbl">Fee</div><div class="val">${esc(feeTxt)}</div></div>
       <div class="detail-box"><div class="lbl">Periode</div><div class="val">${esc(fmtDateId(ev.tanggal_mulai))} - ${esc(fmtDateId(ev.tanggal_selesai))}</div></div>
       <div class="detail-box"><div class="lbl">Close PO</div><div class="val">${esc(fmtDateTimeId(ev.close_po))}</div></div>
       <div class="detail-box"><div class="lbl">Tanggal Ready</div><div class="val">${esc(fmtDateId(ev.tanggal_ready))}</div></div>
       <div class="detail-box"><div class="lbl">Total Barang</div><div class="val">${countBrg} barang</div></div>
-      <div class="detail-box"><div class="lbl">Status</div><div class="val">${esc(String(phase.label || "").toUpperCase())}</div></div>
+      <div class="detail-box"><div class="lbl">Status</div><div class="val">${esc(String(phase.label || '').toUpperCase())}</div></div>
       <div class="detail-box" style="grid-column:1 / -1"><div class="lbl">Deskripsi</div><div class="val">${esc(ev.deskripsi || '-')}</div></div>
     `;
     setDetailModalStep('detail');
@@ -852,9 +1027,11 @@
     loadEventItems(id);
     if (window.lucide) window.lucide.createIcons();
   }
+
   function closeDetailModal() { setDetailModalStep('detail'); detailModal.classList.add('hidden'); }
   function editFromDetail() { const id = activeDetailId; closeDetailModal(); if (id) editEvent(id); }
   async function deleteFromDetail() { const id = activeDetailId; if (!id) return; await deleteEvent(id); closeDetailModal(); }
+
   function syncDateConstraints() {
     const mulai = fMulai.value || '';
     const selesai = fSelesai.value || '';
@@ -864,6 +1041,7 @@
     if (eff) { fClosePo.max = `${eff}T23:59`; fTglReady.min = eff; if (fTglReady.value && fTglReady.value < eff) fTglReady.value = eff; }
     else { fClosePo.removeAttribute('max'); fTglReady.removeAttribute('min'); }
   }
+
   async function saveEvent(e) {
     e.preventDefault();
     syncDateConstraints();
@@ -877,10 +1055,13 @@
       const existing = allEvents.find((x) => String(x.id_event || x.id) === id);
       const actor = me?.id_anggota || me?.nama || null;
       const nowIso = new Date().toISOString();
+      const selectedFee = fIdFee?.value ? fIdFee.value : null;
+
       const payload = {
         id_event: id,
         nama_event: capText(fNamaEvent.value),
         lokasi: fLokasi.value.trim() ? capText(fLokasi.value) : null,
+        id_fee: selectedFee,
         tanggal_mulai: fMulai.value || null,
         tanggal_selesai: fSelesai.value || null,
         close_po: fClosePo.value ? new Date(fClosePo.value).toISOString() : null,
@@ -891,12 +1072,14 @@
         updated_at: nowIso
       };
       if (!isEdit) { payload.created_by = actor; payload.created_at = nowIso; }
+
       let res = null;
       if (typeof window.sb.rpc === 'function') {
         const rpcRes = await window.sb.rpc('upsert_event', {
           p_id_event: payload.id_event,
           p_nama_event: payload.nama_event,
           p_lokasi: payload.lokasi,
+          p_id_fee: payload.id_fee,
           p_tanggal_mulai: payload.tanggal_mulai,
           p_tanggal_selesai: payload.tanggal_selesai,
           p_close_po: payload.close_po,
@@ -906,9 +1089,7 @@
           p_actor: actor,
           p_is_edit: isEdit
         });
-        if (!rpcRes.error) {
-          res = rpcRes;
-        }
+        if (!rpcRes.error) res = rpcRes;
       }
       if (!res) {
         res = isEdit
@@ -919,7 +1100,7 @@
         const isRls = /row-level security/i.test(String(res.error.message || ''));
         showToast(
           isRls
-            ? 'Ditolak RLS Supabase pada tabel event. Jalankan SQL policy/RPC di Supabase SQL Editor (lihat supabase_event_rls_fix.sql).'
+            ? 'Ditolak RLS Supabase pada tabel event. Jalankan SQL policy/RPC di Supabase SQL Editor.'
             : res.error.message,
           'err'
         );
@@ -927,16 +1108,19 @@
       }
       closeEventModal();
       showToast('Event berhasil disimpan.', 'ok');
-      await loadData();
+      await loadData(true);
     } finally {
       if (btn) btn.dataset.saving = '0';
       setButtonLock(btn, false);
     }
   }
+
   async function deleteEvent(id) {
     if (!confirm('Hapus permanen event ' + id + '? Data event akan dihapus dari database.')) return;
-    await window.sb.from('event_produk').delete().eq('id_event', id);
-    await window.sb.from('produk_harga').delete().eq('id_event', id);
+    await Promise.all([
+      window.sb.from('event_produk').delete().eq('id_event', id),
+      window.sb.from('produk_harga').delete().eq('id_event', id)
+    ]);
     let delErr = null;
     if (typeof window.sb.rpc === 'function') {
       const rpcDel = await window.sb.rpc('delete_event_hard', { p_id_event: id });
@@ -968,8 +1152,9 @@
     }
     allEvents = allEvents.filter((ev) => String(ev.id_event || ev.id) !== String(id));
     delete catalogCounts[String(id)];
+    lastDataHash = computeEventsHash(allEvents, catalogCounts);
     try { sessionStorage.removeItem('jt_ev_detail_' + id); } catch (_) {}
-    try { sessionStorage.setItem('jt_ev_list_v1', JSON.stringify({ events: allEvents, counts: catalogCounts, ts: Date.now() })); } catch (_) {}
+    writeSessionCache(EVENT_LIST_CACHE_KEY, { events: allEvents, counts: catalogCounts });
     try {
       const delKey = 'jt_deleted_events_v1';
       const arr = JSON.parse(sessionStorage.getItem(delKey) || '[]');
@@ -1002,7 +1187,6 @@
       const nextMain = doc.querySelector('.admin-main') || doc.querySelector('main.container') || doc.querySelector('main');
       const currMain = document.querySelector('.admin-main') || document.querySelector('main.container') || document.querySelector('main');
       if (!nextMain || !currMain) { location.href = u.toString(); return; }
-      // Preserve sidebar & mobile mount if present
       const sbMount = currMain.querySelector('#adminSidebarMount');
       const mobMount = currMain.querySelector('#adminMobileMount');
       currMain.innerHTML = nextMain.innerHTML;
@@ -1010,7 +1194,6 @@
       if (mobMount && !currMain.querySelector('#adminMobileMount')) currMain.prepend(mobMount);
       document.title = doc.title || document.title;
       if (push) history.pushState({ jtSpa: u.toString() }, '', u.toString());
-      // Execute inline scripts from target main/body if needed
       const scripts = [...doc.querySelectorAll('script')].filter(s => !s.src && !s.textContent.includes('renderStatusBar'));
       for (const s of scripts) {
         if (s.textContent.includes('__JT_SHELL_ROUTER__')) continue;
@@ -1039,6 +1222,5 @@
   });
 })();
 </script>
-
 </body>
 </html>
