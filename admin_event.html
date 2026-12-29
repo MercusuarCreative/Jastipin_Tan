@@ -139,7 +139,7 @@
           <button type="button" class="view-toggle-btn" data-view="table" title="Tabel" onclick="setViewMode('table')"><i data-lucide="table" size="16"></i></button>
         </div>
       </div>
-      <div class="search-box"><input type="text" id="qSearch" class="input" placeholder="Cari event, kota/negara, fee..." oninput="debouncedRenderEvents()"></div>
+      <div class="search-box"><input type="text" id="qSearch" class="input" oninput="debouncedRenderEvents()"></div>
     </div>
 
     <div id="eventGrid" class="event-cards-grid">
@@ -197,13 +197,13 @@
 
       <div class="field">
         <label for="fNamaEvent">Nama Event *</label>
-        <input type="text" id="fNamaEvent" class="input upper-title" oninput="upperField(this)" required placeholder="Contoh: JASTIP SINGAPURA">
+        <input type="text" id="fNamaEvent" class="input upper-title" oninput="upperField(this)" required>
       </div>
 
       <div class="field">
         <label for="fIdFee">Fee Event *</label>
         <select id="fIdFee" class="input" required onchange="onFeeChange()">
-          <option value="">-- Memuat daftar fee... --</option>
+          <option value="">-- Pilih Fee Event --</option>
         </select>
       </div>
 
@@ -219,7 +219,7 @@
         <div class="field" style="margin-bottom:0">
           <label id="lblTujuan" for="fTujuan">Kota / Negara *</label>
           <select id="fTujuan" class="input" required disabled>
-            <option value="">-- Pilih Dalam/Luar Negeri dulu --</option>
+            <option value="">-- Pilih --</option>
           </select>
         </div>
       </div>
@@ -238,7 +238,7 @@
 
       <div class="field">
         <label for="fDeskripsi">Deskripsi</label>
-        <input type="text" id="fDeskripsi" class="input cap-title" oninput="capField(this)" placeholder="Keterangan singkat event (opsional)">
+        <input type="text" id="fDeskripsi" class="input cap-title" oninput="capField(this)">
       </div>
 
       <div class="modal-foot">
@@ -291,16 +291,16 @@
       <form id="fAddItem" onsubmit="saveEventItemFromMaster(event)">
         <div class="field">
           <label>Cari / Pilih Produk Tersimpan *</label>
-          <input type="text" id="qMasterProduk" class="input" placeholder="Ketik nama produk atau SKU..." oninput="filterMasterProdukSelect()" style="margin-bottom:8px">
+          <input type="text" id="qMasterProduk" class="input" oninput="filterMasterProdukSelect()" style="margin-bottom:8px">
           <select id="fMasterProduk" class="input" required onchange="onMasterProdukChange()"></select>
         </div>
         <div class="form-row-2">
-          <div class="field"><label>Harga Modal / Beli (IDR)</label><input type="text" id="fHargaModal" class="input" placeholder="Opsional (cth: 35.000)"></div>
-          <div class="field"><label>Harga Jual (IDR) *</label><input type="text" id="fHargaJual" class="input" required placeholder="Contoh: 45.000"></div>
+          <div class="field"><label>Harga Modal / Beli (IDR)</label><input type="text" id="fHargaModal" class="input"></div>
+          <div class="field"><label>Harga Jual (IDR) *</label><input type="text" id="fHargaJual" class="input" required></div>
         </div>
         <div class="form-row-2">
-          <div class="field"><label>Kuota / Stok Event</label><input type="text" id="fStokEvent" class="input" placeholder="Opsional (cth: 100)"></div>
-          <div class="field"><label>Catatan Event</label><input type="text" id="fCatatanEvent" class="input" placeholder="Contoh: Kurs/fee khusus event"></div>
+          <div class="field"><label>Kuota / Stok Event</label><input type="text" id="fStokEvent" class="input"></div>
+          <div class="field"><label>Catatan Event</label><input type="text" id="fCatatanEvent" class="input"></div>
         </div>
         <div id="addItemPreview" style="font-size:0.78rem;color:var(--muted);background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px 12px"></div>
         <div class="modal-foot between">
@@ -314,7 +314,7 @@
 
 <script>
   const EVENT_LIST_CACHE_KEY = 'jt_ev_list_v3';
-  const FEE_CACHE_KEY = 'jt_fee_options_v2';
+  const FEE_CACHE_KEY = 'jt_fee_options_v3';
   const PRODUK_MASTER_CACHE_KEY = 'jt_produk_master_v1';
   const CACHE_TTL_MS = 5 * 60 * 1000;
 
@@ -461,7 +461,7 @@
     const jenis = fJenisLokasi.value;
     if (!jenis) {
       lblTujuan.textContent = 'Kota / Negara *';
-      fTujuan.innerHTML = '<option value="">-- Pilih Dalam/Luar Negeri dulu --</option>';
+      fTujuan.innerHTML = '<option value="">-- Pilih --</option>';
       fTujuan.disabled = true;
       return;
     }
@@ -484,24 +484,36 @@
     const id = String(row.id_fee ?? '').trim();
     const judul = String(row.judul ?? '').trim();
     const deskripsi = String(row.deskripsi ?? '').trim();
-    const tipe = String(row.tipe_fee ?? 'persen').toLowerCase().trim();
-    const nilaiFee = Number(row.nilai_fee ?? 0);
-    const hargaBawah = Number(row.harga_bawah ?? 0);
-    const hargaAtas = Number(row.harga_atas ?? 0);
-
+    const ranges = Array.isArray(row.ranges) ? row.ranges : [];
+    const addons = Array.isArray(row.addons) ? row.addons : [];
+    const first = ranges[0] || {};
+    const tipe = String(first.tipe_fee ?? 'persen').toLowerCase().trim();
+    const nilaiFee = Number(first.nilai_fee ?? 0);
     let nilaiTxt = '';
-    if (tipe === 'persen') {
-      nilaiTxt = `${nilaiFee}%`;
-    } else {
-      nilaiTxt = 'Rp ' + nilaiFee.toLocaleString('id-ID');
+    if (ranges.length === 1) {
+      nilaiTxt = tipe === 'persen' ? `${nilaiFee}%` : 'Rp ' + nilaiFee.toLocaleString('id-ID');
+    } else if (ranges.length > 1) {
+      nilaiTxt = `${ranges.length} range`;
     }
-
     const nama = judul || id;
-    const rangeTxt = (hargaBawah > 0 || hargaAtas > 0)
-      ? `Rp ${hargaBawah.toLocaleString('id-ID')} - Rp ${hargaAtas.toLocaleString('id-ID')}`
-      : '';
     const label = [nama, nilaiTxt].filter(Boolean).join(' • ') || id;
-    return { id, nama, tipe, nilaiTxt, rangeTxt, deskripsi, label };
+    return { id, nama, tipe, nilaiTxt, deskripsi, ranges, addons, label };
+  }
+
+  function calcFeeFromRule(feeRule, hargaModal) {
+    const modal = Number(hargaModal || 0);
+    if (!feeRule || !Array.isArray(feeRule.ranges) || modal <= 0) return { fee: 0, label: '-' };
+    const matched = feeRule.ranges.find((rg) => {
+      const b = Number(rg.harga_bawah || 0);
+      const a = Number(rg.harga_atas || 0);
+      return modal >= b && (a === 0 || modal <= a);
+    }) || feeRule.ranges[feeRule.ranges.length - 1];
+    if (!matched) return { fee: 0, label: '-' };
+    const val = Number(matched.nilai_fee || 0);
+    const isRp = String(matched.tipe_fee || '').toLowerCase() === 'rp' || val > 100;
+    const fee = isRp ? Math.round(val) : Math.round(modal * (val / 100));
+    const label = isRp ? `Rp ${val.toLocaleString('id-ID')}` : `${val}%`;
+    return { fee, label };
   }
 
   function applyFeeRows(rows, selectedId = '') {
@@ -526,7 +538,7 @@
     try {
       const { data, error } = await window.sb
         .from('fee')
-        .select('id_fee,judul,deskripsi,tipe_fee,nilai_fee,harga_bawah,harga_atas')
+        .select('id_fee,judul,deskripsi,ranges,addons')
         .order('created_at', { ascending: false })
         .limit(200);
       if (error) {

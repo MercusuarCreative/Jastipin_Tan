@@ -131,6 +131,32 @@
 
   .meta-val.close-po-red { color: #dc2626; }
 
+  .fee-breakdown-card {
+    margin: -2px 0 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    font-size: 0.85rem;
+    line-height: 1.65;
+  }
+  .fee-breakdown-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .fee-breakdown-row.total {
+    border-top: 1px dashed var(--border);
+    margin-top: 6px;
+    padding-top: 6px;
+    font-size: 0.96rem;
+  }
+  .fee-breakdown-row .lbl { color: var(--muted); font-weight: 600; }
+  .fee-breakdown-row.total .lbl { color: var(--text); font-weight: 800; }
+  .fee-breakdown-row .val { font-weight: 800; color: var(--text); }
+  .fee-breakdown-row .val.fee { color: var(--brand); }
+  .fee-breakdown-row .val.jual { color: #16a34a; font-size: 1rem; }
 </style>
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -146,7 +172,7 @@
     <div class="modal-head">
       <div>
         <h2 style="font-size:1.22rem;font-weight:800;margin:0">Edit Event</h2>
-        <div id="editEvIdHint" style="font-size:0.82rem;color:var(--muted);margin-top:2px">Isi jadwal &amp; kesiapan barang event</div>
+        <div id="editEvIdHint" style="font-size:0.82rem;color:var(--muted);margin-top:2px"></div>
       </div>
       <button type="button" class="icon-btn" onclick="closeEditEventModal()" aria-label="Tutup"><i data-lucide="x" size="16"></i></button>
     </div>
@@ -224,7 +250,7 @@
       <div class="section-head">
         <div>
           <h2 style="font-size:1.05rem;font-weight:800;margin:0">Barang di Event Ini</h2>
-          <div style="font-size:0.78rem;color:var(--muted)">Tampilan kartu dari master <code>produk</code> &amp; harga <code>produk_harga</code></div>
+          
         </div>
         <span id="itemCountBadge" style="font-size:0.82rem;font-weight:800;color:var(--muted)">0 item</span>
       </div>
@@ -326,6 +352,11 @@
           <input type="text" id="fHargaJual" class="input" required>
           <div id="hargaJualWarning" class="field-err hidden">Harga jual tidak boleh lebih rendah dari harga modal.</div>
         </div>
+      </div>
+      <div id="feeBreakdownCard" class="fee-breakdown-card hidden">
+        <div class="fee-breakdown-row"><span class="lbl">Harga modal :</span><span class="val" id="brModal">Rp 0</span></div>
+        <div class="fee-breakdown-row"><span class="lbl">Fee Jastip <span id="brFeeRule"></span> :</span><span class="val fee" id="brFee">Rp 0</span></div>
+        <div class="fee-breakdown-row total"><span class="lbl">Harga Jual :</span><span class="val jual" id="brJual">Rp 0</span></div>
       </div>
       <div class="form-row-2">
         <div class="field"><label>Stok / Kuota Event</label><input type="text" id="fStokEvent" class="input"></div>
@@ -636,6 +667,54 @@
   });
   bindMoneyInputs(['fHargaModal', 'fHargaJual', 'fStokEvent']);
 
+  let activeEventFeeRule = null;
+  async function loadEventFeeRule(idFee) {
+    activeEventFeeRule = null;
+    if (!idFee || !window.sb) return;
+    try {
+      const { data } = await window.sb.from('fee').select('id_fee,judul,deskripsi,ranges,addons').eq('id_fee', idFee).maybeSingle();
+      if (data) activeEventFeeRule = data;
+    } catch (_) {}
+  }
+  function calcEventFee(hargaModal) {
+    const modal = Number(hargaModal || 0);
+    const ranges = Array.isArray(activeEventFeeRule?.ranges) ? activeEventFeeRule.ranges : [];
+    if (!ranges.length || modal <= 0) return { fee: 0, label: '' };
+    const matched = ranges.find((rg) => {
+      const b = Number(rg.harga_bawah || 0);
+      const a = Number(rg.harga_atas || 0);
+      return modal >= b && (a === 0 || modal <= a);
+    }) || ranges[ranges.length - 1];
+    if (!matched) return { fee: 0, label: '' };
+    const val = Number(matched.nilai_fee || 0);
+    const isRp = String(matched.tipe_fee || '').toLowerCase() === 'rp' || val > 100;
+    const fee = isRp ? Math.round(val) : Math.round(modal * (val / 100));
+    const label = isRp ? `(Rp ${val.toLocaleString('id-ID')})` : `(${val}%)`;
+    return { fee, label };
+  }
+  function updateFeeBreakdownFromModal() {
+    const modal = parseThousandsId(document.getElementById('fHargaModal')?.value) || 0;
+    const card = document.getElementById('feeBreakdownCard');
+    if (modal <= 0) {
+      if (card) card.classList.add('hidden');
+      return;
+    }
+    const { fee, label } = calcEventFee(modal);
+    const total = modal + fee;
+    const jualEl = document.getElementById('fHargaJual');
+    if (jualEl) jualEl.value = formatThousandsId(total);
+    if (card) {
+      card.classList.remove('hidden');
+      document.getElementById('brModal').textContent = 'Rp ' + modal.toLocaleString('id-ID');
+      document.getElementById('brFeeRule').textContent = label;
+      document.getElementById('brFee').textContent = 'Rp ' + fee.toLocaleString('id-ID');
+      document.getElementById('brJual').textContent = 'Rp ' + total.toLocaleString('id-ID');
+    }
+    validateHargaJualVsModal();
+  }
+  document.getElementById('fHargaModal')?.addEventListener('input', updateFeeBreakdownFromModal);
+
+
   function validateHargaJualVsModal() {
     const modal = parseThousandsId(document.getElementById('fHargaModal')?.value);
     const jual = parseThousandsId(document.getElementById('fHargaJual')?.value);
@@ -747,6 +826,7 @@
         return;
       }
       currentEventData = data;
+      if (data.id_fee) loadEventFeeRule(data.id_fee);
       titleEl.textContent = data.nama_event || data.judul_event || eventId;
       document.getElementById('evSub').textContent = `${data.id_event || eventId}${data.deskripsi ? ' • ' + data.deskripsi : ''}`;
       applyEventStatusBadge(data);
