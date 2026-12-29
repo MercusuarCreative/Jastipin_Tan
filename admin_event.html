@@ -825,10 +825,7 @@
       return;
     }
 
-    let deletedIds = [];
-    try { deletedIds = JSON.parse(sessionStorage.getItem('jt_deleted_events_v1') || '[]'); } catch (_) {}
-
-    const nextEvents = (evRes.data || []).filter((ev) => !deletedIds.includes(String(ev.id_event || ev.id || '')));
+    const nextEvents = evRes.data || [];
     const nextCounts = {};
     (epRes.data || []).forEach((row) => {
       const k = String(row.id_event || '');
