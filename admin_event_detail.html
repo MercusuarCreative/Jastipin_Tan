@@ -157,6 +157,196 @@
   .fee-breakdown-row .val { font-weight: 800; color: var(--text); }
   .fee-breakdown-row .val.fee { color: var(--brand); }
   .fee-breakdown-row .val.jual { color: #16a34a; font-size: 1rem; }
+
+  /* Event Share Modal & Public Link */
+  .ev-share-preview {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    font-size: 0.84rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    color: var(--text);
+    margin: 10px 0 14px;
+    max-height: 240px;
+    overflow-y: auto;
+  }
+  .ev-share-url-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .ev-share-url-row .input {
+    font-size: 0.78rem;
+    color: var(--muted);
+    background: var(--bg);
+  }
+  .ev-share-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .ev-share-actions .portal-btn,
+  .ev-share-actions .btn-ghost {
+    justify-content: center;
+    padding: 11px 14px;
+    font-weight: 800;
+  }
+
+  /* Upper title helper for Edit Event matching Buat Event Baru */
+  .input.upper-title { text-transform: uppercase; }
+
+  /* Improved Product Detail Modal (Web & HP) */
+  .det-modal-panel {
+    max-width: 940px;
+    padding: 20px 22px;
+    border-radius: 22px;
+  }
+  .det-price-hero {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--brand) 12%, var(--surface)) 0%, var(--bg) 100%);
+    border: 1px solid color-mix(in srgb, var(--brand) 28%, var(--border));
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .det-price-lbl {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 2px;
+  }
+  .det-price-main {
+    font-size: 1.45rem;
+    font-weight: 900;
+    color: var(--brand);
+    line-height: 1.15;
+  }
+  .det-margin-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    background: #dcfce7;
+    color: #166534;
+    white-space: nowrap;
+  }
+  .det-margin-pill.neg {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+  .det-meta-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .det-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.85rem;
+  }
+  .det-meta-row:last-child { border-bottom: none; }
+  .det-meta-row .k {
+    color: var(--muted);
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .det-meta-row .v {
+    font-weight: 800;
+    color: var(--text);
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+  .det-note-card {
+    background: color-mix(in srgb, #fef9c3 45%, var(--bg));
+    border: 1px solid #fde047;
+    border-radius: 14px;
+    padding: 11px 14px;
+    margin-bottom: 12px;
+  }
+  .det-note-card .lbl {
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: #854d0e;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 3px;
+  }
+  .det-note-card .val {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.45;
+  }
+  .det-action-bar-mob {
+    display: none;
+  }
+  .det-action-bar-web {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 819px) {
+    #productDetailModal.modal-backdrop {
+      align-items: flex-end;
+      padding: 0;
+    }
+    #productDetailModal .det-modal-panel {
+      max-width: 100%;
+      width: 100%;
+      max-height: 92vh;
+      border-radius: 24px 24px 0 0;
+      padding: 14px 16px 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .det-sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border);
+      margin: 0 auto 12px;
+      flex-shrink: 0;
+    }
+    .det-action-bar-web { display: none; }
+    .det-action-bar-mob {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      position: sticky;
+      bottom: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 12px 0 calc(14px + env(safe-area-inset-bottom, 0px));
+      margin-top: 8px;
+    }
+    .det-action-bar-mob .portal-btn,
+    .det-action-bar-mob .btn-ghost,
+    .det-action-bar-mob .btn-danger {
+      justify-content: center;
+      padding: 11px 12px;
+      font-size: 0.84rem;
+    }
+    .det-price-main { font-size: 1.3rem; }
+  }
 </style>
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -168,43 +358,76 @@
 </head>
 <body>
 <div id="editEventModal" class="modal-backdrop hidden" onclick="if (event.target === this) closeEditEventModal();">
-  <div class="modal-panel">
+  <div class="modal-panel" style="max-width:760px">
     <div class="modal-head">
       <div>
         <h2 style="font-size:1.22rem;font-weight:800;margin:0">Edit Event</h2>
-        <div id="editEvIdHint" style="font-size:0.82rem;color:var(--muted);margin-top:2px"></div>
+        <div id="editEvIdHint" style="font-size:0.8rem;color:var(--muted);margin-top:2px"></div>
       </div>
       <button type="button" class="icon-btn" onclick="closeEditEventModal()" aria-label="Tutup"><i data-lucide="x" size="16"></i></button>
     </div>
     <div id="editEventError" class="inline-err"></div>
     <form id="fEditEvent" onsubmit="saveEventEdit(event)">
-      <div class="form-row-2">
-        <div class="field"><label>Nama Event *</label><input type="text" id="evNamaInput" class="input cap-title" oninput="capField(this)" required></div>
-        <div class="field"><label>Lokasi *</label><input type="text" id="evLokasiInput" class="input cap-title" oninput="capField(this)" required></div>
+      <div class="field">
+        <label for="evNamaInput">Nama Event *</label>
+        <input type="text" id="evNamaInput" class="input upper-title" oninput="upperField(this)" required>
       </div>
-      <div class="form-row-2">
-        <div class="field"><label>Tanggal Mulai *</label><input type="date" id="evMulaiInput" class="input" required onchange="syncEditEventDates()"></div>
-        <div class="field"><label>Tanggal Selesai *</label><input type="date" id="evSelesaiInput" class="input" required onchange="syncEditEventDates()"></div>
+
+      <div class="field">
+        <label for="evFeeInput">Fee Event *</label>
+        <select id="evFeeInput" class="input" required>
+          <option value="">-- Pilih Fee Event --</option>
+        </select>
       </div>
-      <div class="po-box">
-        <div class="po-grid">
-          <div class="field" style="margin-bottom:0"><label>Close PO *</label><input type="datetime-local" id="evClosePoInput" class="input" required></div>
-          <div class="field" style="margin-bottom:0"><label>Tanggal Ready</label><input type="date" id="evReadyInput" class="input" onchange="syncEditEventDates()"></div>
+
+      <div class="form-row-2">
+        <div class="field" style="margin-bottom:0">
+          <label for="evJenisLokasiInput">Dalam / Luar Negeri *</label>
+          <select id="evJenisLokasiInput" class="input" required onchange="onEditJenisLokasiChange()">
+            <option value="">-- Pilih --</option>
+            <option value="Dalam Negeri">Dalam Negeri</option>
+            <option value="Luar Negeri">Luar Negeri</option>
+          </select>
         </div>
-      </div>
-      <div class="form-row-2">
-        <div class="field"><label>Deskripsi</label><input type="text" id="evDeskripsiInput" class="input cap-title" oninput="capField(this)"></div>
-        <div class="field">
-          <label>Status Event</label>
-          <select id="evStatusInput" class="input">
-            <option value="aktif">aktif</option>
-            <option value="non aktif">non aktif</option>
+        <div class="field" style="margin-bottom:0">
+          <label id="evLblTujuan" for="evTujuanInput">Kota / Negara *</label>
+          <select id="evTujuanInput" class="input" required disabled>
+            <option value="">-- Pilih --</option>
           </select>
         </div>
       </div>
+
+      <div class="form-row-2" style="margin-top:12px">
+        <div class="field" style="margin-bottom:0">
+          <label for="evMulaiInput">Tanggal Mulai *</label>
+          <input type="date" id="evMulaiInput" class="input" required onchange="syncEditEventDates()">
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="evSelesaiInput">Tanggal Selesai *</label>
+          <input type="date" id="evSelesaiInput" class="input" required onchange="syncEditEventDates()">
+        </div>
+      </div>
+
+      <div class="po-box" style="margin-top:12px">
+        <div class="po-grid">
+          <div class="field" style="margin-bottom:0">
+            <label for="evClosePoInput">Close PO *</label>
+            <input type="datetime-local" id="evClosePoInput" class="input" required>
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <label for="evReadyInput">Tanggal Ready *</label>
+            <input type="date" id="evReadyInput" class="input" required onchange="syncEditEventDates()">
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="evDeskripsiInput">Deskripsi</label>
+        <input type="text" id="evDeskripsiInput" class="input cap-title" oninput="capField(this)">
+      </div>
+
       <div class="modal-foot">
-        <button type="button" class="btn-ghost" onclick="closeEditEventModal()">Batal</button>
-        <button type="submit" id="btnSaveEventEdit" class="portal-btn" style="padding:10px 18px">Simpan Event</button>
+        <button type="submit" id="btnSaveEventEdit" class="portal-btn" style="padding:10px 20px">Simpan Event</button>
       </div>
     </form>
   </div>
@@ -234,6 +457,7 @@
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <span id="evStatus" class="status-pill hidden"></span>
+          <button type="button" id="btnShareEvent" class="btn-ghost ev-icon-btn" onclick="openShareEventModal()" title="Bagikan Event" aria-label="Bagikan Event"><i data-lucide="share-2" size="15"></i></button>
           <button type="button" id="btnEditEvent" class="btn-ghost ev-icon-btn" onclick="openEditEventModal()" title="Edit Event" aria-label="Edit Event"><i data-lucide="pencil" size="15"></i></button>
           <button type="button" id="btnDeleteEvent" class="btn-danger ev-icon-btn" onclick="deleteCurrentEvent()" title="Hapus Event" aria-label="Hapus Event"><i data-lucide="trash-2" size="15"></i></button>
         </div>
@@ -291,34 +515,90 @@
   </div>
 </div>
 
-<div id="productDetailModal" class="modal-backdrop hidden" onclick="if (event.target === this) closeProductDetailModal();">
-  <div class="modal-panel" style="max-width:920px">
+
+<div id="eventShareModal" class="modal-backdrop hidden" onclick="if (event.target === this) closeShareEventModal();" style="z-index:10025">
+  <div class="modal-panel" style="max-width:480px">
     <div class="modal-head">
       <div>
-        <h2 id="detTitle" style="font-size:1.1rem;font-weight:800;margin:0">Detail Barang</h2>
-        <div id="detSku" style="font-size:0.74rem;color:var(--muted);margin-top:2px"></div>
+        <h2 style="font-size:1.1rem;font-weight:800;margin:0">Bagikan Event</h2>
+        <div style="font-size:0.78rem;color:var(--muted);margin-top:2px">Link publik dapat dibuka siapa saja tanpa login admin</div>
+      </div>
+      <button type="button" class="icon-btn" onclick="closeShareEventModal()" aria-label="Tutup"><i data-lucide="x" size="16"></i></button>
+    </div>
+
+    <div class="ev-share-url-row">
+      <input type="text" id="evSharePublicUrl" class="input" readonly>
+      <button type="button" class="btn-ghost" onclick="copyEventShareUrl()" style="white-space:nowrap"><i data-lucide="link" size="14"></i>Salin Link</button>
+    </div>
+
+    <div style="font-size:0.74rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em">Preview Pesan</div>
+    <div id="evSharePreview" class="ev-share-preview"></div>
+
+    <div class="ev-share-actions">
+      <button type="button" class="btn-ghost" onclick="copyEventShareText()"><i data-lucide="copy" size="15"></i>Salin Pesan</button>
+      <button type="button" class="portal-btn" onclick="shareEventNativeOrWa()"><i data-lucide="share-2" size="15"></i>Bagikan</button>
+    </div>
+  </div>
+</div>
+
+<div id="productDetailModal" class="modal-backdrop hidden" onclick="if (event.target === this) closeProductDetailModal();">
+  <div class="modal-panel det-modal-panel">
+    <div class="det-sheet-handle"></div>
+    <div class="modal-head" style="margin-bottom:12px">
+      <div style="min-width:0;padding-right:8px">
+        <h2 id="detTitle" style="font-size:1.15rem;font-weight:800;margin:0;line-height:1.28">Detail Barang</h2>
+        <div id="detSku" style="font-size:0.74rem;color:var(--muted);margin-top:3px;font-weight:600"></div>
       </div>
       <div style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0">
-        <button type="button" id="btnDetShare" class="icon-btn" title="Share" aria-label="Share barang"><i data-lucide="share-2" size="15"></i></button>
-        <button type="button" id="btnDetDelete" class="icon-btn" title="Hapus" aria-label="Hapus barang" style="border-color:color-mix(in srgb, var(--danger) 45%, var(--border));background:color-mix(in srgb, var(--danger) 10%, var(--bg));color:var(--danger)"><i data-lucide="trash-2" size="15"></i></button>
-        <button type="button" id="btnDetEdit" class="icon-btn" title="Edit" aria-label="Edit barang"><i data-lucide="pencil" size="15"></i></button>
+        <div class="det-action-bar-web">
+          <button type="button" id="btnDetShare" class="icon-btn" title="Share" aria-label="Share barang"><i data-lucide="share-2" size="15"></i></button>
+          <button type="button" id="btnDetDelete" class="icon-btn" title="Hapus" aria-label="Hapus barang" style="border-color:color-mix(in srgb, var(--danger) 45%, var(--border));background:color-mix(in srgb, var(--danger) 10%, var(--bg));color:var(--danger)"><i data-lucide="trash-2" size="15"></i></button>
+          <button type="button" id="btnDetEdit" class="icon-btn" title="Edit" aria-label="Edit barang"><i data-lucide="pencil" size="15"></i></button>
+        </div>
         <button type="button" class="icon-btn" onclick="closeProductDetailModal()" aria-label="Tutup"><i data-lucide="x" size="16"></i></button>
       </div>
     </div>
+
     <div id="detLayout" class="detail-layout">
       <div id="detMedia" class="detail-media"></div>
       <div class="detail-info-col">
-        <div class="detail-grid">
-          <div class="detail-box"><div class="detail-lbl">Harga Jual Event</div><div class="detail-val" id="detHargaJual">-</div></div>
-          <div class="detail-box"><div class="detail-lbl">Harga Modal</div><div class="detail-val" id="detHargaModal">-</div></div>
-          <div class="detail-box"><div class="detail-lbl">Kuota / Stok Event</div><div class="detail-val" id="detStok">-</div></div>
-          <div class="detail-box"><div class="detail-lbl">Kategori / Brand</div><div class="detail-val" id="detKat">-</div></div>
+        <div class="fee-breakdown-card" style="margin:0 0 12px">
+          <div class="fee-breakdown-row">
+            <span class="lbl">Harga Modal :</span>
+            <span class="val" id="detHargaModal">-</span>
+          </div>
+          <div class="fee-breakdown-row">
+            <span class="lbl">Fee Jastip :</span>
+            <span class="val fee" id="detFeeJastip">-</span>
+          </div>
+          <div class="fee-breakdown-row total">
+            <span class="lbl">Harga Jual :</span>
+            <span class="val jual" id="detHargaJual">-</span>
+          </div>
         </div>
-        <div id="detCatatanWrap" class="detail-box hidden" style="margin-bottom:12px">
-          <div class="detail-lbl">Catatan Event</div>
-          <div class="detail-val" id="detCatatan" style="font-weight:600;font-size:0.84rem"></div>
+
+        <div class="det-meta-card">
+          <div class="det-meta-row">
+            <span class="k">Kuota / Stok Event</span>
+            <span class="v" id="detStok">-</span>
+          </div>
+          <div class="det-meta-row">
+            <span class="k">Kategori / Brand</span>
+            <span class="v" id="detKat">-</span>
+          </div>
+        </div>
+
+        <div id="detCatatanWrap" class="det-note-card hidden">
+          <div class="lbl">Catatan Event</div>
+          <div class="val" id="detCatatan"></div>
         </div>
       </div>
+    </div>
+
+    <div class="det-action-bar-mob">
+      <button type="button" id="btnDetShareMob" class="btn-ghost"><i data-lucide="share-2" size="15"></i>Share</button>
+      <button type="button" id="btnDetEditMob" class="portal-btn"><i data-lucide="pencil" size="15"></i>Edit</button>
+      <button type="button" id="btnDetDeleteMob" class="btn-danger" aria-label="Hapus"><i data-lucide="trash-2" size="15"></i></button>
     </div>
   </div>
 </div>
@@ -445,6 +725,140 @@
     else if (info.tone === 'ended') statusEl.classList.add('ended');
   }
 
+
+  const KOTA_INDONESIA = [
+    'Jakarta', 'Surabaya', 'Bandung', 'Medan', 'Semarang',
+    'Makassar', 'Palembang', 'Yogyakarta', 'Denpasar', 'Malang',
+    'Jember', 'Solo', 'Balikpapan', 'Banjarmasin', 'Manado',
+    'Pontianak', 'Pekanbaru', 'Batam', 'Padang', 'Samarinda'
+  ];
+  const NEGARA_BESAR = [
+    'Singapura', 'Malaysia', 'Thailand', 'Jepang', 'Korea Selatan',
+    'Hong Kong', 'Taiwan', 'China', 'Vietnam', 'Filipina',
+    'Australia', 'Arab Saudi', 'Turki', 'Prancis', 'Inggris',
+    'Italia', 'Belanda', 'Jerman', 'Swiss', 'Amerika Serikat'
+  ];
+  let editFeeList = [];
+
+  function upperText(s) { return String(s || '').toUpperCase(); }
+  function upperField(el) {
+    const pos = el.selectionStart;
+    const next = upperText(el.value);
+    if (el.value !== next) { el.value = next; if (typeof pos === 'number') el.setSelectionRange(pos, pos); }
+  }
+
+  function onEditJenisLokasiChange(selectedVal = '') {
+    const jenisEl = document.getElementById('evJenisLokasiInput');
+    const lblTujuan = document.getElementById('evLblTujuan');
+    const tujuanEl = document.getElementById('evTujuanInput');
+    if (!jenisEl || !lblTujuan || !tujuanEl) return;
+    const jenis = jenisEl.value;
+    if (!jenis) {
+      lblTujuan.textContent = 'Kota / Negara *';
+      tujuanEl.innerHTML = '<option value="">-- Pilih --</option>';
+      tujuanEl.disabled = true;
+      return;
+    }
+    const isDalam = jenis === 'Dalam Negeri';
+    lblTujuan.textContent = isDalam ? 'Kota *' : 'Negara *';
+    const list = isDalam ? KOTA_INDONESIA : NEGARA_BESAR;
+    const opts = [`<option value="">-- Pilih ${isDalam ? 'Kota' : 'Negara'} --</option>`];
+    list.forEach((item) => {
+      const sel = String(item).toLowerCase() === String(selectedVal || '').toLowerCase() ? ' selected' : '';
+      opts.push(`<option value="${esc(item)}"${sel}>${esc(item)}</option>`);
+    });
+    if (selectedVal && !list.some((item) => item.toLowerCase() === String(selectedVal).toLowerCase())) {
+      opts.push(`<option value="${esc(selectedVal)}" selected>${esc(selectedVal)}</option>`);
+    }
+    tujuanEl.innerHTML = opts.join('');
+    tujuanEl.disabled = false;
+  }
+
+  async function loadEditFeeOptions(selectedId = '') {
+    const sel = document.getElementById('evFeeInput');
+    if (!sel || !window.sb) return;
+    if (!editFeeList.length) {
+      try {
+        const { data } = await window.sb.from('fee').select('id_fee,judul,ranges').order('created_at', { ascending: false }).limit(200);
+        editFeeList = (data || []).map((r) => ({ id: String(r.id_fee || '').trim(), nama: String(r.judul || r.id_fee || '').trim() })).filter((x) => x.id);
+      } catch (_) {}
+    }
+    const opts = ['<option value="">-- Pilih Fee Event --</option>'];
+    editFeeList.forEach((f) => {
+      const isSel = String(f.id) === String(selectedId) ? ' selected' : '';
+      opts.push(`<option value="${esc(f.id)}"${isSel}>${esc(f.nama)}</option>`);
+    });
+    if (selectedId && !editFeeList.some((f) => String(f.id) === String(selectedId))) {
+      opts.push(`<option value="${esc(selectedId)}" selected>${esc(selectedId)} (tersimpan)</option>`);
+    }
+    sel.innerHTML = opts.join('');
+  }
+
+  function buildPublicEventUrl(ev) {
+    const id = ev?.id_event || eventId || '';
+    const base = String(window.JASTIPIN_PUBLIC_SHARE_BASE || window.location.origin || '').replace(/\/+$/, '');
+    return id ? `${base}/event.html?event=${encodeURIComponent(id)}` : `${base}/event.html`;
+  }
+
+  function buildEventShareMessage(ev) {
+    const judul = upperText(ev?.nama_event || ev?.judul_event || document.getElementById('evTitle')?.textContent || 'EVENT');
+    const deskripsi = String(ev?.deskripsi || '').trim();
+    const periode = `${fmtDate(ev?.tanggal_mulai)} s/d ${fmtDate(ev?.tanggal_selesai)}`;
+    const closeOrder = ev?.close_po ? new Date(ev.close_po).toLocaleString('id-ID', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-';
+    const link = buildPublicEventUrl(ev);
+
+    const lines = [`*${judul}*`];
+    if (deskripsi && deskripsi !== '-') lines.push(deskripsi);
+    lines.push('');
+    lines.push(`Periode Event: ${periode}`);
+    lines.push(`Close Order: ${closeOrder}`);
+    lines.push(`Link Event: ${link}`);
+    return lines.join('\n');
+  }
+
+  function openShareEventModal() {
+    const ev = currentEventData || { id_event: eventId };
+    const url = buildPublicEventUrl(ev);
+    const msg = buildEventShareMessage(ev);
+    const urlEl = document.getElementById('evSharePublicUrl');
+    const prevEl = document.getElementById('evSharePreview');
+    if (urlEl) urlEl.value = url;
+    if (prevEl) prevEl.textContent = msg;
+    document.getElementById('eventShareModal')?.classList.remove('hidden');
+    if (window.lucide) window.lucide.createIcons();
+  }
+  function closeShareEventModal() {
+    document.getElementById('eventShareModal')?.classList.add('hidden');
+  }
+  async function copyEventShareUrl() {
+    const url = document.getElementById('evSharePublicUrl')?.value || '';
+    if (!url) return;
+    try { await navigator.clipboard.writeText(url); showToast('Link publik event disalin.', 'ok'); }
+    catch (_) { showToast('Gagal menyalin link.', 'err'); }
+  }
+  async function copyEventShareText() {
+    const msg = document.getElementById('evSharePreview')?.textContent || '';
+    if (!msg) return;
+    try { await navigator.clipboard.writeText(msg); showToast('Pesan share event disalin.', 'ok'); }
+    catch (_) { showToast('Gagal menyalin pesan.', 'err'); }
+  }
+  async function shareEventNativeOrWa() {
+    const ev = currentEventData || { id_event: eventId };
+    const msg = buildEventShareMessage(ev);
+    const url = buildPublicEventUrl(ev);
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: upperText(ev?.nama_event || 'Event'), text: msg, url });
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+    try { await navigator.clipboard.writeText(msg); } catch (_) {}
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    showToast('Pesan disalin & membuka WhatsApp.', 'ok');
+  }
+
   function toLocalDatetimeInput(val) {
     if (!val) return '';
     const d = new Date(val);
@@ -480,15 +894,21 @@
     const errBox = document.getElementById('editEventError');
     if (errBox) { errBox.textContent = ''; errBox.classList.remove('show'); }
     document.getElementById('editEvIdHint').textContent = `ID: ${ev.id_event || eventId}`;
-    document.getElementById('evNamaInput').value = ev.nama_event || ev.judul_event || '';
-    document.getElementById('evLokasiInput').value = ev.lokasi || [ev.kota, ev.negara].filter(Boolean).join(' / ') || '';
+    document.getElementById('evNamaInput').value = upperText(ev.nama_event || ev.judul_event || '');
+    loadEditFeeOptions(ev.id_fee || '');
+
+    const jenis = ev.lokasi || (ev.negara && String(ev.negara).toLowerCase() !== 'indonesia' ? 'Luar Negeri' : (ev.kota ? 'Dalam Negeri' : ''));
+    const validJenis = (jenis === 'Dalam Negeri' || jenis === 'Luar Negeri') ? jenis : '';
+    const tujuan = ev.negara && String(ev.negara).toLowerCase() !== 'indonesia' ? ev.negara : (ev.kota || ev.negara || '');
+    const jenisEl = document.getElementById('evJenisLokasiInput');
+    if (jenisEl) jenisEl.value = validJenis;
+    onEditJenisLokasiChange(tujuan === '-' ? '' : tujuan);
+
     document.getElementById('evMulaiInput').value = (ev.tanggal_mulai || '').slice(0, 10);
     document.getElementById('evSelesaiInput').value = (ev.tanggal_selesai || '').slice(0, 10);
     document.getElementById('evClosePoInput').value = toLocalDatetimeInput(ev.close_po);
     document.getElementById('evReadyInput').value = (ev.tanggal_ready || '').slice(0, 10);
-    document.getElementById('evDeskripsiInput').value = ev.deskripsi || '';
-    const st = String(ev.status || 'aktif').toLowerCase().trim();
-    document.getElementById('evStatusInput').value = (/non\s*aktif|nonaktif|tutup/i.test(st) ? 'non aktif' : 'aktif');
+    document.getElementById('evDeskripsiInput').value = capText(ev.deskripsi && ev.deskripsi !== '-' ? ev.deskripsi : '');
     syncEditEventDates();
     modal?.classList.remove('hidden');
     if (window.lucide) window.lucide.createIcons();
@@ -503,6 +923,22 @@
     if (errBox) { errBox.textContent = ''; errBox.classList.remove('show'); }
     const targetId = currentEventData?.id_event || eventId;
     if (!targetId) return;
+
+    const nama = upperText(document.getElementById('evNamaInput').value.trim());
+    const idFee = (document.getElementById('evFeeInput').value || '').trim();
+    const jenisLokasi = (document.getElementById('evJenisLokasiInput').value || '').trim();
+    const tujuan = (document.getElementById('evTujuanInput').value || '').trim();
+    const mulai = document.getElementById('evMulaiInput').value || null;
+    const selesai = document.getElementById('evSelesaiInput').value || null;
+    const closePoVal = document.getElementById('evClosePoInput').value;
+    const tglReady = document.getElementById('evReadyInput').value || null;
+    const deskripsi = document.getElementById('evDeskripsiInput').value.trim();
+
+    if (!nama || !idFee || !jenisLokasi || !tujuan || !mulai || !selesai || !closePoVal || !tglReady) {
+      if (errBox) { errBox.textContent = 'Semua kolom wajib diisi.'; errBox.classList.add('show'); }
+      return;
+    }
+
     const btn = e.submitter || document.getElementById('btnSaveEventEdit');
     if (btn?.dataset.saving === '1') return;
     if (btn) btn.dataset.saving = '1';
@@ -511,45 +947,26 @@
       const member = typeof getMemberSession === 'function' ? getMemberSession() : null;
       const actor = member?.id_anggota || member?.nama || null;
       const nowIso = new Date().toISOString();
-      const closePoVal = document.getElementById('evClosePoInput').value;
+      const isDalam = jenisLokasi === 'Dalam Negeri';
       const payload = {
-        nama_event: capText(document.getElementById('evNamaInput').value.trim()),
-        lokasi: document.getElementById('evLokasiInput').value.trim() ? capText(document.getElementById('evLokasiInput').value.trim()) : null,
-        tanggal_mulai: document.getElementById('evMulaiInput').value || null,
-        tanggal_selesai: document.getElementById('evSelesaiInput').value || null,
-        close_po: closePoVal ? new Date(closePoVal).toISOString() : null,
-        tanggal_ready: document.getElementById('evReadyInput').value || null,
-        deskripsi: document.getElementById('evDeskripsiInput').value.trim() ? capText(document.getElementById('evDeskripsiInput').value.trim()) : null,
-        status: document.getElementById('evStatusInput').value || 'aktif',
+        nama_event: nama,
+        id_fee: idFee,
+        lokasi: jenisLokasi,
+        kota: isDalam ? capText(tujuan) : null,
+        negara: isDalam ? 'Indonesia' : capText(tujuan),
+        tanggal_mulai: mulai,
+        tanggal_selesai: selesai,
+        close_po: new Date(closePoVal).toISOString(),
+        tanggal_ready: tglReady,
+        deskripsi: deskripsi ? capText(deskripsi) : '-',
+        status: currentEventData?.status || 'aktif',
         updated_by: actor,
         updated_at: nowIso
       };
-      let err = null;
-      if (typeof window.sb.rpc === 'function') {
-        const rpcRes = await window.sb.rpc('upsert_event', {
-          p_id_event: targetId,
-          p_nama_event: payload.nama_event,
-          p_lokasi: payload.lokasi,
-          p_tanggal_mulai: payload.tanggal_mulai,
-          p_tanggal_selesai: payload.tanggal_selesai,
-          p_close_po: payload.close_po,
-          p_tanggal_ready: payload.tanggal_ready,
-          p_deskripsi: payload.deskripsi,
-          p_status: payload.status,
-          p_actor: actor,
-          p_is_edit: true
-        });
-        if (rpcRes.error) {
-          const upd = await window.sb.from('event').update(payload).eq('id_event', targetId);
-          err = upd.error;
-        }
-      } else {
-        const upd = await window.sb.from('event').update(payload).eq('id_event', targetId);
-        err = upd.error;
-      }
+      const { error: err } = await window.sb.from('event').update(payload).eq('id_event', targetId);
       if (err) {
         const msg = /row-level security/i.test(err.message || '')
-          ? 'Ditolak RLS Supabase pada tabel event. Jalankan supabase_event_rls_fix.sql.'
+          ? 'Ditolak RLS Supabase pada tabel event. Pastikan policy UPDATE aktif.'
           : err.message;
         if (errBox) { errBox.textContent = msg; errBox.classList.add('show'); }
         return;
@@ -663,7 +1080,7 @@
   };
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { closeShareModal(); closeProductDetailModal(); closeAddProductModal(); closeEditEventModal(); }
+    if (e.key === 'Escape') { closeShareModal(); closeShareEventModal(); closeProductDetailModal(); closeAddProductModal(); closeEditEventModal(); }
   });
   bindMoneyInputs(['fHargaModal', 'fHargaJual', 'fStokEvent']);
 
@@ -706,7 +1123,7 @@
     if (card) {
       card.classList.remove('hidden');
       document.getElementById('brModal').textContent = 'Rp ' + modal.toLocaleString('id-ID');
-      document.getElementById('brFeeRule').textContent = label;
+      const brRuleEl = document.getElementById('brFeeRule'); if (brRuleEl) brRuleEl.textContent = label;
       document.getElementById('brFee').textContent = 'Rp ' + fee.toLocaleString('id-ID');
       document.getElementById('brJual').textContent = 'Rp ' + total.toLocaleString('id-ID');
     }
@@ -1283,8 +1700,14 @@
     const storeLogoUrl = Media.getStoreLogoUrl ? Media.getStoreLogoUrl() : '/logo-jastipin-tan.png?v=20261220';
     document.getElementById('detTitle').textContent = it.nama_produk || it.id_produk;
     document.getElementById('detSku').textContent = it.id_produk;
-    document.getElementById('detHargaJual').textContent = fmtRp(it.harga_jual);
-    document.getElementById('detHargaModal').textContent = it.harga_modal != null ? fmtRp(it.harga_modal) : '-';
+    const detModalNum = it.harga_modal != null ? Number(it.harga_modal) : null;
+    const detJualNum = it.harga_jual != null ? Number(it.harga_jual) : 0;
+    const detFeeNum = (detModalNum != null && detJualNum >= detModalNum)
+      ? (detJualNum - detModalNum)
+      : (detModalNum != null ? calcEventFee(detModalNum).fee : null);
+    document.getElementById('detHargaModal').textContent = detModalNum != null ? fmtRp(detModalNum) : '-';
+    document.getElementById('detFeeJastip').textContent = detFeeNum != null ? fmtRp(detFeeNum) : '-';
+    document.getElementById('detHargaJual').textContent = fmtRp(detJualNum);
     document.getElementById('detStok').textContent = it.stok_event != null ? String(it.stok_event) : '-';
     document.getElementById('detKat').textContent = [it.kategori, it.brand].filter(Boolean).join(' • ') || '-';
     const catWrap = document.getElementById('detCatatanWrap');
@@ -1304,9 +1727,26 @@
       media.innerHTML = `<div class="detail-slider" id="detailSlider" onscroll="syncDetailSliderState()">${slidesHtml}</div>${navHtml}${thumbsHtml}`;
       window._detailSlideCount = photos.length; window._detailSlideIndex = 0;
     }
-    document.getElementById('btnDetShare').onclick = () => openShareModal(it.id_produk);
-    document.getElementById('btnDetDelete').onclick = async () => { closeProductDetailModal(); await removeFromEvent(it.id_produk); };
-    document.getElementById('btnDetEdit').onclick = () => { closeProductDetailModal(); openEditProductModal(it.id_produk); };
+    const marginPill = document.getElementById('detMarginPill');
+    if (marginPill) {
+      if (it.harga_modal != null && Number(it.harga_modal) > 0 && Number(it.harga_jual) > 0) {
+        const diff = Number(it.harga_jual) - Number(it.harga_modal);
+        marginPill.textContent = (diff >= 0 ? '+ ' : '- ') + 'Rp ' + Math.abs(diff).toLocaleString('id-ID');
+        marginPill.classList.toggle('neg', diff < 0);
+        marginPill.classList.remove('hidden');
+      } else {
+        marginPill.classList.add('hidden');
+      }
+    }
+    const doShare = () => openShareModal(it.id_produk);
+    const doDelete = async () => { closeProductDetailModal(); await removeFromEvent(it.id_produk); };
+    const doEdit = () => { closeProductDetailModal(); openEditProductModal(it.id_produk); };
+    document.getElementById('btnDetShare').onclick = doShare;
+    document.getElementById('btnDetDelete').onclick = doDelete;
+    document.getElementById('btnDetEdit').onclick = doEdit;
+    const shM = document.getElementById('btnDetShareMob'); if (shM) shM.onclick = doShare;
+    const edM = document.getElementById('btnDetEditMob'); if (edM) edM.onclick = doEdit;
+    const dlM = document.getElementById('btnDetDeleteMob'); if (dlM) dlM.onclick = doDelete;
     productDetailModal.classList.remove('hidden');
     if (window.lucide) window.lucide.createIcons();
   }
