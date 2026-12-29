@@ -689,8 +689,6 @@
       deskripsi: String(rule.deskripsi || '').trim(),
       addons: Array.isArray(rule.addons) ? rule.addons.map(a => ({ nama: String(a.nama||'').trim(), nilai: Number(a.nilai||0), tipe: a.tipe==='persen'?'persen':'rp', aktif: a.aktif!==false })) : [],
       ranges,
-      harga_bawah: Number(firstRange.harga_bawah || 0),
-      harga_atas: Number(firstRange.harga_atas || 0),
       nilai_fee: Number(firstRange.nilai_fee || 0),
       tipe_fee: firstRange.tipe_fee === 'rp' ? 'rp' : 'persen',
       created_at: rule.created_at || now,
@@ -772,8 +770,8 @@
             : (Array.isArray(meta.ranges) && meta.ranges.length
               ? meta.ranges
               : [{
-                  harga_bawah: Number(d.harga_bawah || 0),
-                  harga_atas: Number(d.harga_atas || 0),
+                  harga_bawah: 0,
+                  harga_atas: 0,
                   nilai_fee: Number(d.nilai_fee || 0),
                   tipe_fee: d.tipe_fee === 'rp' ? 'rp' : 'persen'
                 }]);
