@@ -754,7 +754,11 @@
           stok_event: stokEvent, catatan, aktif: true, updated_at: nowIso
         }, { onConflict: 'id_produk,id_event' }),
         window.sb.from('event_produk').upsert({
-          id_event: eventId, id_produk: prodId, harga_idr: hargaJual,
+          id_event: eventId, id_produk: prodId,
+          harga_asal: hargaModal,
+          harga_idr: hargaJual,
+          kuota_event: stokEvent,
+          catatan_event: catatan,
           nama_snapshot: p?.nama_produk || null,
           foto_snapshot: Array.isArray(p?.foto_gallery) ? (p.foto_gallery[0] || null) : null,
           aktif_di_event: true, updated_at: nowIso
@@ -825,7 +829,10 @@
       return;
     }
 
-    const nextEvents = evRes.data || [];
+    let deletedIds = [];
+    try { deletedIds = JSON.parse(sessionStorage.getItem('jt_deleted_events_v1') || '[]'); } catch (_) {}
+
+    const nextEvents = (evRes.data || []).filter((ev) => !deletedIds.includes(String(ev.id_event || ev.id || '')));
     const nextCounts = {};
     (epRes.data || []).forEach((row) => {
       const k = String(row.id_event || '');

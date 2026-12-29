@@ -1377,10 +1377,10 @@
           rawGallery,
           rawFoto: rawGallery[0] || '',
           foto: rawGallery[0] || '',
-          harga_modal: r.harga_modal ?? null,
+          harga_modal: r.harga_modal ?? (ep.harga_asal != null && Number(ep.harga_asal) > 0 ? ep.harga_asal : null),
           harga_jual: r.harga_jual ?? ep.harga_idr ?? 0,
-          stok_event: r.stok_event ?? null,
-          catatan: r.catatan ?? ''
+          stok_event: r.stok_event ?? ep.kuota_event ?? null,
+          catatan: r.catatan ?? ep.catatan_event ?? ''
         };
       });
     } else if (!epRes.error) {
@@ -1397,10 +1397,10 @@
           rawGallery,
           rawFoto: rawGallery[0] || '',
           foto: rawGallery[0] || '',
-          harga_modal: null,
-          harga_jual: r.harga_idr,
-          stok_event: r.stok_event ?? null,
-          catatan: r.catatan ?? ''
+          harga_modal: (r.harga_asal != null && Number(r.harga_asal) > 0) ? r.harga_asal : null,
+          harga_jual: r.harga_idr ?? 0,
+          stok_event: r.kuota_event ?? r.stok_event ?? null,
+          catatan: r.catatan_event ?? r.catatan ?? ''
         };
       });
     } else {
@@ -1797,7 +1797,7 @@
       const rpcRes = await window.sb.rpc('upsert_event_produk_harga', { p_id_event: eventId, p_id_produk: prodId, p_harga_modal: hargaModal, p_harga_jual: hargaJual, p_stok_event: stokEvent, p_catatan: catatan, p_nama_snapshot: namaSnap, p_foto_snapshot: fotoSnap });
       if (!rpcRes.error) { showToast('Barang berhasil disimpan ke event.', 'ok'); closeAddProductModal(); await loadEventProducts(); return; }
       const { error: phErr } = await window.sb.from('produk_harga').upsert({ id_produk: prodId, id_event: eventId, harga_jual: hargaJual, harga_modal: hargaModal, stok_event: stokEvent, catatan, aktif: true, updated_at: nowIso }, { onConflict: 'id_produk,id_event' });
-      const { error: epErr } = await window.sb.from('event_produk').upsert({ id_event: eventId, id_produk: prodId, harga_idr: hargaJual, nama_snapshot: namaSnap, foto_snapshot: fotoSnap, aktif_di_event: true, updated_at: nowIso }, { onConflict: 'id_event,id_produk' });
+      const { error: epErr } = await window.sb.from('event_produk').upsert({ id_event: eventId, id_produk: prodId, harga_asal: hargaModal, harga_idr: hargaJual, kuota_event: stokEvent, catatan_event: catatan, nama_snapshot: namaSnap, foto_snapshot: fotoSnap, aktif_di_event: true, updated_at: nowIso }, { onConflict: 'id_event,id_produk' });
       if (phErr && epErr) { const msg = phErr.message || rpcRes.error.message || epErr.message || 'Gagal menyimpan'; if (errBox) { errBox.textContent = 'Gagal menyimpan: ' + msg; errBox.classList.add('show'); } return; }
       showToast('Barang berhasil disimpan ke event.', 'ok');
       closeAddProductModal();
