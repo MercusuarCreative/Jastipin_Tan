@@ -359,7 +359,7 @@
 </div>
 
 <script>
-  const EVENT_LIST_CACHE_KEY = 'jt_ev_list_v5';
+  const EVENT_LIST_CACHE_KEY = 'jt_ev_list_v6';
   const FEE_CACHE_KEY = 'jt_fee_options_v3';
   const PRODUK_MASTER_CACHE_KEY = 'jt_produk_master_v1';
   const CACHE_TTL_MS = 5 * 60 * 1000;
@@ -990,6 +990,46 @@
     }).join('');
   }
 
+  
+  function extractEventStoragePath(urlOrPath) {
+    const s = String(urlOrPath || '').trim();
+    if (!s) return '';
+    // Match /storage/v1/object/public/EVENT/<path> or /sign/EVENT/<path>
+    const m = s.match(/\/storage\/v1\/object\/(?:public|sign|authenticated)\/([^/]+)\/([^?#]+)/i);
+    if (m) return decodeURIComponent(m[2]);
+    if (!/^https?:\/\//i.test(s) && !s.startsWith('/')) return s.replace(/^\/+/, '');
+    return '';
+  }
+
+  async function tryFallbackSignedUrl(imgEl, rawUrl, logoFallback) {
+    if (!imgEl || imgEl.dataset.triedSigned === '1') {
+      if (imgEl) {
+        imgEl.onerror = null;
+        imgEl.src = logoFallback;
+        imgEl.classList.add('is-logo-fallback');
+      }
+      return;
+    }
+    imgEl.dataset.triedSigned = '1';
+    const path = extractEventStoragePath(rawUrl);
+    if (path && window.sb && window.sb.storage) {
+      try {
+        const { data, error } = await window.sb.storage.from('EVENT').createSignedUrl(path, 60 * 60 * 24);
+        if (!error && data?.signedUrl) {
+          imgEl.classList.remove('is-logo-fallback');
+          imgEl.src = data.signedUrl;
+          return;
+        }
+      } catch (err) {
+        console.warn('Signed URL fallback gagal:', err);
+      }
+    }
+    imgEl.onerror = null;
+    imgEl.src = logoFallback;
+    imgEl.classList.add('is-logo-fallback');
+  }
+  window.tryFallbackSignedUrl = tryFallbackSignedUrl;
+
   function renderEvents() {
     const q = (document.getElementById('qSearch').value || '').toLowerCase().trim();
     const filtered = allEvents
@@ -1038,7 +1078,7 @@
       return `
         <article class="ev-card ${phase.cardCls || ''}" onclick="goToEventDetail('${esc(id)}')">
           <div class="ev-card-thumb">
-            <img src="${esc(thumbSrc)}" alt="${esc(upperText(ev.nama_event || 'Event'))}" class="${thumbCls}" loading="eager" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${esc(storeLogoUrl)}';this.classList.add('is-logo-fallback');">
+            <img src="${esc(thumbSrc)}" alt="${esc(upperText(ev.nama_event || 'Event'))}" class="${thumbCls}" loading="eager" referrerpolicy="no-referrer" data-raw-url="${esc(rawThumb)}" onerror="window.tryFallbackSignedUrl(this, this.dataset.rawUrl, '${esc(storeLogoUrl)}');">
           </div>
           <div class="ev-card-head">
             <div style="min-width:0">
@@ -1230,7 +1270,7 @@
     fDeskripsi.value = capText(ev.deskripsi || '');
     pendingPhotoFile = null;
     pendingPhotoRemoved = false;
-    const existingPhoto = ev.link_photo || ev.banner_url || '';
+    const existingPhoto = ev.banner_url || ev.link_photo || '';
     document.getElementById('fLinkPhoto').value = existingPhoto;
     document.getElementById('fFotoFile').value = '';
     setEventPhotoPreview(existingPhoto, !existingPhoto);
