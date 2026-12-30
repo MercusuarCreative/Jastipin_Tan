@@ -24,7 +24,7 @@
   .event-cards-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 22px; }
   @media (min-width: 760px) { .event-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } }
   .ev-card { background: linear-gradient(180deg, var(--surface) 0%, color-mix(in srgb, var(--surface) 92%, var(--brand) 8%) 100%); border: 1px solid var(--border); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 11px; cursor: pointer; box-shadow: 0 8px 24px rgba(74, 50, 43, 0.06); transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease; }
-  .ev-card-thumb { width: 100%; aspect-ratio: 4 / 5; max-height: 360px; border-radius: 14px; overflow: hidden; background: color-mix(in srgb, var(--surface) 75%, var(--brand) 25%); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; }
+  .ev-card-thumb { width: 100%; aspect-ratio: 5 / 4; max-height: 290px; border-radius: 14px; overflow: hidden; background: color-mix(in srgb, var(--surface) 75%, var(--brand) 25%); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; }
   .ev-card-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .ev-card-thumb img.is-logo-fallback { object-fit: contain; padding: 18px; width: 100%; height: 100%; max-height: 110px; opacity: 0.9; box-sizing: border-box; }
   .event-top-head .portal-btn, .seg-btn, .view-toggle-btn, .icon-btn, .btn-ghost, .btn-danger { touch-action: manipulation; -webkit-tap-highlight-color: transparent; position: relative; z-index: 2; }
@@ -70,7 +70,7 @@
   .modal-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
   .modal-foot.between { justify-content: space-between; }
     .photo-upload-box { border: 1.5px dashed var(--border); border-radius: 14px; padding: 12px; background: var(--bg); display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
-  .photo-preview-wrap { width: 96px; aspect-ratio: 4 / 5; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 75%, var(--brand) 25%); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .photo-preview-wrap { width: 150px; aspect-ratio: 5 / 4; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 75%, var(--brand) 25%); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
   .photo-preview-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .photo-preview-wrap img.is-placeholder { object-fit: contain; padding: 12px; opacity: 0.7; }
   .photo-upload-meta { flex: 1; min-width: 180px; display: flex; flex-direction: column; gap: 6px; }
@@ -144,12 +144,14 @@
           <button type="button" class="seg-btn" data-tab="menunggu" onclick="setStatusTab('menunggu')">Akan Datang</button>
           <button type="button" class="seg-btn" data-tab="selesai" onclick="setStatusTab('selesai')">Selesai</button>
         </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex:0 1 360px;min-width:240px">
         <div class="view-toggle" id="viewTabs" role="group" aria-label="Mode tampilan">
           <button type="button" class="view-toggle-btn active" data-view="card" title="ViewCard" onclick="setViewMode('card')"><i data-lucide="layout-grid" size="16"></i></button>
           <button type="button" class="view-toggle-btn" data-view="table" title="Tabel" onclick="setViewMode('table')"><i data-lucide="table" size="16"></i></button>
         </div>
+        <div class="search-box" style="flex:1;min-width:160px"><input type="text" id="qSearch" class="input" placeholder="Cari nama event..." oninput="renderEvents();debouncedRenderEvents()"></div>
       </div>
-      <div class="search-box"><input type="text" id="qSearch" class="input" oninput="debouncedRenderEvents()"></div>
     </div>
 
     <div id="eventGrid" class="event-cards-grid">
@@ -206,6 +208,25 @@
       <input type="hidden" id="fIdEvent">
 
       <div class="field">
+        <label for="fFotoFile">Foto / Thumbnail Event (Rasio 5:4)</label>
+        <div class="photo-upload-box">
+          <div class="photo-preview-wrap">
+            <img id="fFotoPreview" src="/logo-jastipin-tan.png?v=20261220" alt="Preview Foto Event" class="is-placeholder" style="cursor:pointer" title="Klik untuk perbesar preview" onclick="openPhotoPreviewModal()">
+          </div>
+          <div class="photo-upload-meta">
+            <input type="file" id="fFotoFile" accept="image/*" class="hidden" onchange="onEventPhotoSelected(event)">
+            <input type="hidden" id="fLinkPhoto">
+            <div class="photo-upload-actions">
+              <button type="button" class="btn-ghost" onclick="document.getElementById('fFotoFile').click()"><i data-lucide="image-plus" size="15"></i>Pilih Foto</button>
+              <button type="button" id="btnPreviewFoto" class="btn-ghost" onclick="openPhotoPreviewModal()"><i data-lucide="eye" size="14"></i>Preview</button>
+              <button type="button" id="btnRemoveFoto" class="btn-danger hidden" onclick="clearEventPhoto()"><i data-lucide="trash-2" size="14"></i>Hapus</button>
+            </div>
+            <div id="fFotoHint" class="field-hint" style="margin-top:0">Otomatis diunggah ke bucket <strong>EVENT</strong> dan disimpan ke kolom <code>link_photo</code>.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
         <label for="fNamaEvent">Nama Event *</label>
         <input type="text" id="fNamaEvent" class="input upper-title" oninput="upperField(this)" required>
       </div>
@@ -251,28 +272,25 @@
         <input type="text" id="fDeskripsi" class="input cap-title" oninput="capField(this)">
       </div>
 
-      <div class="field">
-        <label for="fFotoFile">Foto / Thumbnail Event (Rasio 4:5 IG Feed / Story)</label>
-        <div class="photo-upload-box">
-          <div class="photo-preview-wrap">
-            <img id="fFotoPreview" src="/logo-jastipin-tan.png?v=20261220" alt="Preview Foto Event" class="is-placeholder">
-          </div>
-          <div class="photo-upload-meta">
-            <input type="file" id="fFotoFile" accept="image/*" class="hidden" onchange="onEventPhotoSelected(event)">
-            <input type="hidden" id="fLinkPhoto">
-            <div class="photo-upload-actions">
-              <button type="button" class="btn-ghost" onclick="document.getElementById('fFotoFile').click()"><i data-lucide="image-plus" size="15"></i>Pilih Foto</button>
-              <button type="button" id="btnRemoveFoto" class="btn-danger hidden" onclick="clearEventPhoto()"><i data-lucide="trash-2" size="14"></i>Hapus</button>
-            </div>
-            <div id="fFotoHint" class="field-hint" style="margin-top:0">Otomatis diunggah ke bucket <strong>EVENT</strong> dan disimpan ke kolom <code>link_photo</code>.</div>
-          </div>
-        </div>
-      </div>
+
 
       <div class="modal-foot">
         <button type="submit" id="btnSaveEvent" class="portal-btn" style="padding:10px 20px">Simpan Event</button>
       </div>
     </form>
+  </div>
+</div>
+
+
+<div id="photoPreviewModal" class="modal-backdrop hidden" style="z-index:10060" onclick="if (event.target === this) closePhotoPreviewModal();">
+  <div class="modal-panel" style="max-width:560px">
+    <div class="modal-head">
+      <h3 style="font-size:1.05rem;font-weight:800;margin:0">Preview Foto Event</h3>
+      <button type="button" class="icon-btn" onclick="closePhotoPreviewModal()" aria-label="Tutup"><i data-lucide="x" size="16"></i></button>
+    </div>
+    <div style="width:100%;aspect-ratio:5/4;border-radius:14px;overflow:hidden;border:1px solid var(--border);background:var(--bg);display:flex;align-items:center;justify-content:center">
+      <img id="photoPreviewModalImg" src="/logo-jastipin-tan.png?v=20261220" alt="Preview Besar" style="width:100%;height:100%;object-fit:contain">
+    </div>
   </div>
 </div>
 
@@ -341,7 +359,7 @@
 </div>
 
 <script>
-  const EVENT_LIST_CACHE_KEY = 'jt_ev_list_v3';
+  const EVENT_LIST_CACHE_KEY = 'jt_ev_list_v4';
   const FEE_CACHE_KEY = 'jt_fee_options_v3';
   const PRODUK_MASTER_CACHE_KEY = 'jt_produk_master_v1';
   const CACHE_TTL_MS = 5 * 60 * 1000;
@@ -820,6 +838,7 @@
 
   bindMoneyInputs(['fHargaJual', 'fHargaModal', 'fStokEvent']);
   function hydrateCacheInstant() {
+    try { localStorage.removeItem('jt_ev_list_v3'); sessionStorage.removeItem('jt_ev_list_v3'); } catch (_) {}
     const cachedFees = readSessionCache(FEE_CACHE_KEY, 60 * 60 * 1000);
     if (Array.isArray(cachedFees) && cachedFees.length) {
       applyFeeRows(cachedFees, '');
@@ -865,9 +884,13 @@
     await Promise.allSettled([loadFeeOptions(), loadData(true)]);
   }
   initAdminEventPage();
-  window.addEventListener('pageshow', (e) => {
+  window.addEventListener('pageshow', () => {
     hydrateCacheInstant();
-    if (window.sb) loadData(true);
+    if (window.sb) {
+      loadData(true);
+    } else {
+      setTimeout(() => { if (window.sb) loadData(true); }, 600);
+    }
   });
 
   async function loadData(forceRefresh = false) {
@@ -886,7 +909,7 @@
     }
 
     const selectCols = 'id_event,nama_event,lokasi,kota,negara,id_fee,tanggal_mulai,tanggal_selesai,close_po,tanggal_ready,deskripsi,banner_url,link_photo,status,created_at';
-    const timeoutP = new Promise((_, rej) => setTimeout(() => rej(new Error('Koneksi lambat (timeout 10 detik)')), 10000));
+    const timeoutP = new Promise((_, rej) => setTimeout(() => rej(new Error('Koneksi lambat (timeout 12 detik)')), 12000));
     let evRes, epRes;
     try {
       [evRes, epRes] = await Promise.race([
@@ -904,9 +927,16 @@
       return;
     }
 
+    // Fallback jika ada kolom yang belum cocok di skema Supabase (mis. link_photo / banner_url)
+    if (evRes && evRes.error && /column .* does not exist/i.test(String(evRes.error.message || ''))) {
+      evRes = await window.sb.from('event').select('*').order('created_at', { ascending: false }).limit(200);
+    }
+
     if (reqId !== loadSeq) return;
     if (evRes.error) {
-      if (!hadCached) eventGrid.innerHTML = `<div class="ev-card" style="color:var(--danger)">Gagal memuat event: ${esc(evRes.error.message)}</div>`;
+      if (!hadCached && !allEvents.length) {
+        eventGrid.innerHTML = `<div class="ev-card" style="color:var(--danger);gap:10px"><div><strong>Gagal memuat event:</strong> ${esc(evRes.error.message)}</div><button type="button" class="portal-btn" style="align-self:flex-start" onclick="loadData(true)">Coba Lagi</button></div>`;
+      }
       return;
     }
 
@@ -973,8 +1003,10 @@
         const phase = computePhase(ev);
         if (activeTab !== 'semua' && phase.key !== activeTab) return false;
         if (!q) return true;
-        return [ev.id_event, ev.nama_event, ev.kota, ev.negara, ev.lokasi, ev.id_fee, getFeeDisplay(ev), ev.deskripsi]
-          .some((x) => String(x || '').toLowerCase().includes(q));
+        const hay = [ev.id_event, ev.id, ev.nama_event, ev.kota, ev.negara, ev.lokasi, ev.id_fee, getFeeDisplay(ev), ev.deskripsi, phase.label]
+          .join(' ')
+          .toLowerCase();
+        return hay.includes(q);
       })
       .sort((a, b) => {
         const pa = computePhase(a);
@@ -1000,8 +1032,13 @@
       const feeTxt = getFeeDisplay(ev);
       const countBrg = catalogCounts[String(id)] || 0;
       const storeLogoUrl = (window.JastipinMedia && typeof window.JastipinMedia.getStoreLogoUrl === 'function' ? window.JastipinMedia.getStoreLogoUrl() : '') || '/logo-jastipin-tan.png?v=20261220';
-      const rawThumb = ev.link_photo || ev.banner_url || ev.foto_cover || ev.thumbnail || ev.gambar || ev.foto || ev.banner || '';
-      const hasThumb = Boolean(String(rawThumb).trim());
+      let rawThumb = ev.link_photo || ev.banner_url || ev.foto_cover || ev.thumbnail || ev.gambar || ev.foto || ev.banner || '';
+      rawThumb = String(rawThumb || '').trim();
+      if (rawThumb && !/^https?:\/\//i.test(rawThumb) && !rawThumb.startsWith('/') && window.sb && window.sb.storage) {
+        const pub = window.sb.storage.from('EVENT').getPublicUrl(rawThumb);
+        if (pub?.data?.publicUrl) rawThumb = pub.data.publicUrl;
+      }
+      const hasThumb = Boolean(rawThumb);
       const thumbSrc = hasThumb ? rawThumb : storeLogoUrl;
       const thumbCls = hasThumb ? '' : 'is-logo-fallback';
       return `
@@ -1041,8 +1078,8 @@
       const countBrg = catalogCounts[String(id)] || 0;
       return `
         <tr onclick="goToEventDetail('${esc(id)}')" style="cursor:pointer">
-          <td style="font-weight:700;font-size:0.72rem;white-space:nowrap">${esc(id)}</td>
-          <td style="font-weight:800;text-transform:uppercase">${esc(upperText(ev.nama_event || '-'))}</td>
+          <td style="font-weight:700;font-size:0.76rem;min-width:220px;word-break:break-word">${esc(id)}</td>
+          <td style="font-weight:800;text-transform:uppercase;min-width:210px;white-space:normal">${esc(upperText(ev.nama_event || '-'))}</td>
           <td style="white-space:nowrap">${esc(jenis)}</td>
           <td style="white-space:nowrap">${esc(capText(tujuan))}</td>
           <td>${esc(feeTxt)}</td>
@@ -1139,6 +1176,17 @@
     if (upErr) throw upErr;
     const { data } = window.sb.storage.from(EVENT_STORAGE_BUCKET).getPublicUrl(filePath);
     return data?.publicUrl || '';
+  }
+
+  function openPhotoPreviewModal() {
+    const srcImg = document.getElementById('fFotoPreview')?.src || getStoreLogoFallback();
+    const modalImg = document.getElementById('photoPreviewModalImg');
+    if (modalImg) modalImg.src = srcImg;
+    document.getElementById('photoPreviewModal')?.classList.remove('hidden');
+    if (window.lucide) window.lucide.createIcons();
+  }
+  function closePhotoPreviewModal() {
+    document.getElementById('photoPreviewModal')?.classList.add('hidden');
   }
 
   function openEventModal() {
