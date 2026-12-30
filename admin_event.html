@@ -69,6 +69,12 @@
   .detail-box .val { font-size: 0.88rem; font-weight: 700; }
   .modal-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
   .modal-foot.between { justify-content: space-between; }
+    .photo-upload-box { border: 1.5px dashed var(--border); border-radius: 14px; padding: 12px; background: var(--bg); display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+  .photo-preview-wrap { width: 96px; aspect-ratio: 4 / 5; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 75%, var(--brand) 25%); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .photo-preview-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photo-preview-wrap img.is-placeholder { object-fit: contain; padding: 12px; opacity: 0.7; }
+  .photo-upload-meta { flex: 1; min-width: 180px; display: flex; flex-direction: column; gap: 6px; }
+  .photo-upload-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .event-items-box { margin-top: 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg); padding: 12px 14px; }
   .item-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
   .item-row:last-child { border-bottom: none; padding-bottom: 0; }
@@ -245,6 +251,24 @@
         <input type="text" id="fDeskripsi" class="input cap-title" oninput="capField(this)">
       </div>
 
+      <div class="field">
+        <label for="fFotoFile">Foto / Thumbnail Event (Rasio 4:5 IG Feed / Story)</label>
+        <div class="photo-upload-box">
+          <div class="photo-preview-wrap">
+            <img id="fFotoPreview" src="/logo-jastipin-tan.png?v=20261220" alt="Preview Foto Event" class="is-placeholder">
+          </div>
+          <div class="photo-upload-meta">
+            <input type="file" id="fFotoFile" accept="image/*" class="hidden" onchange="onEventPhotoSelected(event)">
+            <input type="hidden" id="fLinkPhoto">
+            <div class="photo-upload-actions">
+              <button type="button" class="btn-ghost" onclick="document.getElementById('fFotoFile').click()"><i data-lucide="image-plus" size="15"></i>Pilih Foto</button>
+              <button type="button" id="btnRemoveFoto" class="btn-danger hidden" onclick="clearEventPhoto()"><i data-lucide="trash-2" size="14"></i>Hapus</button>
+            </div>
+            <div id="fFotoHint" class="field-hint" style="margin-top:0">Otomatis diunggah ke bucket <strong>EVENT</strong> dan disimpan ke kolom <code>link_photo</code>.</div>
+          </div>
+        </div>
+      </div>
+
       <div class="modal-foot">
         <button type="submit" id="btnSaveEvent" class="portal-btn" style="padding:10px 20px">Simpan Event</button>
       </div>
@@ -396,7 +420,7 @@
 
   function computeEventsHash(events, counts) {
     const evPart = (events || [])
-      .map((e) => `${e.id_event || e.id}|${e.nama_event}|${e.lokasi}|${e.kota}|${e.negara}|${e.id_fee}|${e.tanggal_mulai}|${e.tanggal_selesai}|${e.close_po}|${e.tanggal_ready}|${e.status}`)
+      .map((e) => `${e.id_event || e.id}|${e.nama_event}|${e.lokasi}|${e.kota}|${e.negara}|${e.id_fee}|${e.tanggal_mulai}|${e.tanggal_selesai}|${e.close_po}|${e.tanggal_ready}|${e.status}|${e.link_photo || ''}|${e.banner_url || ''}`)
       .join('~');
     const ctPart = Object.keys(counts || {}).sort().map((k) => `${k}:${counts[k]}`).join(',');
     return `${evPart}##${ctPart}`;
@@ -861,7 +885,7 @@
       }
     }
 
-    const selectCols = 'id_event,nama_event,lokasi,kota,negara,id_fee,tanggal_mulai,tanggal_selesai,close_po,tanggal_ready,deskripsi,status,created_at';
+    const selectCols = 'id_event,nama_event,lokasi,kota,negara,id_fee,tanggal_mulai,tanggal_selesai,close_po,tanggal_ready,deskripsi,banner_url,link_photo,status,created_at';
     const timeoutP = new Promise((_, rej) => setTimeout(() => rej(new Error('Koneksi lambat (timeout 10 detik)')), 10000));
     let evRes, epRes;
     try {
@@ -976,7 +1000,7 @@
       const feeTxt = getFeeDisplay(ev);
       const countBrg = catalogCounts[String(id)] || 0;
       const storeLogoUrl = (window.JastipinMedia && typeof window.JastipinMedia.getStoreLogoUrl === 'function' ? window.JastipinMedia.getStoreLogoUrl() : '') || '/logo-jastipin-tan.png?v=20261220';
-      const rawThumb = ev.foto_cover || ev.thumbnail || ev.gambar || ev.foto || ev.banner || '';
+      const rawThumb = ev.link_photo || ev.banner_url || ev.foto_cover || ev.thumbnail || ev.gambar || ev.foto || ev.banner || '';
       const hasThumb = Boolean(String(rawThumb).trim());
       const thumbSrc = hasThumb ? rawThumb : storeLogoUrl;
       const thumbCls = hasThumb ? '' : 'is-logo-fallback';
@@ -1055,11 +1079,80 @@
     return prefix + String(maxN + 1).padStart(3, '0');
   }
 
+  const EVENT_STORAGE_BUCKET = 'EVENT';
+  let pendingPhotoFile = null;
+  let pendingPhotoRemoved = false;
+
+  function getStoreLogoFallback() {
+    return (window.JastipinMedia && typeof window.JastipinMedia.getStoreLogoUrl === 'function' ? window.JastipinMedia.getStoreLogoUrl() : '') || '/logo-jastipin-tan.png?v=20261220';
+  }
+
+  function setEventPhotoPreview(url, isPlaceholder = false) {
+    const img = document.getElementById('fFotoPreview');
+    const btnRm = document.getElementById('btnRemoveFoto');
+    if (img) {
+      img.src = url || getStoreLogoFallback();
+      img.classList.toggle('is-placeholder', isPlaceholder || !url);
+    }
+    if (btnRm) btnRm.classList.toggle('hidden', isPlaceholder || !url);
+  }
+
+  function onEventPhotoSelected(e) {
+    const file = e.target?.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      showToast('File harus berupa gambar (JPG/PNG/WebP).', 'err');
+      e.target.value = '';
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      showToast('Ukuran foto maksimal 5 MB.', 'err');
+      e.target.value = '';
+      return;
+    }
+    pendingPhotoFile = file;
+    pendingPhotoRemoved = false;
+    const objUrl = URL.createObjectURL(file);
+    setEventPhotoPreview(objUrl, false);
+    const hint = document.getElementById('fFotoHint');
+    if (hint) hint.textContent = `Siap diunggah: ${file.name} (${(file.size / 1024).toFixed(0)} KB)`;
+  }
+
+  function clearEventPhoto() {
+    pendingPhotoFile = null;
+    pendingPhotoRemoved = true;
+    const fInput = document.getElementById('fFotoFile');
+    if (fInput) fInput.value = '';
+    const fLink = document.getElementById('fLinkPhoto');
+    if (fLink) fLink.value = '';
+    setEventPhotoPreview('', true);
+    const hint = document.getElementById('fFotoHint');
+    if (hint) hint.innerHTML = 'Foto dihapus. Simpan event untuk memperbarui database.';
+  }
+
+  async function uploadEventPhoto(eventId, file) {
+    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+    const filePath = `${eventId}_${Date.now()}.${ext}`;
+    const { error: upErr } = await window.sb.storage
+      .from(EVENT_STORAGE_BUCKET)
+      .upload(filePath, file, { cacheControl: '31536000', upsert: true, contentType: file.type });
+    if (upErr) throw upErr;
+    const { data } = window.sb.storage.from(EVENT_STORAGE_BUCKET).getPublicUrl(filePath);
+    return data?.publicUrl || '';
+  }
+
   function openEventModal() {
     editMode.value = '0';
     modalTitle.textContent = 'Buat Event Baru';
     fEvent.reset();
     fIdEvent.value = nextEventId();
+    pendingPhotoFile = null;
+    pendingPhotoRemoved = false;
+    document.getElementById('fLinkPhoto').value = '';
+    document.getElementById('fFotoFile').value = '';
+    setEventPhotoPreview('', true);
+    const fHint = document.getElementById('fFotoHint');
+    if (fHint) fHint.innerHTML = 'Otomatis diunggah ke bucket <strong>EVENT</strong> dan disimpan ke kolom <code>link_photo</code>.';
     onJenisLokasiChange('');
     syncDateConstraints();
     if (feeLoaded) {
@@ -1093,6 +1186,14 @@
     fClosePo.value = toLocalDatetimeInput(ev.close_po);
     fTglReady.value = (ev.tanggal_ready || '').slice(0, 10);
     fDeskripsi.value = capText(ev.deskripsi || '');
+    pendingPhotoFile = null;
+    pendingPhotoRemoved = false;
+    const existingPhoto = ev.link_photo || ev.banner_url || '';
+    document.getElementById('fLinkPhoto').value = existingPhoto;
+    document.getElementById('fFotoFile').value = '';
+    setEventPhotoPreview(existingPhoto, !existingPhoto);
+    const eHint = document.getElementById('fFotoHint');
+    if (eHint) eHint.innerHTML = existingPhoto ? 'Foto saat ini tersimpan. Klik <strong>Pilih Foto</strong> untuk mengganti.' : 'Belum ada foto. Klik <strong>Pilih Foto</strong> untuk mengunggah.';
     syncDateConstraints();
     eventModal.classList.remove('hidden');
     if (window.lucide) window.lucide.createIcons();
@@ -1177,6 +1278,18 @@
       const nowIso = new Date().toISOString();
       const isDalam = jenisLokasi === 'Dalam Negeri';
 
+      let finalPhotoUrl = pendingPhotoRemoved ? null : (document.getElementById('fLinkPhoto').value || existing?.link_photo || existing?.banner_url || null);
+      if (pendingPhotoFile) {
+        setButtonLock(btn, true, 'Mengunggah foto...');
+        try {
+          finalPhotoUrl = await uploadEventPhoto(id, pendingPhotoFile);
+        } catch (upErr) {
+          showToast('Gagal mengunggah foto ke bucket EVENT: ' + (upErr.message || upErr), 'err');
+          return;
+        }
+        setButtonLock(btn, true, 'Menyimpan...');
+      }
+
       const payload = {
         id_event: id,
         nama_event: nama,
@@ -1189,6 +1302,8 @@
         close_po: new Date(closePo).toISOString(),
         tanggal_ready: tglReady,
         deskripsi: deskripsi ? capText(deskripsi) : '-',
+        link_photo: finalPhotoUrl,
+        banner_url: finalPhotoUrl,
         status: isEdit ? (existing?.status || 'aktif') : 'aktif',
         updated_by: actor,
         updated_at: nowIso
