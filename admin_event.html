@@ -359,7 +359,7 @@
 </div>
 
 <script>
-  const EVENT_LIST_CACHE_KEY = 'jt_ev_list_v4';
+  const EVENT_LIST_CACHE_KEY = 'jt_ev_list_v5';
   const FEE_CACHE_KEY = 'jt_fee_options_v3';
   const PRODUK_MASTER_CACHE_KEY = 'jt_produk_master_v1';
   const CACHE_TTL_MS = 5 * 60 * 1000;
@@ -908,13 +908,12 @@
       }
     }
 
-    const selectCols = 'id_event,nama_event,lokasi,kota,negara,id_fee,tanggal_mulai,tanggal_selesai,close_po,tanggal_ready,deskripsi,banner_url,link_photo,status,created_at';
     const timeoutP = new Promise((_, rej) => setTimeout(() => rej(new Error('Koneksi lambat (timeout 12 detik)')), 12000));
     let evRes, epRes;
     try {
       [evRes, epRes] = await Promise.race([
         Promise.all([
-          window.sb.from('event').select(selectCols).order('created_at', { ascending: false }).limit(200),
+          window.sb.from('event').select('*').order('created_at', { ascending: false }).limit(200),
           window.sb.from('event_produk').select('id_event').eq('aktif_di_event', true).limit(2000)
         ]),
         timeoutP
@@ -925,11 +924,6 @@
         eventGrid.innerHTML = `<div class="ev-card" style="color:var(--danger);gap:10px"><div><strong>Gagal memuat event:</strong> ${esc(err.message)}</div><button type="button" class="portal-btn" style="align-self:flex-start" onclick="loadData(true)">Coba Lagi</button></div>`;
       }
       return;
-    }
-
-    // Fallback jika ada kolom yang belum cocok di skema Supabase (mis. link_photo / banner_url)
-    if (evRes && evRes.error && /column .* does not exist/i.test(String(evRes.error.message || ''))) {
-      evRes = await window.sb.from('event').select('*').order('created_at', { ascending: false }).limit(200);
     }
 
     if (reqId !== loadSeq) return;
@@ -1044,7 +1038,7 @@
       return `
         <article class="ev-card ${phase.cardCls || ''}" onclick="goToEventDetail('${esc(id)}')">
           <div class="ev-card-thumb">
-            <img src="${esc(thumbSrc)}" alt="${esc(upperText(ev.nama_event || 'Event'))}" class="${thumbCls}" loading="lazy" onerror="this.onerror=null;this.src='${esc(storeLogoUrl)}';this.classList.add('is-logo-fallback');">
+            <img src="${esc(thumbSrc)}" alt="${esc(upperText(ev.nama_event || 'Event'))}" class="${thumbCls}" loading="eager" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${esc(storeLogoUrl)}';this.classList.add('is-logo-fallback');">
           </div>
           <div class="ev-card-head">
             <div style="min-width:0">
@@ -1350,7 +1344,6 @@
         close_po: new Date(closePo).toISOString(),
         tanggal_ready: tglReady,
         deskripsi: deskripsi ? capText(deskripsi) : '-',
-        link_photo: finalPhotoUrl,
         banner_url: finalPhotoUrl,
         status: isEdit ? (existing?.status || 'aktif') : 'aktif',
         updated_by: actor,
@@ -1358,9 +1351,19 @@
       };
       if (!isEdit) { payload.created_by = actor; payload.created_at = nowIso; }
 
-      const res = isEdit
+      let res = isEdit
         ? await window.sb.from('event').update(payload).eq('id_event', id)
         : await window.sb.from('event').insert(payload);
+
+      if (res.error && /column|schema cache/i.test(String(res.error.message || ''))) {
+        const fallbackPayload = { ...payload };
+        delete fallbackPayload.banner_url;
+        delete fallbackPayload.updated_by;
+        delete fallbackPayload.created_by;
+        res = isEdit
+          ? await window.sb.from('event').update(fallbackPayload).eq('id_event', id)
+          : await window.sb.from('event').insert(fallbackPayload);
+      }
 
       if (res.error) {
         const isRls = /row-level security/i.test(String(res.error.message || ''));
